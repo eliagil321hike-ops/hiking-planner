@@ -241,7 +241,7 @@ def main():
             route.fulfill(body=json.dumps(body, ensure_ascii=False), headers={"content-type": "application/json", "access-control-allow-origin": "*"})
 
         page.route("https://nominatim.openstreetmap.org/**", nominatim)
-        page.route("https://api.openrouteservice.org/**", route_ors)
+        page.route("https://api.heigit.org/openrouteservice/**", route_ors)
         page.route("https://unpkg.com/**", unpkg)
         page.route("https://tiles.openfreemap.org/**", openfreemap)
         page.route("https://tiles.mapterhorn.com/**", dem)

@@ -982,3 +982,12 @@ raise the right tool bar a little")
   SHA-1 6C:FE:74:42:F8:2A:E3:F1:AA:4E:D8:F7:EB:A7:E4:40:CE:30:7F:F9,
   SHA-256 BA:C8:3E:E4:EB:87:5E:94:49:3D:5E:D7:AE:AC:8F:BC:37:14:2A:95:12:28:4E:5E:26:C6:EB:37:83:50:AA:A5.
 
+## D-079 Routing moved to api.heigit.org (openrouteservice switched off its old host), 2026-11-29
+- Owner report (phone screenshot): routed segments shown red-dashed (routing error). Checked from CI
+  (runs on branch tmp/ors-check): `api.openrouteservice.org` answers **410 Gone**; the same key on
+  **`https://api.heigit.org/openrouteservice`** returns the route (200, 1,618 m, 46 points), with
+  `access-control-allow-origin: *` and the full quota (`x-ratelimit-remaining: 1999`).
+- HeiGIT deprecated the old host on 2026-04-28, cut its quota to 10 % on 2026-08-27 and switched it off on
+  2026-11-24 (ask.openrouteservice.org announcements 7912, 8013, 8189; checked 2026-11-29). Same API, same keys.
+- Change: `site/router.js` default base URL; the e2e and desktop-app tests route the new host to their fixtures.
+

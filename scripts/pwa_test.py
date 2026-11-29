@@ -98,7 +98,7 @@ def main():
 
         ctx.route("https://unpkg.com/**", unpkg)
         for host in ("https://tiles.openfreemap.org/**", "https://tiles.mapterhorn.com/**", "https://*.arcgis.com/**",
-                     "https://tiles.maps.eox.at/**", "https://api.openrouteservice.org/**", "https://overpass-api.de/**"):
+                     "https://tiles.maps.eox.at/**", "https://api.heigit.org/openrouteservice/**", "https://overpass-api.de/**"):
             ctx.route(host, mapdata)
 
         page = ctx.new_page()

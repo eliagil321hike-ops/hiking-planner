@@ -9,7 +9,8 @@ export class RoutingError extends Error {
   constructor(code, message) { super(message); this.name = 'RoutingError'; this.code = code; }
 }
 
-export function createOrsRouter({ key, profile = 'foot-hiking', base = 'https://api.openrouteservice.org', minIntervalMs = 1600, timeoutMs = 20_000, fetchImpl = fetch } = {}) {
+// D-079: api.openrouteservice.org was switched off on 2026-11-24 (410 Gone); same API and keys at api.heigit.org/openrouteservice.
+export function createOrsRouter({ key, profile = 'foot-hiking', base = 'https://api.heigit.org/openrouteservice', minIntervalMs = 1600, timeoutMs = 20_000, fetchImpl = fetch } = {}) {
   if (!key) throw new Error('openrouteservice: missing key');
   let chain = Promise.resolve();
   let last = 0;

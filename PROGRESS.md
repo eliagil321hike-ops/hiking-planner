@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Routing works again: new openrouteservice address (D-079, 2026-11-29, branch fix/ors-host – waiting for owner approval and the full test)
+- `site/router.js`: base `https://api.heigit.org/openrouteservice` (old host answers 410 since 2026-11-24).
+- `scripts/e2e_test.py`, `scripts/pwa_test.py`: fixtures routed on the new host.
+
 ## A1 – one app on the computer and the phone, install only (D-076, D-077, D-078, 2026-11-23 – LIVE 2026-11-24, commit 37b65df, Pages CI 45274928231 incl. pwa_test 11/11, APK run 45281126715 (debug: release key not yet in Secrets), snapshot snapshot/site-before-a1)
 Part 1 – plan: `docs/accounts-plan.md` rewritten for one owner (W10), everything marked A2; Google WebView block
 (2021-09-30) and the Capacitor Firebase Authentication plugin (8.6.0, Apache-2.0, 2026-10-31) recorded with dates.
