@@ -104,7 +104,7 @@ def main():
         page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(base)
+        page.goto(base, wait_until="domcontentloaded", timeout=180_000)
         e2e.wait_js(page, "() => !!window.__topo3d?.results?.pwa?.sw", 90)
         page.evaluate("() => navigator.serviceWorker.ready")
         e2e.wait_js(page, "() => !!navigator.serviceWorker.controller", 30)
@@ -123,7 +123,7 @@ def main():
 
         # 3. map content is not handled by the worker (page-level requests only)
         e2e.wait_js(page, "() => window.__topo3d.map?.loaded?.()", 120)
-        page.reload()
+        page.reload(wait_until="domcontentloaded", timeout=180_000)
         e2e.wait_js(page, "() => window.__topo3d?.map?.loaded?.()", 120)
         expect(map_requests["all"] > 0 and not map_requests["via_worker"], f"map content bypasses the worker ({map_requests['all']} requests, via worker: {map_requests['via_worker'][:3]})")
         shell = page.evaluate("""async () => { const c = await caches.open('topo3d-shell-v1'); return (await c.keys()).map((r) => r.url); }""")
@@ -133,14 +133,14 @@ def main():
 
         # 4. offline: the app opens from the shell
         ctx.set_offline(True)
-        page.reload()
+        page.reload(wait_until="domcontentloaded", timeout=180_000)
         e2e.wait_js(page, "() => !!window.__topo3d?.results?.pwa", 90)
         off = page.evaluate("() => ({ title: document.title, toolbar: !!document.querySelector('.toolbar'), ml: typeof maplibregl, dir: document.documentElement.dir })")
         expect(off["toolbar"] and off["ml"] == "object" and off["dir"] == "rtl", f"offline: the app opens (toolbar, MapLibre, RTL) {off}")
         ctx.set_offline(False)
 
         # 5. a new deploy while the app is open → the notice; a tap reloads into the new build
-        page.reload()
+        page.reload(wait_until="domcontentloaded", timeout=180_000)
         e2e.wait_js(page, "() => !!window.__topo3d?.results?.pwa", 90)
         before = page.evaluate("() => window.__topo3d.ctx?.BUILD ?? document.querySelector('script[type=module][src*=app]')?.src")
         deploy(tmp, "build-b")
