@@ -1,4 +1,4 @@
-# TEMPORARY diagnostics (not for main): does the embedded openrouteservice key still route?
+# TEMPORARY diagnostics (not for main): does the embedded openrouteservice key route on the new host?
 name: ORS check
 on:
   push:
@@ -10,12 +10,10 @@ jobs:
       - uses: actions/checkout@v6
       - run: |
           K=$(python3 -c "import json;print(json.load(open('site/styles/topo3d.json'))['routing']['embeddedKey'])")
-          for pair in "35.3950,33.0040 35.4010,33.0060" "34.7800,30.6100 34.7900,30.6050"; do
-            set -- $pair
-            echo "== GET $1 -> $2"
-            curl -sS -D - -o body.json "https://api.openrouteservice.org/v2/directions/foot-hiking?api_key=$K&start=$1&end=$2" | grep -iE "^HTTP|x-ratelimit|retry-after"
-            python3 -c "import json;b=json.load(open('body.json'));print('error:',b.get('error')) if 'error' in b else print('ok, distance m:', b['features'][0]['properties']['summary'].get('distance'))"
+          O="Origin: https://eliagil321hike-ops.github.io"
+          for base in https://api.openrouteservice.org https://api.heigit.org/openrouteservice; do
+            echo "== GET $base (api_key in the URL, as the site does)"
+            curl -sS -D h.txt -o body.json -H "$O" "$base/v2/directions/foot-hiking?api_key=$K&start=35.3950,33.0040&end=35.4010,33.0060" || true
+            grep -iE "^HTTP|access-control-allow-origin|x-ratelimit-remaining" h.txt || true
+            python3 -c "import json;b=json.load(open('body.json'));print('error:',b.get('error')) if 'error' in b else print('ok, distance m:', b['features'][0]['properties']['summary'].get('distance'), 'points:', len(b['features'][0]['geometry']['coordinates']))" 2>/dev/null || echo "body: $(head -c 200 body.json)"
           done
-          echo "== POST (like the site? body form)"
-          curl -sS -o body.json -w "HTTP %{http_code}\n" -H "Authorization: $K" -H "Content-Type: application/json" -d '{"coordinates":[[35.3950,33.0040],[35.4010,33.0060]]}' https://api.openrouteservice.org/v2/directions/foot-hiking/geojson
-          python3 -c "import json;b=json.load(open('body.json'));print('error:',b.get('error')) if 'error' in b else print('ok')"
