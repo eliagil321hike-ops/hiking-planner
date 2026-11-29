@@ -1,0 +1,21 @@
+# TEMPORARY diagnostics (not for main): does the embedded openrouteservice key still route?
+name: ORS check
+on:
+  push:
+    branches: ["tmp/ors-check"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          K=$(python3 -c "import json;print(json.load(open('site/styles/topo3d.json'))['routing']['embeddedKey'])")
+          for pair in "35.3950,33.0040 35.4010,33.0060" "34.7800,30.6100 34.7900,30.6050"; do
+            set -- $pair
+            echo "== GET $1 -> $2"
+            curl -sS -D - -o body.json "https://api.openrouteservice.org/v2/directions/foot-hiking?api_key=$K&start=$1&end=$2" | grep -iE "^HTTP|x-ratelimit|retry-after"
+            python3 -c "import json;b=json.load(open('body.json'));print('error:',b.get('error')) if 'error' in b else print('ok, distance m:', b['features'][0]['properties']['summary'].get('distance'))"
+          done
+          echo "== POST (like the site? body form)"
+          curl -sS -o body.json -w "HTTP %{http_code}\n" -H "Authorization: $K" -H "Content-Type: application/json" -d '{"coordinates":[[35.3950,33.0040],[35.4010,33.0060]]}' https://api.openrouteservice.org/v2/directions/foot-hiking/geojson
+          python3 -c "import json;b=json.load(open('body.json'));print('error:',b.get('error')) if 'error' in b else print('ok')"
