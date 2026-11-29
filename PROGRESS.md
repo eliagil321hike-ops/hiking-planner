@@ -1,8 +1,9 @@
 # PROGRESS
 
-## Routing works again: new openrouteservice address (D-079, 2026-11-29, branch fix/ors-host – waiting for owner approval and the full test)
+## Routing works again: new openrouteservice address (D-079, 2026-11-29 – LIVE 2026-11-29, commit 4a3f0b3 + test fix b7a8193, Pages CI 46252878356; local e2e 156/156; snapshot snapshot/site-before-d079)
 - `site/router.js`: base `https://api.heigit.org/openrouteservice` (old host answers 410 since 2026-11-24).
 - `scripts/e2e_test.py`, `scripts/pwa_test.py`: fixtures routed on the new host.
+- First CI run 46247683714 stopped the deploy: `pwa_test.py` waited only 30 s for a reload on the slow CI machine; reloads now wait up to 3 min (test only).
 
 ## A1 – one app on the computer and the phone, install only (D-076, D-077, D-078, 2026-11-23 – LIVE 2026-11-24, commit 37b65df, Pages CI 45274928231 incl. pwa_test 11/11, APK run 45281126715 (debug: release key not yet in Secrets), snapshot snapshot/site-before-a1)
 Part 1 – plan: `docs/accounts-plan.md` rewritten for one owner (W10), everything marked A2; Google WebView block
