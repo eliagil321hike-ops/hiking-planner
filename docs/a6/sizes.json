@@ -1,0 +1,34 @@
+{
+ "ways": 528111,
+ "nodes": 809510,
+ "edges": 1090759,
+ "km": 126072,
+ "km_by_class": {
+  "track": 44730,
+  "residential": 25857,
+  "path": 10986,
+  "service": 10009,
+  "tertiary": 7696,
+  "footway": 6742,
+  "unclassified": 6207,
+  "secondary": 4731,
+  "trunk": 4040,
+  "primary": 2881,
+  "cycleway": 1158,
+  "living_street": 532,
+  "steps": 283,
+  "pedestrian": 179,
+  "road": 39,
+  "bridleway": 2
+ },
+ "graph_json_MB": 69.0,
+ "graph_json_gzip_MB": 24.9,
+ "binary_MB": 16.2,
+ "binary_gzip_MB": 12.3,
+ "tiles": 342,
+ "tile_gzip_KB": {
+  "median": 19,
+  "p90": 90,
+  "max": 318
+ }
+}
