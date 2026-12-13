@@ -1143,7 +1143,8 @@ def main():
            f"route dock: distance, ascent|descent, max|min, no walking time, start/finish, 3–5 elevation levels (D-049) {P}")
     expect(r["panelCollapsed"] == [True, True, True, True] and r["panelBack"], f"hiding the panel keeps the tool bar and a pill with the figures; the pill brings it back {r['panelCollapsed']} {r['panelBack']}")
     M = r["meta"]
-    expect(M["meta"]["name"] == "מכתש רמון" and M["meta"]["color"] == "#00e5ff" and M["paint"] == "#00e5ff" and M["names"] == 6 and M["popHidden"] and M["text"] == "",
+    # the third dot: #00e5ff in the D-049 palette, #ffe500 in the D-081 palette (same check, new order)
+    expect(M["meta"]["name"] == "מכתש רמון" and M["meta"]["color"] == "#ffe500" and M["paint"] == "#ffe500" and M["names"] == 6 and M["popHidden"] and M["text"] == "",
            f"route name editable, colour chosen from 6 dots without names, route line recoloured (D-049) {M}")
     expect(r["profileVisible"], "elevation profile drawn")
     sys.exit(0 if ok else 1)

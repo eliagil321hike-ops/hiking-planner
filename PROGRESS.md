@@ -1,5 +1,42 @@
 # PROGRESS
 
+## Design update: items 4, 17, 18 + new route/day colours (D-081, 2026-12-13, branch design-4-17-18 – NOT merged, waits for the owner's test)
+Brief approved by the owner 2026-12-13. Branch from main 41398fc. Merge only after the owner approves; then a pull request.
+
+Touched existing files (each with the reason):
+- `site/index.html`: item 4, the `#btn-style` icon path (layers). Item 17, the `#seg-toggle` icon (arrow), its
+  i18n keys and default `aria-pressed="false"`.
+- `site/style.css`: item 17, the dashed-icon rule removed. Pressed `#seg-toggle` (= straight line on) filled `--c-turq` with a white icon.
+- `site/route.js`: item 17, `syncSegToggle` (`aria-pressed` = straight line on, label "קו ישר", tooltip with state).
+  Item 18, route line / casing widths, one `ctx.routeTrail.setRoute(segs)` call in `render`. D: palette moved to
+  route-colors.js (re-exported), colour read through `routeColorOf`, the draft meta migrated once at start.
+- `site/days.js`: item 18, `DAY_W` / `CASE_W` = the route widths and edge. The 3D edge keeps D-074's rule (day × 0.5 +
+  the 2D rim). One `setDays` call in `drawDays`, `setDays(null)` in `clearAmbient` and `close`.
+- `site/days-core.js`: D, `DAY_COLORS`.
+- `site/styles/topo3d.json`: item 18, `topo-hike-line` / `topo-hike-casing` widths × 0.82 (+ comments).
+- `site/library-store.js`: D, `listRoutes` / `getRoute` return the mapped colour.
+- `site/library.js`: thumbnails hide the two new layers (as they hide the handles), so saved previews look as before.
+- `site/topo3d.js`: one line, the OSM trail features kept on the report (not enumerable) for matching.
+- `site/app.js`: import + `initRouteTrail(ctx)` + `ctx.routeTrail.addLayers()` after the day layers.
+- `site/i18n.js`: 3 Hebrew keys (`route.straight*`) and an `en` dictionary with the new/changed texts (W12).
+- `scripts/e2e_test.py`: the D-043 check compared the route at z16 with the literal 15 (the old national width). It now
+  reads the national width from the map. The check itself is unchanged.
+- `DECISIONS.md` (D-081), `PROGRESS.md`.
+New: `site/route-colors.js`, `site/trail-match.js`, `site/route-trail.js`, `tests/route-colors.test.mjs`,
+`tests/trail-match.test.mjs`, `docs/d18/*` (screenshots + measured values).
+
+Screenshots (`docs/d18/`, fixtures: no real tiles here; base-map paths/tracks/footways served as real vector tiles,
+OSM marked trails and the Israel Trail from a fixture extract, the router returns lines along the trails):
+overview-z15 · trail-red / trail-blue / trail-green / trail-black (marked) · trail-path (unmarked) · trail-track ·
+trail-int (Israel Trail) · footway · straight-line (dashed free segment, no inner line) · days-two-one-dimmed and
+days-closeup-z16 (two days, day 2 dimmed with its inner line) · satellite · tilted-3d · closeup-z16, closeup-z18-diag,
+closeup-z16-arc, closeup-z18-arc (curved trail) · topbar (layers icon) · button-straight-off / -on.
+Measured (harness-result.json / harness-extra.json): see the criteria table.
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+__TABLE__
+
 ## Branch a1-app (D-080, 2026-12-13)
 - Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already
   allowed on any branch). Work for after the owner's phone test goes here; merge to main only via an approved PR.
