@@ -1000,4 +1000,7 @@ raise the right tool bar a little")
   (`topo3d-release-011845b-v22.apk`, the log masks "topo3d" because it is a secret value) signed with
   CN=Topo3D, SHA-256 bac83ee4…8350aaa5, SHA-1 6cfe7442…307ff9 – the owner's key. The session's copies of the key
   files were deleted the same day (they remain only as attachments in the chat history, which Claude cannot remove).
+- 2026-12-13 (D-076 follow-up): the owner rotated the Esri key – a secondary key in the same API key credentials item
+  (Basemaps privileges only, no referrer restriction) is typed on each device; the old key, still visible in the public
+  git history, was revoked.
 
