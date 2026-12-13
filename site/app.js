@@ -17,6 +17,7 @@ import { initBackground } from './background.js';
 import { initRoute } from './route.js';
 import { initMenus } from './menus.js';
 import { createOrsRouter } from './router.js';
+import { createLocalRouter, createHybridRouter } from './local-router.js';
 import { initView3d } from './view3d.js';
 import { installThin3d } from './width3d.js';
 import { initSearch } from './search.js';
@@ -148,6 +149,13 @@ ctx.applyBackground = background.applyBackground;
 // Routing (snap to trails): openrouteservice with the owner's embedded key (D-027).
 if (overlay.routing?.embeddedKey) {
   ctx.router = createOrsRouter({ key: overlay.routing.embeddedKey, profile: overlay.routing.profile });
+}
+// D-083 (A6 stage 1): the walking network on the device first (no key, works offline where its tiles were used),
+// openrouteservice outside the network's area or when it finds no path. Inside the app the tiles come from the
+// live site, like the OSM extract (D-078).
+{
+  const base = (globalThis.Capacitor?.isNativePlatform?.() ? 'https://eliagil321hike-ops.github.io/hiking-planner/' : '') + 'data/routing/';
+  ctx.router = createHybridRouter({ local: createLocalRouter({ base }), remote: ctx.router ?? null });
 }
 const route = initRoute(ctx);
 const menus = initMenus(ctx);
