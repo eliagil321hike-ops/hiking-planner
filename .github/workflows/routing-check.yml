@@ -5,9 +5,14 @@
 name: Local routing check
 on:
   workflow_dispatch:
+    inputs:
+      site_tests:
+        description: "Also run the site's browser tests (~1 hour)"
+        type: boolean
+        default: false
   push:
     branches: ["a1-app"]
-    paths: ["scripts/routing_tiles.py", "site/local-router.js", "scripts/routing_check/**", "scripts/osm_source_geofabrik.sh", ".github/workflows/routing-check.yml"]
+    paths: ["scripts/routing_tiles.py", "site/local-router.js", "scripts/routing_check/bench.mjs", "scripts/osm_source_geofabrik.sh", ".github/workflows/routing-check.yml"]
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,11 +25,14 @@ jobs:
           node-version: 22
       - name: Unit tests
         run: node --test "tests/*.test.mjs"
-      - name: The site's browser tests (same as the Pages deploy; no routing data present → openrouteservice path)
+      - name: Browser for the tests
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --quiet playwright pillow
           .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+      - name: The site's browser tests (same as the Pages deploy; no routing data present → openrouteservice path)
+        if: github.event_name == 'push' || inputs.site_tests
+        run: |
           .venv/bin/python scripts/browser_smoke_test.py
           .venv/bin/python scripts/e2e_test.py
           .venv/bin/python scripts/pwa_test.py
@@ -51,6 +59,12 @@ jobs:
           python3 -c "import json;d=json.load(open('site/data/routing/index.json'));d.pop('tiles');print(json.dumps(d,indent=1))" > docs/a6/stage1/index-summary.json
       - name: The site's router on the real tiles
         run: node scripts/routing_check/bench.mjs site/data/routing docs/a6/stage1/bench.json scripts/a6_spike/pairs.json scripts/routing_check/extra_pairs.json
+      - name: Keep the tiles for the screenshot job (routing-shots.yml)
+        uses: actions/upload-artifact@v4
+        with:
+          name: routing-tiles
+          path: site/data/routing
+          retention-days: 7
       - name: Screenshots (site, openrouteservice blocked)
         run: |
           .venv/bin/python scripts/routing_check/shots.py site docs/a6/stage1

@@ -31,7 +31,7 @@ def main():
     ors, routing_files, results = [], [], {"cases": []}
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        ctx = b.new_context(viewport={"width": 1400, "height": 860}, service_workers="block")
+        ctx = b.new_context(viewport={"width": 1200, "height": 800}, service_workers="block")
         page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -48,16 +48,20 @@ def main():
             return page.evaluate("() => window.__topo3d.editor.segments().map(s => s.status)"), None
 
         def click_at(lonlat):
+            n = page.evaluate("() => window.__topo3d.editor.state.vertices.length")
             xy = page.evaluate("(p) => { const q = window.__topo3d.map.project(p); return [q.x, q.y]; }", lonlat)
             box = page.locator("#map").bounding_box()
             page.mouse.click(box["x"] + xy[0], box["y"] + xy[1])
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(1200)          # apart from the next click (no double click)
+            if page.evaluate("() => window.__topo3d.editor.state.vertices.length") == n:
+                print(f"click at {lonlat} ({xy}) added no point", flush=True)
 
         for i, c in enumerate(CASES):
             z, lat, lon = c["view"].split("/")
             page.goto(f"http://127.0.0.1:{port}/#{z}/{lat}/{lon}/0/0", wait_until="domcontentloaded", timeout=180_000)
             page.wait_for_function("() => window.__topo3d?.map?.loaded?.()", timeout=180_000)
-            page.wait_for_timeout(2500)
+            page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; if (m.loaded()) r(); else m.once('idle', r); setTimeout(r, 20000); })")
+            page.wait_for_timeout(1500)
             if page.evaluate("() => window.__topo3d.editor.state.vertices.length"):
                 page.evaluate("() => document.querySelector('#r-clear')?.click()")
             if not page.evaluate("() => window.__topo3d.ctx.routeLib.isPlanning()"):
@@ -70,7 +74,7 @@ def main():
             geom = page.evaluate("() => window.__topo3d.editor.geometry().length")
             engine = page.evaluate("() => window.__topo3d.ctx.router.last")
             page.wait_for_timeout(3000)
-            page.screenshot(path=f"{OUT}/{c['id']}.png")
+            page.screenshot(path=f"{OUT}/{c['id']}.png", timeout=180_000)
             results["cases"].append({"id": c["id"], "mode": mode, "segments": st, "seconds": secs, "points": geom,
                                      "engine": engine, "routing_requests": len(routing_files) - n0})
             print(results["cases"][-1], flush=True)
@@ -83,7 +87,7 @@ def main():
         results["offline"] = {"segments": st, "seconds": secs, "engine": page.evaluate("() => window.__topo3d.ctx.router.last")}
         print("offline", results["offline"], flush=True)
         page.wait_for_timeout(1500)
-        page.screenshot(path=f"{OUT}/offline.png")
+        page.screenshot(path=f"{OUT}/offline.png", timeout=180_000)
         ctx.set_offline(False)
         results["ors_requests"] = len(ors)
         results["page_errors"] = errors
