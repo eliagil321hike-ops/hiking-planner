@@ -13,9 +13,9 @@ from playwright.sync_api import sync_playwright
 
 SITE, OUT = sys.argv[1], sys.argv[2]
 CASES = [
-    {"id": "meron", "view": "14/33.0/35.41", "pts": [[35.395, 33.004], [35.43, 32.99]]},
-    {"id": "ein-gedi", "view": "14/31.465/35.385", "pts": [[35.3800, 31.4700], [35.3880, 31.4600]]},
-    {"id": "carmel", "view": "13.5/32.68/34.985", "pts": [[34.9665, 32.67], [35.005, 32.69]]},
+    {"id": "meron", "view": "13.6/32.997/35.4125", "pts": [[35.395, 33.004], [35.43, 32.99]]},
+    {"id": "ein-gedi", "view": "14.5/31.465/35.384", "pts": [[35.3800, 31.4700], [35.3880, 31.4600]]},
+    {"id": "carmel", "view": "13.4/32.68/34.9858", "pts": [[34.9665, 32.67], [35.005, 32.69]]},
 ]
 
 
@@ -62,12 +62,12 @@ def main():
             page.wait_for_function("() => window.__topo3d?.map?.loaded?.()", timeout=180_000)
             page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; if (m.loaded()) r(); else m.once('idle', r); setTimeout(r, 20000); })")
             page.wait_for_timeout(1500)
-            if page.evaluate("() => window.__topo3d.editor.state.vertices.length"):
-                page.evaluate("() => document.querySelector('#r-clear')?.click()")
+            page.evaluate("() => window.__topo3d.editor.load({ vertices: [], waypoints: [] }, {})")   # no leftover draft
             if not page.evaluate("() => window.__topo3d.ctx.routeLib.isPlanning()"):
                 page.evaluate("() => document.querySelector('#plan').click()")
             mode = page.evaluate("() => document.querySelector('#seg-mode').value")
             n0 = len(routing_files)
+            o0 = len(ors)
             for p in c["pts"]:
                 click_at(p)
             st, secs = wait_routed()
@@ -76,7 +76,8 @@ def main():
             page.wait_for_timeout(3000)
             page.screenshot(path=f"{OUT}/{c['id']}.png", timeout=180_000)
             results["cases"].append({"id": c["id"], "mode": mode, "segments": st, "seconds": secs, "points": geom,
-                                     "engine": engine, "routing_requests": len(routing_files) - n0})
+                                     "engine": engine, "tile_requests": len(routing_files) - n0,
+                                     "ors_requests": len(ors) - o0})
             print(results["cases"][-1], flush=True)
 
         # offline: one more point a little further along the last route's area (tiles already kept)
