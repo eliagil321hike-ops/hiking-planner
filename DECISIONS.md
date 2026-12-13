@@ -1004,3 +1004,12 @@ raise the right tool bar a little")
   (Basemaps privileges only, no referrer restriction) is typed on each device; the old key, still visible in the public
   git history, was revoked.
 
+## D-081 English strings for A1 and an English manifest (SPEC-WEB W12), 2026-12-13
+- Owner (W12, new): English becomes the default UI language with Hebrew as a switch; the switch itself is a separate
+  step (L1). Until then the UI stays Hebrew (`LANG = 'he'` unchanged).
+- `site/i18n.js`: an `en` dictionary is added with the strings A1 introduced (`app.update`, `bg.keyFallback`); every
+  new string from now on goes in both languages. Not used yet (nothing reads `en` until L1).
+- `site/manifest.webmanifest`: `lang: en`, `dir: ltr`, English description (name stays Topo3D). Only the installed
+  app's metadata changes; the page itself stays Hebrew/RTL.
+- `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
+

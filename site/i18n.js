@@ -309,6 +309,12 @@ const STRINGS = {
     'ml.Map.Title': 'מפה',
     'safety': 'מסלולים, גבהים וזמני הליכה הם הערכות ועלולים להיות שגויים. בדוק תמיד את השטח, מזג האוויר והמים לפני ובמהלך הטיול.',
   },
+  // SPEC-WEB W12 (D-081): English will become the default with Hebrew as a switch (step L1). Until then the UI stays
+  // Hebrew (LANG below); strings added since A1 are kept here in English too, the rest is translated in L1.
+  en: {
+    'app.update': 'New version available – reload',
+    'bg.keyFallback': '{provider}: no key on this device, so {free} is shown. You can enter a key in the background settings (kept on this device only).',
+  },
 };
 
 export const LANG = 'he';

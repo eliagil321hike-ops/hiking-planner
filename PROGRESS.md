@@ -1,5 +1,9 @@
 # PROGRESS
 
+## W12 groundwork in A1 (D-081, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
+- Touched: `site/i18n.js` (new `en` dictionary with A1's two strings; UI language unchanged), `site/manifest.webmanifest`
+  (lang en, dir ltr, English description), `scripts/pwa_test.py` (expects en/ltr). Desktop-app test: all passed.
+
 ## Branch a1-app (D-080, 2026-12-13)
 - Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already
   allowed on any branch). Work for after the owner's phone test goes here; merge to main only via an approved PR.
