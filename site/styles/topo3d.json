@@ -851,7 +851,7 @@
       }
     },
     {
-      "$comment": "National/regional hiking routes from the build-time OSM extract (D-032). National routes are the widest lines on the map (owner); the Israel National Trail is orange.",
+      "$comment": "National/regional hiking routes from the build-time OSM extract (D-032). National routes are the widest lines on the map (owner); the Israel National Trail is orange. Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom.",
       "id": "topo-hike-casing",
       "type": "line",
       "source": "osm-trails",
@@ -882,8 +882,8 @@
               "kind"
             ],
             "regional",
-            2.45,
-            3.25
+            2.009,
+            2.665
           ],
           10,
           [
@@ -893,8 +893,8 @@
               "kind"
             ],
             "regional",
-            3.45,
-            4.75
+            2.829,
+            3.895
           ],
           12,
           [
@@ -904,8 +904,8 @@
               "kind"
             ],
             "regional",
-            6.5,
-            8.5
+            5.33,
+            6.97
           ],
           14,
           [
@@ -915,8 +915,8 @@
               "kind"
             ],
             "regional",
-            8.5,
-            11.5
+            6.97,
+            9.43
           ],
           16,
           [
@@ -926,8 +926,8 @@
               "kind"
             ],
             "regional",
-            11.5,
-            17.5
+            9.43,
+            14.35
           ]
         ]
       },
@@ -982,8 +982,8 @@
               "kind"
             ],
             "regional",
-            1.2,
-            2.0
+            0.984,
+            1.64
           ],
           10,
           [
@@ -993,8 +993,8 @@
               "kind"
             ],
             "regional",
-            2.2,
-            3.5
+            1.804,
+            2.87
           ],
           12,
           [
@@ -1004,8 +1004,8 @@
               "kind"
             ],
             "regional",
-            4,
-            6
+            3.28,
+            4.92
           ],
           14,
           [
@@ -1015,8 +1015,8 @@
               "kind"
             ],
             "regional",
-            6,
-            9
+            4.92,
+            7.38
           ],
           16,
           [
@@ -1026,8 +1026,8 @@
               "kind"
             ],
             "regional",
-            9,
-            15
+            7.38,
+            12.3
           ]
         ],
         "line-opacity": 0.9
@@ -1039,7 +1039,8 @@
           "kind"
         ],
         "marked"
-      ]
+      ],
+      "$comment": "Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom."
     },
     {
       "id": "topo-contour-labels",

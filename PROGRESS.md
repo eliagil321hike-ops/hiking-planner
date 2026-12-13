@@ -16,9 +16,69 @@
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).
 - Next: owner decides whether to build it (design to be shown first).
 
-## W12 groundwork in A1 (D-081, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
+## W12 groundwork in A1 (D-084, numbered D-081 on the branch, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
 - Touched: `site/i18n.js` (new `en` dictionary with A1's two strings; UI language unchanged), `site/manifest.webmanifest`
   (lang en, dir ltr, English description), `scripts/pwa_test.py` (expects en/ltr). Desktop-app test: all passed.
+
+## Design update: items 4, 17, 18 + new route/day colours (D-081, 2026-12-13, branch design-4-17-18 – NOT merged, waits for the owner's test)
+Brief approved by the owner 2026-12-13. Branch from main 41398fc. Merge only after the owner approves; then a pull request.
+
+Touched existing files (each with the reason):
+- `site/index.html`: item 4, the `#btn-style` icon path (layers). Item 17, the `#seg-toggle` icon (arrow), its
+  i18n keys and default `aria-pressed="false"`.
+- `site/style.css`: item 17, the dashed-icon rule removed. Pressed `#seg-toggle` (= straight line on) filled `--c-turq` with a white icon.
+- `site/route.js`: item 17, `syncSegToggle` (`aria-pressed` = straight line on, label "קו ישר", tooltip with state).
+  Item 18, route line / casing widths, one `ctx.routeTrail.setRoute(segs)` call in `render`. D: palette moved to
+  route-colors.js (re-exported), colour read through `routeColorOf`, the draft meta migrated once at start.
+- `site/days.js`: item 18, `DAY_W` / `CASE_W` = the route widths and edge. The 3D edge keeps D-074's rule (day × 0.5 +
+  the 2D rim). One `setDays` call in `drawDays`, `setDays(null)` in `clearAmbient` and `close`.
+- `site/days-core.js`: D, `DAY_COLORS`.
+- `site/styles/topo3d.json`: item 18, `topo-hike-line` / `topo-hike-casing` widths × 0.82 (+ comments).
+- `site/library-store.js`: D, `listRoutes` / `getRoute` return the mapped colour.
+- `site/library.js`: thumbnails hide the two new layers (as they hide the handles), so saved previews look as before.
+- `site/topo3d.js`: one line, the OSM trail features kept on the report (not enumerable) for matching.
+- `site/app.js`: import + `initRouteTrail(ctx)` + `ctx.routeTrail.addLayers()` after the day layers.
+- `site/i18n.js`: 3 Hebrew keys (`route.straight*`) and an `en` dictionary with the new/changed texts (W12).
+- `scripts/e2e_test.py`: the D-043 check compared the route at z16 with the literal 15 (the old national width). It now
+  reads the national width from the map. The check itself is unchanged.
+- `DECISIONS.md` (D-081), `PROGRESS.md`.
+New: `site/route-colors.js`, `site/trail-match.js`, `site/route-trail.js`, `tests/route-colors.test.mjs`,
+`tests/trail-match.test.mjs`, `docs/d18/*` (screenshots + measured values).
+
+Screenshots (`docs/d18/`, fixtures: no real tiles here; base-map paths/tracks/footways served as real vector tiles,
+OSM marked trails and the Israel Trail from a fixture extract, the router returns lines along the trails):
+overview-z15 · trail-red / trail-blue / trail-green / trail-black (marked) · trail-path (unmarked) · trail-track ·
+trail-int (Israel Trail) · footway · straight-line (dashed free segment, no inner line) · days-two-one-dimmed and
+days-closeup-z16 (two days, day 2 dimmed with its inner line) · satellite · tilted-3d · closeup-z16, closeup-z18-diag,
+closeup-z16-arc, closeup-z18-arc (curved trail) · topbar (layers icon) · button-straight-off / -on.
+Measured (harness-result.json / harness-extra.json): see the criteria table.
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+| 4: layers icon on the map-style button; nothing else in the top bar changed | **PASS (automated)** | index.html: only the icon path of `#btn-style` changed (diff); label/title "סגנון מפה" unchanged (harness-extra.json `styleBtn`); e2e menu checks pass; docs/d18/topbar.png |
+| 17: arrow icon; turquoise + white while straight-line mode is on, normal when off; modes as before; aria-pressed and tooltips in he + en | **PASS (automated)** | harness-extra.json: off → pressed false, transparent, `#203449` icon, mode snap; on → pressed true, rgb(37,143,145) + white, mode free, also on hover; off again → as before. Label "קו ישר", tooltip "קו ישר: פועל" / "קו ישר: כבוי (צמוד לשבילים)"; English in i18n `en` (the site shows Hebrew only, so English was not displayed); e2e snap default + straight-line fallback pass; button-straight-off/-on.png |
+| 18: measured widths at z12/14/16 (route, day lines, trail kinds) | **PASS (automated)** | read from the live map (harness-result.json): route 5.8/8.5/13.3, edge 8.3/11.1/15.8; day lines and day edge identical; Israel Trail + national 4.92/7.38/12.3 (casing 6.97/9.43/14.35), regional 3.28/4.92/7.38 (casing 5.33/6.97/9.43); marked, paths, tracks unchanged. 3D: all × 0.5, day edge = day × 0.5 + 2D rim |
+| 18: inner line follows the right trail with its colour/dashes; screenshots | **PASS (automated, fixtures)** / owner check on the real map pending | matched runs: red, blue, green, black marked, footways, path, track, Israel Trail in that order, 3 ms (harness-result.json). Screenshots in docs/d18 (list above). Unit tests 12/12 (distance ≤ 10 m, crossings ignored, priority, free segments, day cuts, halo rule) |
+| 18: no jagged or pixelated edges in the close-up; dragging stays smooth | **PASS (fixtures)** / owner's look pending | closeup-z16*.png, closeup-z18-*.png (2× pixels, straight and curved): smooth edges, round joins. Drag: 0 redraws of the route or inner line while the mouse moves, 3 after release (harness-extra.json). No FPS number: this machine renders WebGL in software |
+| D: all route and day colours ≥ 0.42 luminance, 100 % saturation; old saved colours open mapped | **PASS (automated)** | tests/route-colors.test.mjs 13/13: luminance and saturation computed for all 10 colours (values in D-081); library records (getRoute, listRoutes, rewritten on rename) and the current draft (meta + "saved" signature) |
+| All existing unit and e2e tests pass; manual check of route building, days, library, GPX | **PASS (automated)**, see note | unit: geo 31/31, editor 18/18, tests 89/89 (64 existing + 25 new); smoke 17/17; desktop-app test 11/11; e2e 156/156 incl. route building, save/load, library, GPX, day split, view mode, layers/3D. Two expected values updated because of the brief (D-043 z16 literal 15 → the drawn national width; third palette dot #00e5ff → #ffe500). Manual check = the harness runs above + these e2e sections; the owner's own check on the live map is still needed |
+| DECISIONS.md | **DONE** | D-081 |
+
+**Note on the e2e here.** In this container the unmodified e2e fails on main and on this branch alike at the same step
+("My Routes": three clicks in 3D add only one or two route points). Cause measured: with terrain on, SwiftShader's
+handle hit-test reports a hit, so the click is not added. Code I didn't touch, and CI passes it. The numbers above come
+from a local-only copy (not committed) that waits 1.5 s between those clicks and turns 3D off just before that step,
+the same on both: main 156/156, branch 156/156. CI runs the real script on the merge.
+
+**Follow-up (owner, 2026-12-13):** day-badge numbers dark #0a1f0a (were white, 1.28–2.21:1 on the new colours; now
+7.8–13.6:1), `site/days.js` one paint line + a unit test (unit 90/90); docs/d18/days-*.png refreshed.
+APK of this branch for the owner's phone test: Android run 49135521979 (manual, branch design-4-17-18), **release**
+`topo3d-release-be02946-v27.apk`, signed CN=Topo3D SHA-256 bac83ee4…8350aaa5 (the owner's key, updates the installed
+app); emulator check pass (Android 14: app runs, map + 3D loaded, back button, location, GPX share sheet, no console
+errors; docs/a1/emulator.json committed by the run, 69171f6). Download kept until 2027-01-12.
+
+**Found, not changed** (outside the brief, owner to decide, details in D-081): the lodging label never used a day colour; marked-yellow #c4a447 has luminance 0.387 (> 0.35);
+SPEC-WEB.md has no W10–W13; tilted 3D screenshots at 60° are blank in this container's software WebGL (45° shown).
 
 ## Branch a1-app (D-080, 2026-12-13)
 - Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already

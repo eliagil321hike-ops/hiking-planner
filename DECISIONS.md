@@ -1004,14 +1004,83 @@ raise the right tool bar a little")
   (Basemaps privileges only, no referrer restriction) is typed on each device; the old key, still visible in the public
   git history, was revoked.
 
-## D-081 English strings for A1 and an English manifest (SPEC-WEB W12), 2026-12-13
-- Owner (W12, new): English becomes the default UI language with Hebrew as a switch; the switch itself is a separate
-  step (L1). Until then the UI stays Hebrew (`LANG = 'he'` unchanged).
-- `site/i18n.js`: an `en` dictionary is added with the strings A1 introduced (`app.update`, `bg.keyFallback`); every
-  new string from now on goes in both languages. Not used yet (nothing reads `en` until L1).
-- `site/manifest.webmanifest`: `lang: en`, `dir: ltr`, English description (name stays Topo3D). Only the installed
-  app's metadata changes; the page itself stays Hebrew/RTL.
-- `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
+
+## D-081 Design update: items 4, 17, 18 and new route / day colours (owner-approved brief 2026-12-13, branch design-4-17-18)
+Only the listed items changed. Route building, routing, day-split logic, library, GPX and the phone layout keep their behaviour.
+- **Item 4, map-style button icon.** `#btn-style` now shows three stacked layers in the `.ic` stroke style
+  (`M12 3.5 3 8.25 12 13l9-4.75-9-4.75Z M3 12.25 12 17l9-4.75 M3 16.25 12 21l9-4.75`, 3–21 px like its neighbours).
+  Its label ("סגנון מפה" / "Map style") and behaviour are unchanged.
+- **Item 17, straight-line button.** `#seg-toggle` has an arrow icon (`M5 19 18 6 M9.5 6H18v8.5`). It now means
+  "straight line": `aria-pressed="true"` = straight-line mode on (`#seg-mode` = free). Off (default, snap to trails)
+  looks like the other tool buttons. On, it is filled `--c-turq` #258F91 with a white icon (3.88:1, the
+  existing "active tool icon on turquoise" pair) for as long as the mode is on, hover included. The old dashed-icon rule
+  was removed. Label: "קו ישר" / "Straight line". It stays fixed because `aria-pressed` already tells screen readers the
+  state. Tooltip with the state: "קו ישר: פועל" / "Straight line: on",
+  "קו ישר: כבוי (צמוד לשבילים)" / "Straight line: off (snaps to trails)". Snap/free logic unchanged. Without
+  routing the mode is free, so the disabled button shows pressed (true to the state).
+- **i18n (W12).** `site/i18n.js` gains an `en` dictionary with every new or changed text (the 3 new keys, plus the button
+  texts they replace). The site still shows Hebrew (`LANG = 'he'`).
+- **Item 18, widths** (px at z7/10/12/14/16, linear between):
+  route line 3 / 4.25 / 5.8 / 8.5 / 13.3 (−15 %); dark edge `route-casing` 5.1 / 6.8 / 8.3 / 11.1 / 15.8 (#0a1f0a, 0.8 unchanged).
+  Day lines: exactly the same widths and edge (`DAY_W`, `CASE_W` in days.js; the day edge keeps its 0.85 opacity). In 3D the
+  existing logic is kept: lines × `FACTOR_3D` (0.5) by width3d.js, and the day edge = day line × 0.5 + the same rim as in 2D
+  (3D: route 1.5/2.13/2.9/4.25/6.65, day edge 3.6/4.68/5.4/6.85/9.15).
+  Trails −18 % (line and white casing, every stop) for `topo-hike-line` / `topo-hike-casing`: Israel Trail and national
+  line 1.64/2.87/4.92/7.38/12.3, casing 2.665/3.895/6.97/9.43/14.35; regional line 0.984/1.804/3.28/4.92/7.38,
+  casing 2.009/2.829/5.33/6.97/9.43. Marked trails, paths, tracks, streams and contours unchanged. D-043 holds at every
+  stop (route 3 > 1.64, 4.25 > 2.87, 5.8 > 4.92, 8.5 > 7.38, 13.3 > 12.3; edge > casing likewise). The e2e D-043 check
+  compared the route at z16 with the literal 15 (the old national width). It now reads the national width from the map.
+- **Item 18, the trail inside the line.**
+  - Matching (`site/trail-match.js`, pure, unit-tested): the route's snapped parts (mode snap, status ok; consecutive
+    ones as one chain) are sampled every **4 m**. At each sample the map trails within **10 m** whose direction agrees within
+    **35°** are candidates, so a crossing trail is not taken. The one the map draws on top wins
+    (Israel Trail 7 > national 6 > regional 5 > marked 4 > footway 3 > path 2 > track 1), then the nearest. Smoothing:
+    a gap of ≤ 30 m between the same trail is filled, and a run shorter than 25 m is dropped. Each run's line is the **route's
+    own geometry** between its start and end distance, so the inner line sits in the middle of the route line and is as smooth
+    as the route (no steps from tile coordinates). No trail found → no inner line. Free segments → none (the route line stays dashed).
+  - Trails: the OSM extract (`osm-trails`, the features the map draws, exposed by topo3d.js) and the base map's
+    `transportation` class path (footway = subclass footway) and track, collected with `querySourceFeatures` from loaded
+    tiles and kept (bounded to 60 000) so panning does not lose matches. A part of the route whose base tiles were never
+    loaded matches once they are (on `idle`).
+  - Look: colour and dash read at runtime from the map's own layers (`topo-hike-line` by kind, `topo-marked-line` by marking
+    colour, `topo-trails-path/track/footway`), so it always matches the map. MapLibre dash units are line widths, so the map's
+    dash array on the thin line is the pattern scaled to it. Round joins and caps.
+  - Layer `route-trail` (one line layer), width 0.9 / 1.2 / 1.6 / 2.2 / 3 (≈ ¼ of the route line; ×0.5 in 3D).
+  - **Halo rule:** where contrast(inner colour, line colour under it) < 1.5:1, a solid white halo `route-trail-halo` under it,
+    inner + 1.5 px (≈ 0.75 px each side), 90 % opacity. It is solid, not dashed: dash units are widths, so a dashed halo would
+    not line up. Measured pairs below 1.5:1 (all others ≥ 1.5): Israel Trail #e3893f on #FF85E8 1.23, #FFAA1A 1.39,
+    #C4A1FF 1.25, #3DB8FF 1.20; marked orange #cf8a48 on #FF85E8 1.32, #FFAA1A 1.49, #C4A1FF 1.34, #3DB8FF 1.29;
+    marked yellow #c4a447 on #FF85E8 1.12, #FFAA1A 1.26, #C4A1FF 1.13, #3DB8FF 1.09; and on the dimmed-day grey #A9B4BF:
+    Israel Trail 1.26, orange 1.35, yellow 1.14. The halo is decided per piece from the colour under it (route or day).
+  - Days: the inner runs are cut at the day boundaries (profile distances). A piece takes its day's colour for the halo
+    rule. On a dimmed day its opacity is 0.4.
+  - Recomputed when the route changes (route.js render) or the split changes (days.js drawDays), throttled to one run per
+    150 ms. Matching only runs when the segments change (3 ms for the 3.6 km test route). While a point is dragged nothing
+    is recomputed (the route line itself only changes on release, as before).
+  - **Layer order** (bottom → top): … trails, labels, route-casing, route-line, route-provisional, days-casing, days-line,
+    **route-trail-halo, route-trail**, topo-poi-dot and the point icons, route-mid, route-points, route-marks, marked-point
+    layers, days-link, days badges; lodging markers (HTML) above all. "Below labels" in the brief: the route lines are
+    already drawn above the map labels (D-062/D-070), so the inner line goes directly above the route/day lines and
+    stays below everything drawn on top of them. Hit-testing, handles, markers, badges and the profile are unchanged.
+    Thumbnails hide the two new layers (as they hide the handles), so saved previews look as before.
+- **D, new palettes.** Rule: 100 % saturated (HSL), relative luminance ≥ 0.42.
+  Route colours (`site/route-colors.js`, picker order; default neon green): #39FF14 (L 0.724), #00E5FF (0.633),
+  #FFE500 (0.773), #FF85E8 (0.439), #FFAA1A (0.501), #C4A1FF (0.444). Day colours (`DAY_COLORS`, day 2 neon green):
+  #3DB8FF (0.425), #39FF14, #FF85E8, #FFE500, #C4A1FF, #FFAA1A, #00E5FF, #00FFB0 (0.747). All 100 % saturation
+  (`tests/route-colors.test.mjs` computes both). Route colours are stored in lower case, so a saved #39ff14 / #00e5ff /
+  #ffe500 is the same string as before.
+  **Old → new** when a route is read: #ff2bd6 → #FF85E8, #ff6a00 → #FFAA1A, #7c4dff → #C4A1FF; #39ff14, #00e5ff, #ffe500
+  unchanged. Library records: `listRoutes` / `getRoute` return the mapped colour. The record itself changes only when it is
+  written again. The current draft: its meta is migrated at start and its "saved" signature gets the same colour, so a saved
+  route does not turn "unsaved". An unknown colour (never one of ours) still falls back to the default, as before.
+- Found, not changed (outside the listed items, owner to decide):
+  - Day badge numbers were white: on the new day colours 1.28–2.21:1. **Changed (owner, 2026-12-13):** dark #0a1f0a
+    with a faint white halo, 7.8–13.6:1 (test in tests/route-colors.test.mjs).
+  - The lodging label has no day colour today (dark tag), so the new day colours do not reach it.
+  - The marked-yellow trail colour #c4a447 has luminance 0.387 (Israel Trail 0.346), above the brief's "trails ≤ 0.35".
+    The halo rule covers these pairs.
+  - SPEC-WEB.md in the repository ends at W8. W10–W13 named in the brief are not in it; W12 was taken from the brief
+    (i18n in English and Hebrew).
 
 ## D-082 A6 feasibility: routing on the device over an OSM walking network – works, small, fast (2026-12-13)
 - Owner (2026-12-13): everyone who opens the site should be able to snap to trails, and snapping should work inside
@@ -1029,7 +1098,6 @@ raise the right tool bar a little")
   Overlap ("local on ORS" within 30 m) 0.42–1.00. Pictures: docs/a6/pair-XX.png.
 - Cost factors per class (path/footway/track 1.0 … primary 4, trunk 8) are a first guess; tuning and an elevation
   (steepness) term are open. Licence: OSM ODbL, attribution already shown.
-
 
 ## D-083 Local routing in the site, openrouteservice as fallback (A6 stage 1), 2026-12-13
 - Owner (2026-12-13): build it; of "own router in the site" vs "BRouter as in SPEC-WEB W10/W11" the owner chose
@@ -1057,3 +1125,14 @@ raise the right tool bar a little")
   `tests/local-router.test.mjs` (6 tests), `scripts/routing_check/*`, workflows `routing-check.yml`, `routing-shots.yml`.
 - Open: full-region download for offline (with W13 "Maps" screen / A3); tuning the cost factors / steepness; the
   site's ~95 MB of tiles count towards the Pages size limit (1 GB) – fine for three regions, re-check with W13.
+
+## D-084 English strings for A1 and an English manifest (SPEC-WEB W12), 2026-12-13
+- Owner (W12, new): English becomes the default UI language with Hebrew as a switch; the switch itself is a separate
+  step (L1). Until then the UI stays Hebrew (`LANG = 'he'` unchanged).
+- `site/i18n.js`: an `en` dictionary is added with the strings A1 introduced (`app.update`, `bg.keyFallback`); every
+  new string from now on goes in both languages. Not used yet (nothing reads `en` until L1).
+- `site/manifest.webmanifest`: `lang: en`, `dir: ltr`, English description (name stays Topo3D). Only the installed
+  app's metadata changes; the page itself stays Hebrew/RTL.
+- `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
+
+- Numbered D-081 on branch a1-app; renamed D-084 when merging main, whose design update (PR #2) is D-081.

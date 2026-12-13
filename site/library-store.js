@@ -3,6 +3,8 @@
 // synced store (e.g. a Google account) without touching the UI. Nothing here saves on its own: every write is
 // the result of an explicit user action (owner: manual saving only).
 
+import { routeColorOf } from './route-colors.js';
+
 export const SCHEMA_VERSION = 1;
 export const LOCAL_USER = 'local';       // no accounts yet; a real user id replaces this when sync exists
 
@@ -17,12 +19,15 @@ export function createLibrary(adapter, { userId = LOCAL_USER } = {}) {
   async function listFolders() {
     return (await adapter.all('folders')).filter(mine).sort((a, b) => a.name.localeCompare(b.name, 'he'));
   }
+  // Design update D (2026-12-13): a route saved with a colour of the old palette is read with its new colour
+  // (the record itself changes only when it is written again: save, rename, move).
+  const withColor = (r) => (r && typeof r.color === 'string' ? { ...r, color: routeColorOf(r.color) } : r);
   async function listRoutes() {
-    return (await adapter.all('routes')).filter(mine);
+    return (await adapter.all('routes')).filter(mine).map(withColor);
   }
   async function getRoute(id) {
     const r = await adapter.get('routes', id);
-    return mine(r) ? r : null;
+    return mine(r) ? withColor(r) : null;
   }
   async function folderExists(id) {
     if (id == null) return true;

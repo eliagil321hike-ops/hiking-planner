@@ -63,6 +63,10 @@ const STRINGS = {
     'route.mode': 'קטע חדש',
     'route.modeSnap': 'צמוד לשבילים',
     'route.modeFree': 'קו ישר',
+    // Item 17 (2026-12-13): the straight-line button (pressed = straight line on)
+    'route.straight': 'קו ישר',
+    'route.straightOn': 'קו ישר: פועל',
+    'route.straightOff': 'קו ישר: כבוי (צמוד לשבילים)',
     'route.snapUnavailable': 'הצמדה לשבילים תופעל אחרי חיבור שירות הניתוב',
     'route.undo': 'בטל',
     'route.redo': 'חזור',
@@ -309,9 +313,16 @@ const STRINGS = {
     'ml.Map.Title': 'מפה',
     'safety': 'מסלולים, גבהים וזמני הליכה הם הערכות ועלולים להיות שגויים. בדוק תמיד את השטח, מזג האוויר והמים לפני ובמהלך הטיול.',
   },
-  // SPEC-WEB W12 (D-081): English will become the default with Hebrew as a switch (step L1). Until then the UI stays
-  // Hebrew (LANG below); strings added since A1 are kept here in English too, the rest is translated in L1.
+  // English (W12): every text added or changed from the 2026-12-13 design update (items 4, 17, 18, D) on. The site
+  // still shows Hebrew (LANG); these are kept in step so English can be switched on later.
   en: {
+    'menu.style': 'Map style',
+    'route.modeSnap': 'Snap to trails',
+    'route.modeFree': 'Straight line',
+    'route.straight': 'Straight line',
+    'route.straightOn': 'Straight line: on',
+    'route.straightOff': 'Straight line: off (snaps to trails)',
+    // A1 (D-084)
     'app.update': 'New version available – reload',
     'bg.keyFallback': '{provider}: no key on this device, so {free} is shown. You can enter a key in the background settings (kept on this device only).',
   },

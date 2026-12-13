@@ -27,11 +27,13 @@ const DIM = '#A9B4BF';   // a day that is not the selected one: a light grey-blu
 // D-068: every day line has its own casing under the day colour, both from one width table (px at zoom 7/10/12/14/16)
 // so the casing is always 3 px wider; a dimmed day lowers the opacity of both lines together. Owner 2026-11-08: the
 // casing is dark like the route's (not white), and the day line keeps its earlier width.
-const DAY_W = [4.3, 6, 8, 11.6, 17.6];
-const CASE_W = DAY_W.map((w) => w + 3);
+// Item 18 (owner 2026-12-13): every day line has exactly the route line's width and the route's dark edge (route.js).
+// Was DAY_W [4.3, 6, 8, 11.6, 17.6] with the casing 3 px wider.
+const DAY_W = [3, 4.25, 5.8, 8.5, 13.3];
+const CASE_W = [5.1, 6.8, 8.3, 11.1, 15.8];
 // D-074 (owner 2026-11-14, option C): in 3D the day line is drawn thinner (D-069, width3d.js); the casing follows it
-// and keeps the same 1.5 px rim on each side as in 2D.
-const CASE_W3 = DAY_W.map((w) => Math.round((w * FACTOR_3D + 3) * 100) / 100);
+// and keeps the same rim as in 2D.
+const CASE_W3 = DAY_W.map((w, i) => Math.round((w * FACTOR_3D + (CASE_W[i] - w)) * 100) / 100);
 const CASE_COLOR = '#0a1f0a';   // the route casing's colour (route.js)
 const zw = (w) => ['interpolate', ['linear'], ['zoom'], 7, w[0], 10, w[1], 12, w[2], 14, w[3], 16, w[4]];
 const DIM_OP = 0.75;
@@ -76,7 +78,8 @@ export function initDays(ctx) {
       paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': ['get', 'opacity'], 'circle-stroke-opacity': ['get', 'opacity'] } });
     map.addLayer({ id: 'days-badge-n', type: 'symbol', source: 'days-badges',
       layout: { ...hidden, 'text-field': ['get', 'n'], 'text-font': ctx.results.topo?.labelFont ?? ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true },
-      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(10,31,10,0.35)', 'text-halo-width': 0.6, 'text-opacity': ['get', 'opacity'] } });
+      // D-081 follow-up (owner 2026-12-13): dark numbers on the bright day colours (white was 1.28–2.21:1, dark ≥ 7.8:1)
+      paint: { 'text-color': '#0a1f0a', 'text-halo-color': 'rgba(255,255,255,0.35)', 'text-halo-width': 0.6, 'text-opacity': ['get', 'opacity'] } });
   }
   const LAYERS = ['days-casing', 'days-line', 'days-link', 'days-badge', 'days-badge-n'];
   // while the days screen is open the route's own line and control points step aside (the day lines replace them;
@@ -103,6 +106,7 @@ export function initDays(ctx) {
     if (!ambient) return;
     ambient = false;
     setLayersVis(false);
+    ctx.routeTrail?.setDays(null);   // item 18
     for (const m of lodgeMarkers) m.remove();
     lodgeMarkers = [];
     ctx.results.daysAlways = false;
@@ -197,6 +201,7 @@ export function initDays(ctx) {
     $('r-days').setAttribute('aria-pressed', 'false');
     for (const id of ['days-panel', 'days-bar', 'days-profile']) $(id).hidden = true;
     showLayers(false);
+    ctx.routeTrail?.setDays(null);   // item 18
     for (const m of lodgeMarkers) m.remove();
     lodgeMarkers = [];
     hover.remove();
@@ -262,6 +267,8 @@ export function initDays(ctx) {
     const P = fig.profile;
     map.getSource('days-route')?.setData(FC(days.map((d, k) => ({ type: 'Feature', properties: { day: k, color: lineColor(k), opacity: lineOp(k) },
       geometry: { type: 'LineString', coordinates: P.slice(d.from, d.to + 1).map((p) => [p[0], p[1]]) } }))));
+    // item 18: the trail inside each day line, in the day's piece of the route; dimmed with its day
+    ctx.routeTrail?.setDays(days.map((d, k) => ({ from: P[d.from][2], to: P[d.to][2], color: lineColor(k), dim: lineOp(k) < 1 })));
     map.getSource('days-badges')?.setData(FC(days.map((d, k) => {
       const mid = P[d.from + Math.floor((d.to - d.from) / 2)];
       return { type: 'Feature', properties: { n: String(k + 1), color: dayColor(k), opacity: op(k) }, geometry: { type: 'Point', coordinates: [mid[0], mid[1]] } };

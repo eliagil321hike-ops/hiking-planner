@@ -97,6 +97,8 @@ export function applyTopo3d(map, overlay, { contourTiles, demMaxzoom }) {
     onUpdate: ({ trails, pois }) => {
       for (const f of pois) if (f.properties.pk === undefined) f.properties.pk = f.geometry.coordinates.join(',');   // D-064
       map.getSource('osm-trails')?.setData({ type: 'FeatureCollection', features: trails });
+      // item 18: the same trails for matching the route to them (route-trail.js); not enumerable, so not in reports
+      Object.defineProperty(report, 'osmTrailFeatures', { value: trails, configurable: true, writable: true, enumerable: false });
       for (const kind of OWN_SOURCE) map.getSource(`poi-${kind}`)?.setData({ type: 'FeatureCollection', features: pois.filter((f) => f.properties.kind === kind) });
       map.getSource('poi-other')?.setData({ type: 'FeatureCollection', features: pois.filter((f) => !OWN_SOURCE.includes(f.properties.kind)) });
       report.osm.trails = trails.length;
