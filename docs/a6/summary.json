@@ -1,50 +1,56 @@
 {
- "graph_parse_ms": 376,
- "graph_load_ms": 163,
+ "graph_parse_ms": 400,
+ "graph_load_ms": 542,
  "nodes": 809510,
  "routes": [
   {
    "id": 1,
    "name": "Meron (Galilee)",
-   "local_ms": 1.0,
-   "settled": null,
-   "local_error": "NO_NEARBY_PATH",
-   "ors_km": 8.19
+   "local_ms": 6.4,
+   "settled": 13,
+   "local_km": 5.5,
+   "ors_km": 8.19,
+   "length_ratio": 0.67,
+   "local_on_ors": 0.22,
+   "ors_on_local": 0.15
   },
   {
    "id": 2,
    "name": "Carmel - Nahal Me'arot",
-   "local_ms": 5.0,
-   "settled": 681,
-   "local_km": 8.0,
+   "local_ms": 4.5,
+   "settled": 667,
+   "local_km": 7.98,
    "ors_km": 8.38,
-   "length_ratio": 0.96,
+   "length_ratio": 0.95,
    "local_on_ors": 0.42,
    "ors_on_local": 0.41
   },
   {
    "id": 3,
    "name": "Jerusalem hills - Ein Kerem to Sataf",
-   "local_ms": 1.6,
-   "settled": 956,
-   "local_km": 5.54,
+   "local_ms": 3.7,
+   "settled": 1016,
+   "local_km": 5.66,
    "ors_km": 6.1,
-   "length_ratio": 0.91,
-   "local_on_ors": 0.78,
-   "ors_on_local": 0.71
+   "length_ratio": 0.93,
+   "local_on_ors": 0.79,
+   "ors_on_local": 0.74
   },
   {
    "id": 4,
    "name": "Judean desert - Ein Gedi",
-   "local_ms": 0.0,
-   "settled": null,
-   "local_error": "NO_NEARBY_PATH",
-   "ors_km": 3.49
+   "local_ms": 1.2,
+   "settled": 287,
+   "local_km": 3.49,
+   "ors_km": 3.49,
+   "length_ratio": 1.0,
+   "local_on_ors": 1.0,
+   "ors_on_local": 1.0
   },
   {
    "id": 5,
    "name": "Negev - Sde Boker to Ein Avdat",
-   "local_ms": 0.0,
+   "local_ms": 0.3,
    "settled": null,
    "local_error": "NO_NEARBY_PATH",
    "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.7740000 30.8270000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
@@ -52,7 +58,7 @@
   {
    "id": 6,
    "name": "Ramon crater",
-   "local_ms": 0.1,
+   "local_ms": 0.4,
    "settled": null,
    "local_error": "NO_NEARBY_PATH",
    "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.8350000 30.5750000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
@@ -60,7 +66,7 @@
   {
    "id": 7,
    "name": "Eilat mountains - Red Canyon",
-   "local_ms": 0.0,
+   "local_ms": 0.1,
    "settled": null,
    "local_error": "NO_NEARBY_PATH",
    "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.8900000 29.7500000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
@@ -68,46 +74,46 @@
   {
    "id": 8,
    "name": "Golan - Gamla",
-   "local_ms": 0.5,
+   "local_ms": 0.7,
    "settled": 77,
-   "local_km": 3.42,
+   "local_km": 3.63,
    "ors_km": 3.63,
-   "length_ratio": 0.94,
+   "length_ratio": 1.0,
    "local_on_ors": 1.0,
-   "ors_on_local": 0.95
+   "ors_on_local": 1.0
   },
   {
    "id": 9,
    "name": "Arbel",
-   "local_ms": 0.6,
-   "settled": 247,
-   "local_km": 5.99,
+   "local_ms": 0.9,
+   "settled": 273,
+   "local_km": 5.95,
    "ors_km": 6.07,
-   "length_ratio": 0.99,
-   "local_on_ors": 0.6,
-   "ors_on_local": 0.59
+   "length_ratio": 0.98,
+   "local_on_ors": 0.61,
+   "ors_on_local": 0.6
   },
   {
    "id": 10,
    "name": "Long: Tiberias to Meron (~25 km)",
-   "local_ms": 5.8,
-   "settled": 8513,
-   "local_km": 35.32,
+   "local_ms": 6.6,
+   "settled": 8608,
+   "local_km": 35.47,
    "ors_km": 37.48,
-   "length_ratio": 0.94,
+   "length_ratio": 0.95,
    "local_on_ors": 0.6,
-   "ors_on_local": 0.56
+   "ors_on_local": 0.57
   },
   {
    "id": 11,
    "name": "Very long: Jerusalem to Ein Gedi (~45 km)",
-   "local_ms": 20.3,
-   "settled": 57362,
-   "local_km": 51.94,
+   "local_ms": 26.8,
+   "settled": 57061,
+   "local_km": 51.79,
    "ors_km": 53.27,
-   "length_ratio": 0.98,
+   "length_ratio": 0.97,
    "local_on_ors": 0.78,
-   "ors_on_local": 0.75
+   "ors_on_local": 0.76
   }
  ]
 }
