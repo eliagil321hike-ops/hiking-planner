@@ -6,6 +6,8 @@
 - Release key in GitHub Secrets (owner, 2026-12-13); first signed release APK: run 49109411249 (v22), certificate = the owner's key. Session copies of the key deleted.
 - Owner's phone (2026-12-13): **Samsung Galaxy A37, One UI 9.0, Android 17**. Release APK installed on the phone and as the desktop app on the computer (owner, 2026-12-13).
   Phone check (owner): safe area correct on Android 17 (toolbar below the status bar, panel above the gesture bar; screenshot), map + 3D load, Hebrew labels, looks like the site; rotate/tilt **smooth once loaded** (owner's judgement – no FPS number measured yet).
+  Also on the phone (owner, 2026-12-13): routing snaps to trails (no red segments); GPX export opens Android's share sheet; back button closes a menu, and with nothing open leaves the app (asks first about an unsaved route); "center on me" asks the location permission on the first press, then centres.
+  Still open in A1: FPS number + memory on the phone, desktop app offline check, new Esri key on each device + old key invalidated.
 
 ## Routing works again: new openrouteservice address (D-079, 2026-11-29 – LIVE 2026-11-29, commit 4a3f0b3 + test fix b7a8193, Pages CI 46252878356; local e2e 156/156; snapshot snapshot/site-before-d079)
 - `site/router.js`: base `https://api.heigit.org/openrouteservice` (old host answers 410 since 2026-11-24).
