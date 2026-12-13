@@ -50,8 +50,10 @@ handle hit-test reports a hit, so the click is not added. Code I didn't touch, a
 from a local-only copy (not committed) that waits 1.5 s between those clicks and turns 3D off just before that step,
 the same on both: main 156/156, branch 156/156. CI runs the real script on the merge.
 
-**Found, not changed** (outside the brief, owner to decide, details in D-081): white day-badge numbers are 1.28–2.21:1 on
-the new day colours; the lodging label never used a day colour; marked-yellow #c4a447 has luminance 0.387 (> 0.35);
+**Follow-up (owner, 2026-12-13):** day-badge numbers dark #0a1f0a (were white, 1.28–2.21:1 on the new colours; now
+7.8–13.6:1), `site/days.js` one paint line + a unit test. APK of this branch built for the owner's phone test.
+
+**Found, not changed** (outside the brief, owner to decide, details in D-081): the lodging label never used a day colour; marked-yellow #c4a447 has luminance 0.387 (> 0.35);
 SPEC-WEB.md has no W10–W13; tilted 3D screenshots at 60° are blank in this container's software WebGL (45° shown).
 
 ## Branch a1-app (D-080, 2026-12-13)

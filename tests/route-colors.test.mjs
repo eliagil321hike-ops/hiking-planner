@@ -69,3 +69,12 @@ test('current draft: old colour mapped, a saved route stays saved', () => {
   assert.deepEqual(migrateRouteMeta({ color: '#7c4dff' }), { color: '#c4a1ff' });
   assert.equal(migrateRouteMeta({}).color, undefined);
 });
+
+test('day badge numbers are dark and readable on every day colour (≥ 4.5:1)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../site/days.js', import.meta.url), 'utf8');
+  const m = src.match(/id: 'days-badge-n'[\s\S]*?'text-color': '(#[0-9a-fA-F]{6})'/);
+  assert.ok(m, 'badge text colour not found');
+  const ratio = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const c of DAY_COLORS) assert.ok(ratio(m[1], c) >= 4.5, `${m[1]} on ${c}: ${ratio(m[1], c).toFixed(2)}`);
+});

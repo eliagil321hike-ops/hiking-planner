@@ -78,7 +78,8 @@ export function initDays(ctx) {
       paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': ['get', 'opacity'], 'circle-stroke-opacity': ['get', 'opacity'] } });
     map.addLayer({ id: 'days-badge-n', type: 'symbol', source: 'days-badges',
       layout: { ...hidden, 'text-field': ['get', 'n'], 'text-font': ctx.results.topo?.labelFont ?? ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true },
-      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(10,31,10,0.35)', 'text-halo-width': 0.6, 'text-opacity': ['get', 'opacity'] } });
+      // D-081 follow-up (owner 2026-12-13): dark numbers on the bright day colours (white was 1.28–2.21:1, dark ≥ 7.8:1)
+      paint: { 'text-color': '#0a1f0a', 'text-halo-color': 'rgba(255,255,255,0.35)', 'text-halo-width': 0.6, 'text-opacity': ['get', 'opacity'] } });
   }
   const LAYERS = ['days-casing', 'days-line', 'days-link', 'days-badge', 'days-badge-n'];
   // while the days screen is open the route's own line and control points step aside (the day lines replace them;

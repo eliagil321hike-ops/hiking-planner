@@ -1074,7 +1074,8 @@ Only the listed items changed. Route building, routing, day-split logic, library
   written again. The current draft: its meta is migrated at start and its "saved" signature gets the same colour, so a saved
   route does not turn "unsaved". An unknown colour (never one of ours) still falls back to the default, as before.
 - Found, not changed (outside the listed items, owner to decide):
-  - Day badge numbers are white: on the new day colours they are 1.28–2.21:1 (dark #0a1f0a would be 7.8–13.6:1).
+  - Day badge numbers were white: on the new day colours 1.28–2.21:1. **Changed (owner, 2026-12-13):** dark #0a1f0a
+    with a faint white halo, 7.8–13.6:1 (test in tests/route-colors.test.mjs).
   - The lodging label has no day colour today (dark tag), so the new day colours do not reach it.
   - The marked-yellow trail colour #c4a447 has luminance 0.387 (Israel Trail 0.346), above the brief's "trails ≤ 0.35".
     The halo rule covers these pairs.
