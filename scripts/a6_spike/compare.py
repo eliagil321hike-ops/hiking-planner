@@ -66,6 +66,12 @@ def main(key, pairs_path, local_path, graph_path, out):
     for r in local["routes"]:
         p = pairs[r["id"]]
         oc, err = ors(key, p["from"], p["to"])
+        if not oc and "coords" in r:   # ORS found no road near the typed point: give it the point the local router snapped to
+            oc, err2 = ors(key, r["coords"][0], r["coords"][-1])
+            if oc:
+                err = None
+            else:
+                err = f"{err} / at the snapped points: {err2}"
         row = {"id": r["id"], "name": p["name"], "local_ms": round(r.get("ms", 0), 1), "settled": r.get("settled")}
         if "coords" in r:
             row["local_km"] = round(r["length"] / 1000, 2)
