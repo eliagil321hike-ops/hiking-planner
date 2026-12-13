@@ -991,3 +991,16 @@ raise the right tool bar a little")
   2026-11-24 (ask.openrouteservice.org announcements 7912, 8013, 8189; checked 2026-11-29). Same API, same keys.
 - Change: `site/router.js` default base URL; the e2e and desktop-app tests route the new host to their fixtures.
 
+## D-080 Work happens on branch a1-app; main only through an approved pull request, 2026-12-13
+- Owner (2026-12-13): new work goes on branch `a1-app`, not on `main`. The Android workflow also runs there
+  (push, and manual *Run workflow* with the branch chosen): APK build + emulator check. Nothing is merged into
+  `main` until the owner approves after testing; then a pull request is opened and waits for the owner.
+- A1 itself stays live (merged 2026-11-24 after the owner's approval; owner's choice 2026-12-13).
+- 2026-12-13: the owner put the four secrets into GitHub. Run 49109411249 on a1-app built a **release** APK
+  (`topo3d-release-011845b-v22.apk`, the log masks "topo3d" because it is a secret value) signed with
+  CN=Topo3D, SHA-256 bac83ee4…8350aaa5, SHA-1 6cfe7442…307ff9 – the owner's key. The session's copies of the key
+  files were deleted the same day (they remain only as attachments in the chat history, which Claude cannot remove).
+- 2026-12-13 (D-076 follow-up): the owner rotated the Esri key – a secondary key in the same API key credentials item
+  (Basemaps privileges only, no referrer restriction) is typed on each device; the old key, still visible in the public
+  git history, was revoked.
+

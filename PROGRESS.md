@@ -1,5 +1,20 @@
 # PROGRESS
 
+## Branch a1-app (D-080, 2026-12-13)
+- Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already
+  allowed on any branch). Work for after the owner's phone test goes here; merge to main only via an approved PR.
+- Release key in GitHub Secrets (owner, 2026-12-13); first signed release APK: run 49109411249 (v22), certificate = the owner's key. Session copies of the key deleted.
+- Owner's phone (2026-12-13): **Samsung Galaxy A37, One UI 9.0, Android 17**. Release APK installed on the phone and as the desktop app on the computer (owner, 2026-12-13).
+  Phone check (owner): safe area correct on Android 17 (toolbar below the status bar, panel above the gesture bar; screenshot), map + 3D load, Hebrew labels, looks like the site; rotate/tilt **smooth once loaded** (owner's judgement – no FPS number measured yet).
+  Also on the phone (owner, 2026-12-13): routing snaps to trails (no red segments); GPX export opens Android's share sheet; back button closes a menu, and with nothing open leaves the app (asks first about an unsaved route); "center on me" asks the location permission on the first press, then centres.
+  Desktop app (owner, 2026-12-13, screenshot): own window with icon and title, RTL correct, **opened with the internet disconnected**; the last draft was restored and drawn with its day colours and lodgings; the map showed too, from the browser's own HTTP cache (not guaranteed – A3).
+  Esri key rotated (owner, 2026-12-13): secondary API key generated in the same API key credentials item (privileges:
+  Basemap Styles + Static basemap tiles only; the item has no referrer restriction, so it also works in the APK),
+  typed on the phone and the desktop app, satellite sharp on both; the old key (expiry 30.1.2027) revoked.
+  **A1 done** (owner's checks above). Not measured: an FPS number and memory on the phone – the owner judged rotate/tilt
+  smooth once loaded and left the number optional. Next: A2 (cloud storage, docs/accounts-plan.md) or the per-device
+  routing key, as the owner chooses.
+
 ## Routing works again: new openrouteservice address (D-079, 2026-11-29 – LIVE 2026-11-29, commit 4a3f0b3 + test fix b7a8193, Pages CI 46252878356; local e2e 156/156; snapshot snapshot/site-before-d079)
 - `site/router.js`: base `https://api.heigit.org/openrouteservice` (old host answers 410 since 2026-11-24).
 - `scripts/e2e_test.py`, `scripts/pwa_test.py`: fixtures routed on the new host.
