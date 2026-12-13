@@ -3,13 +3,13 @@
 #    as a downloadable artifact. Signed with the owner's release key when the GitHub Secrets exist
 #    (TOPO3D_KEYSTORE_BASE64, TOPO3D_KEYSTORE_PASSWORD, TOPO3D_KEY_ALIAS, TOPO3D_KEY_PASSWORD); without them a
 #    debug-signed test build is made and the run says so.
-#  - wip/a1: the same build, then an Android emulator installs and opens it and checks it from inside
+#  - wip/a1, a1-app (push or manual "Run workflow" on the branch): the same build, then an Android emulator installs and opens it and checks it from inside
 #    (scripts/apk_smoke.py); results are committed to docs/a1/ on the branch.
 name: Android app
 on:
   workflow_dispatch:
   push:
-    branches: ["wip/a1"]
+    branches: ["wip/a1", "a1-app"]
     paths: ["app/**", "site/**", "scripts/app_web.sh", "scripts/apk_smoke.py", ".github/workflows/android.yml"]
   workflow_run:
     workflows: ["Deploy site to GitHub Pages"]

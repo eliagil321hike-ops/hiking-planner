@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Branch a1-app (D-080, 2026-12-13)
+- Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already
+  allowed on any branch). Work for after the owner's phone test goes here; merge to main only via an approved PR.
+
 ## Routing works again: new openrouteservice address (D-079, 2026-11-29 – LIVE 2026-11-29, commit 4a3f0b3 + test fix b7a8193, Pages CI 46252878356; local e2e 156/156; snapshot snapshot/site-before-d079)
 - `site/router.js`: base `https://api.heigit.org/openrouteservice` (old host answers 410 since 2026-11-24).
 - `scripts/e2e_test.py`, `scripts/pwa_test.py`: fixtures routed on the new host.
