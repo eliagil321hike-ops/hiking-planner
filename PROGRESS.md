@@ -10,7 +10,7 @@
 - Site check (CI, openrouteservice blocked; docs/a6/stage1/results.json + PNGs): Meron, Ein Gedi, Carmel snapped by the
   local router (0 requests to openrouteservice, 3–5 tiles each); offline, a new point near Carmel snapped from the kept
   tiles. No page errors.
-- Next: screenshots to the owner → owner's check → PR.
+- Owner approved the screenshots (2026-12-13); PR #3 opened, waiting for the owner to merge.
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).
