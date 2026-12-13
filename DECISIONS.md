@@ -1013,3 +1013,20 @@ raise the right tool bar a little")
   app's metadata changes; the page itself stays Hebrew/RTL.
 - `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
 
+## D-082 A6 feasibility: routing on the device over an OSM walking network – works, small, fast (2026-12-13)
+- Owner (2026-12-13): everyone who opens the site should be able to snap to trails, and snapping should work inside
+  the app without reception → spike first (owner chose to do it before A2). The per-device routing key is dropped.
+- Spike (CI workflow `a6-spike.yml`, code `scripts/a6_spike/`, results `docs/a6/`; no site change): Geofabrik
+  israel-and-palestine → osmium: walkable highways (path, footway, track, bridleway, steps, pedestrian, cycleway,
+  living_street, residential, service, unclassified, road, tertiary…trunk; not motorway; foot=no / access=private|no
+  without foot=yes dropped) → graph of 809,510 junctions, 1,090,759 edges, 126,072 km.
+- **Size**: compact binary 16.2 MB, **12.3 MB gzip for all of Israel**; in 342 tiles of 0.1°:
+  median 19 KB, p90 90 KB, max 318 KB (gzip).
+- **Speed** (JS A*, CI runner): 0.7–9 ms for 3–35 km, 37 ms for 52 km (Jerusalem → Ein Gedi, 57k junctions settled).
+- **Quality vs openrouteservice foot-hiking** (11 routes, Galilee, Carmel, Jerusalem hills, Judean desert, Negev, Ramon,
+  Eilat, Golan, Arbel, 35 km and 52 km): length 0.93–1.00 of ORS in 10 routes (5 identical); Meron 0.67 – the local
+  route uses an ordinary track/footway with no access tags that ORS avoids (probably its steepness/green weighting).
+  Overlap ("local on ORS" within 30 m) 0.42–1.00. Pictures: docs/a6/pair-XX.png.
+- Cost factors per class (path/footway/track 1.0 … primary 4, trunk 8) are a first guess; tuning and an elevation
+  (steepness) term are open. Licence: OSM ODbL, attribution already shown.
+

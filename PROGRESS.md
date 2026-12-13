@@ -1,5 +1,9 @@
 # PROGRESS
 
+## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
+- Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).
+- Next: owner decides whether to build it (design to be shown first).
+
 ## W12 groundwork in A1 (D-081, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
 - Touched: `site/i18n.js` (new `en` dictionary with A1's two strings; UI language unchanged), `site/manifest.webmanifest`
   (lang en, dir ltr, English description), `scripts/pwa_test.py` (expects en/ltr). Desktop-app test: all passed.
