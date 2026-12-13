@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Local routing in the site (D-083, A6 stage 1, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
+- Owner chose "both": own router in the site now, BRouter on the phone later if needed.
+- Walking-network tiles for Israel, Georgia, Norway (95 MB, built in the deploy); router in the browser with tile cache;
+  openrouteservice only outside the tiles or when no local path. Unit tests 70/70; site browser tests pass with it
+  (CI run 49119953405); results docs/a6/stage1/.
+- Touched existing files (reason): `site/app.js` (use the hybrid router), `scripts/osm_source_geofabrik.sh` (also
+  export the walking network from the same download), `.github/workflows/pages.yml` (build or copy the tiles).
+- Next: screenshots to the owner → owner's check → PR.
+
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).
 - Next: owner decides whether to build it (design to be shown first).

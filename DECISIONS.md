@@ -1030,3 +1030,30 @@ raise the right tool bar a little")
 - Cost factors per class (path/footway/track 1.0 … primary 4, trunk 8) are a first guess; tuning and an elevation
   (steepness) term are open. Licence: OSM ODbL, attribution already shown.
 
+
+## D-083 Local routing in the site, openrouteservice as fallback (A6 stage 1), 2026-12-13
+- Owner (2026-12-13): build it; of "own router in the site" vs "BRouter as in SPEC-WEB W10/W11" the owner chose
+  **both**: our own router in the site now (everyone who opens the site gets snapping, no key, no server), BRouter on
+  the phone later only if the quality is not good enough. SPEC-WEB W10 A6 / W11 S3 to be read with this decision.
+- Data: `scripts/routing_tiles.py` cuts the walking network (rules of D-082) into 0.1° tiles (format 1: varint
+  binary, gzip; every edge in the tiles of both its ends, with a build-wide id) + `data/routing/index.json`. Built in
+  the Pages deploy from the Geofabrik files the OSM extract already downloads (`osm_source_geofabrik.sh` also writes
+  `<region>-walk.geojsonseq`); deploys that reuse the OSM extract copy the live tiles (`routing_prev.py`); all three
+  regions or the previous set, never a mix of builds. Measured (CI run 49119953405): Israel + Georgia + Norway =
+  7,835 tiles, **95 MB** (Norway ~ three quarters), build 3:48 min and 8.3 GB memory; Norway's Geofabrik step ~29 min.
+- Router: `site/local-router.js` – downloads only the tiles around the two points (+ margin, second try with a wider
+  margin), snaps onto the nearest line within 500 m, A* with cost = length × class factor. Tiles are kept in Cache
+  Storage (`topo3d-routing-v1`, older builds pruned), so an area routed once works offline – also in the APK, which
+  reads the tiles from the live site like the OSM extract (D-078).
+- Order: local first wherever both points are inside the tiles; openrouteservice when outside, when local finds no
+  path (e.g. a point > 500 m from any path), or local data is missing. The UI is unchanged (no new strings).
+- Results on the real tiles with the site's code (bench, CI): same lengths as the spike (Meron 5.50, Carmel 7.97,
+  Jerusalem→Ein Gedi 51.71 km …); 3–35 km in 7–290 ms cold (incl. reading + decoding 107 KB–1.9 MB of tiles), 1–75 ms
+  warm. The three desert test points that are > 500 m from any path go to openrouteservice. Georgia (Gergeti) and
+  Norway (Trolltunga, Besseggen) route too.
+- Touched existing files: `site/app.js` (router = hybrid; 8 lines), `scripts/osm_source_geofabrik.sh` (walking-network
+  export, failure only skips local routing), `.github/workflows/pages.yml` (routing step; fresh-data check includes
+  the routing format). New: `site/local-router.js`, `scripts/routing_tiles.py`, `scripts/routing_prev.py`,
+  `tests/local-router.test.mjs` (6 tests), `scripts/routing_check/*`, workflows `routing-check.yml`, `routing-shots.yml`.
+- Open: full-region download for offline (with W13 "Maps" screen / A3); tuning the cost factors / steepness; the
+  site's ~95 MB of tiles count towards the Pages size limit (1 GB) – fine for three regions, re-check with W13.
