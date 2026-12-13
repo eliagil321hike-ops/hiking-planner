@@ -1,119 +1,359 @@
 {
- "graph_parse_ms": 400,
- "graph_load_ms": 542,
+ "graph_parse_ms": 536,
+ "graph_load_ms": 747,
  "nodes": 809510,
  "routes": [
   {
    "id": 1,
    "name": "Meron (Galilee)",
-   "local_ms": 6.4,
+   "local_ms": 9.2,
    "settled": 13,
    "local_km": 5.5,
    "ors_km": 8.19,
    "length_ratio": 0.67,
    "local_on_ors": 0.22,
-   "ors_on_local": 0.15
+   "ors_on_local": 0.15,
+   "local_only_ways": [
+    {
+     "id": 292227149,
+     "highway": "footway"
+    },
+    {
+     "id": 292227150,
+     "highway": "track"
+    },
+    {
+     "id": 277366847,
+     "fixme": "continue",
+     "highway": "track"
+    }
+   ]
   },
   {
    "id": 2,
    "name": "Carmel - Nahal Me'arot",
-   "local_ms": 4.5,
+   "local_ms": 6.2,
    "settled": 667,
    "local_km": 7.98,
    "ors_km": 8.38,
    "length_ratio": 0.95,
    "local_on_ors": 0.42,
-   "ors_on_local": 0.41
+   "ors_on_local": 0.41,
+   "local_only_ways": [
+    {
+     "id": 55794864,
+     "bicycle": "yes",
+     "foot": "yes",
+     "highway": "track"
+    },
+    {
+     "id": 375720527,
+     "highway": "track"
+    },
+    {
+     "id": 316176870,
+     "bicycle": "yes",
+     "highway": "path"
+    }
+   ]
   },
   {
    "id": 3,
    "name": "Jerusalem hills - Ein Kerem to Sataf",
-   "local_ms": 3.7,
+   "local_ms": 4.0,
    "settled": 1016,
    "local_km": 5.66,
    "ors_km": 6.1,
    "length_ratio": 0.93,
    "local_on_ors": 0.79,
-   "ors_on_local": 0.74
+   "ors_on_local": 0.74,
+   "local_only_ways": [
+    {
+     "id": 775593208,
+     "bicycle": "designated",
+     "foot": "designated",
+     "highway": "path",
+     "surface": "asphalt"
+    }
+   ]
   },
   {
    "id": 4,
    "name": "Judean desert - Ein Gedi",
-   "local_ms": 1.2,
+   "local_ms": 1.4,
    "settled": 287,
    "local_km": 3.49,
    "ors_km": 3.49,
    "length_ratio": 1.0,
    "local_on_ors": 1.0,
-   "ors_on_local": 1.0
+   "ors_on_local": 1.0,
+   "local_only_ways": []
   },
   {
    "id": 5,
    "name": "Negev - Sde Boker to Ein Avdat",
-   "local_ms": 0.3,
-   "settled": null,
-   "local_error": "NO_NEARBY_PATH",
-   "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.7740000 30.8270000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
+   "local_ms": 1.3,
+   "settled": 495,
+   "local_km": 5.77,
+   "ors_km": 6.09,
+   "length_ratio": 0.95,
+   "local_on_ors": 0.72,
+   "ors_on_local": 0.68,
+   "local_only_ways": [
+    {
+     "id": 1126523476,
+     "highway": "track"
+    },
+    {
+     "id": 303476075,
+     "bicycle": "designated",
+     "foot": "yes",
+     "highway": "track"
+    },
+    {
+     "id": 156645907,
+     "bicycle": "no",
+     "colour": "blue",
+     "foot": "yes",
+     "highway": "path",
+     "sac_scale": "hiking"
+    }
+   ]
   },
   {
    "id": 6,
    "name": "Ramon crater",
-   "local_ms": 0.4,
-   "settled": null,
-   "local_error": "NO_NEARBY_PATH",
-   "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.8350000 30.5750000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
+   "local_ms": 1.6,
+   "settled": 548,
+   "local_km": 7.61,
+   "ors_km": 7.61,
+   "length_ratio": 1.0,
+   "local_on_ors": 1.0,
+   "ors_on_local": 1.0,
+   "local_only_ways": []
   },
   {
    "id": 7,
    "name": "Eilat mountains - Red Canyon",
-   "local_ms": 0.1,
-   "settled": null,
-   "local_error": "NO_NEARBY_PATH",
-   "ors_error": "HTTP 404: b'{\"error\":{\"code\":2010,\"message\":\"Could not find routable point within a radius of 500.0 meters of specified coordinate 1: 34.8900000 29.7500000.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\"'"
+   "local_ms": 0.7,
+   "settled": 7,
+   "local_km": 5.38,
+   "ors_km": 5.39,
+   "length_ratio": 1.0,
+   "local_on_ors": 1.0,
+   "ors_on_local": 1.0,
+   "local_only_ways": []
   },
   {
    "id": 8,
    "name": "Golan - Gamla",
-   "local_ms": 0.7,
+   "local_ms": 0.8,
    "settled": 77,
    "local_km": 3.63,
    "ors_km": 3.63,
    "length_ratio": 1.0,
    "local_on_ors": 1.0,
-   "ors_on_local": 1.0
+   "ors_on_local": 1.0,
+   "local_only_ways": []
   },
   {
    "id": 9,
    "name": "Arbel",
-   "local_ms": 0.9,
+   "local_ms": 1.2,
    "settled": 273,
    "local_km": 5.95,
    "ors_km": 6.07,
    "length_ratio": 0.98,
    "local_on_ors": 0.61,
-   "ors_on_local": 0.6
+   "ors_on_local": 0.6,
+   "local_only_ways": [
+    {
+     "id": 651536580,
+     "highway": "path",
+     "name:ar": "ممر إسرائيل الوطني",
+     "source": "GPS"
+    },
+    {
+     "id": 446139938,
+     "highway": "unclassified",
+     "name:ar": "ممر إسرائيل الوطني",
+     "source": "GPS"
+    },
+    {
+     "id": 446139939,
+     "highway": "path"
+    },
+    {
+     "id": 46692079,
+     "highway": "residential",
+     "name": "הדר",
+     "name:en": "Hadar",
+     "name:he": "הדר"
+    }
+   ]
   },
   {
    "id": 10,
    "name": "Long: Tiberias to Meron (~25 km)",
-   "local_ms": 6.6,
+   "local_ms": 8.9,
    "settled": 8608,
    "local_km": 35.47,
    "ors_km": 37.48,
    "length_ratio": 0.95,
    "local_on_ors": 0.6,
-   "ors_on_local": 0.57
+   "ors_on_local": 0.57,
+   "local_only_ways": [
+    {
+     "id": 539808554,
+     "alt_name:en": "Ehad HaAm;Ehad Ha'Am;Ahad Ha'Am;Echad Ha'Am",
+     "highway": "residential",
+     "name": "אחד העם",
+     "name:ar": "احاد هَعام",
+     "name:en": "Ahad HaAm",
+     "name:he": "אחד העם",
+     "name:ru": "Ахад ха-Ам"
+    },
+    {
+     "id": 347631801,
+     "highway": "path"
+    },
+    {
+     "id": 619519989,
+     "highway": "path"
+    },
+    {
+     "id": 1072747005,
+     "highway": "track",
+     "source": "GPS"
+    },
+    {
+     "id": 306867702,
+     "colour": "blue",
+     "highway": "path"
+    },
+    {
+     "id": 151857685,
+     "colour": "blue",
+     "highway": "track"
+    },
+    {
+     "id": 87110721,
+     "colour": "black",
+     "highway": "track"
+    },
+    {
+     "id": 151856335,
+     "colour": "black",
+     "highway": "track",
+     "tracktype": "grade3"
+    },
+    {
+     "id": 151856334,
+     "colour": "black",
+     "highway": "track"
+    },
+    {
+     "id": 93302501,
+     "bicycle": "yes",
+     "colour": "green",
+     "foot": "yes",
+     "highway": "track"
+    },
+    {
+     "id": 673052051,
+     "highway": "track",
+     "source": "GPS"
+    },
+    {
+     "id": 673052044,
+     "highway": "track",
+     "source": "GPS"
+    }
+   ]
   },
   {
    "id": 11,
    "name": "Very long: Jerusalem to Ein Gedi (~45 km)",
-   "local_ms": 26.8,
+   "local_ms": 36.9,
    "settled": 57061,
    "local_km": 51.79,
    "ors_km": 53.27,
    "length_ratio": 0.97,
    "local_on_ors": 0.78,
-   "ors_on_local": 0.76
+   "ors_on_local": 0.76,
+   "local_only_ways": [
+    {
+     "id": 156112025,
+     "highway": "tertiary",
+     "name": "אבו תור",
+     "name:en": "Abu Tur",
+     "name:he": "אבו תור",
+     "surface": "asphalt"
+    },
+    {
+     "id": 1022644827,
+     "alt_name:en": "Neomi",
+     "highway": "tertiary",
+     "name": "נעמי",
+     "name:ar": "نُعْمي",
+     "name:en": "Naomi",
+     "name:he": "נעמי",
+     "surface": "asphalt"
+    },
+    {
+     "id": 177113164,
+     "foot": "yes",
+     "highway": "footway",
+     "name": "טיילת גבריאל שרובר",
+     "name:en": "Gabriel Scherover Promenade",
+     "wikidata": "Q7064954",
+     "wikipedia": "he:טיילת ארמון הנציב"
+    },
+    {
+     "id": 669537125,
+     "highway": "footway"
+    },
+    {
+     "id": 139744661,
+     "highway": "residential"
+    },
+    {
+     "id": 41900752,
+     "highway": "tertiary"
+    },
+    {
+     "id": 802476861,
+     "highway": "unclassified",
+     "lanes": "2",
+     "name": "Alshaikh Sa'd",
+     "name:ar": "شارع الشيخ سعد",
+     "name:en": "Alshaikh Sa'd",
+     "name:he": "שייח סעד אל",
+     "surface": "asphalt"
+    },
+    {
+     "id": 1530630905,
+     "highway": "residential"
+    },
+    {
+     "id": 1530630912,
+     "highway": "residential",
+     "surface": "ground"
+    },
+    {
+     "id": 1530630915,
+     "highway": "residential",
+     "surface": "ground"
+    },
+    {
+     "id": 1567461629,
+     "highway": "track"
+    },
+    {
+     "id": 1567461625,
+     "highway": "track"
+    }
+   ]
   }
  ]
 }
