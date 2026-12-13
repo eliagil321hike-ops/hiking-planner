@@ -6,7 +6,7 @@
    "segments": [
     "ok"
    ],
-   "seconds": 0.0,
+   "seconds": 0.08,
    "points": 110,
    "engine": "local",
    "tile_requests": 5,
@@ -18,7 +18,7 @@
    "segments": [
     "ok"
    ],
-   "seconds": 0.0,
+   "seconds": 0.01,
    "points": 67,
    "engine": "local",
    "tile_requests": 3,
@@ -30,7 +30,7 @@
    "segments": [
     "ok"
    ],
-   "seconds": 0.0,
+   "seconds": 0.02,
    "points": 278,
    "engine": "local",
    "tile_requests": 4,

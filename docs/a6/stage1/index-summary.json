@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "check-6ab6d62",
+ "version": "check-fe3b46e",
  "tile": 0.1,
  "classes": [
   [
@@ -78,7 +78,7 @@
    "junction_points": 809507,
    "edges": 1090762,
    "km": 126073,
-   "seconds": 29
+   "seconds": 22
   },
   {
    "name": "georgia",
@@ -87,7 +87,7 @@
    "junction_points": 538834,
    "edges": 674162,
    "km": 124589,
-   "seconds": 22
+   "seconds": 17
   },
   {
    "name": "norway",
@@ -96,7 +96,7 @@
    "junction_points": 3055727,
    "edges": 3637541,
    "km": 431463,
-   "seconds": 149
+   "seconds": 119
   }
  ],
  "bytes": 94739978,
