@@ -1081,3 +1081,58 @@ Only the listed items changed. Route building, routing, day-split logic, library
     The halo rule covers these pairs.
   - SPEC-WEB.md in the repository ends at W8. W10–W13 named in the brief are not in it; W12 was taken from the brief
     (i18n in English and Hebrew).
+
+## D-082 A6 feasibility: routing on the device over an OSM walking network – works, small, fast (2026-12-13)
+- Owner (2026-12-13): everyone who opens the site should be able to snap to trails, and snapping should work inside
+  the app without reception → spike first (owner chose to do it before A2). The per-device routing key is dropped.
+- Spike (CI workflow `a6-spike.yml`, code `scripts/a6_spike/`, results `docs/a6/`; no site change): Geofabrik
+  israel-and-palestine → osmium: walkable highways (path, footway, track, bridleway, steps, pedestrian, cycleway,
+  living_street, residential, service, unclassified, road, tertiary…trunk; not motorway; foot=no / access=private|no
+  without foot=yes dropped) → graph of 809,510 junctions, 1,090,759 edges, 126,072 km.
+- **Size**: compact binary 16.2 MB, **12.3 MB gzip for all of Israel**; in 342 tiles of 0.1°:
+  median 19 KB, p90 90 KB, max 318 KB (gzip).
+- **Speed** (JS A*, CI runner): 0.7–9 ms for 3–35 km, 37 ms for 52 km (Jerusalem → Ein Gedi, 57k junctions settled).
+- **Quality vs openrouteservice foot-hiking** (11 routes, Galilee, Carmel, Jerusalem hills, Judean desert, Negev, Ramon,
+  Eilat, Golan, Arbel, 35 km and 52 km): length 0.93–1.00 of ORS in 10 routes (5 identical); Meron 0.67 – the local
+  route uses an ordinary track/footway with no access tags that ORS avoids (probably its steepness/green weighting).
+  Overlap ("local on ORS" within 30 m) 0.42–1.00. Pictures: docs/a6/pair-XX.png.
+- Cost factors per class (path/footway/track 1.0 … primary 4, trunk 8) are a first guess; tuning and an elevation
+  (steepness) term are open. Licence: OSM ODbL, attribution already shown.
+
+## D-083 Local routing in the site, openrouteservice as fallback (A6 stage 1), 2026-12-13
+- Owner (2026-12-13): build it; of "own router in the site" vs "BRouter as in SPEC-WEB W10/W11" the owner chose
+  **both**: our own router in the site now (everyone who opens the site gets snapping, no key, no server), BRouter on
+  the phone later only if the quality is not good enough. SPEC-WEB W10 A6 / W11 S3 to be read with this decision.
+- Data: `scripts/routing_tiles.py` cuts the walking network (rules of D-082) into 0.1° tiles (format 1: varint
+  binary, gzip; every edge in the tiles of both its ends, with a build-wide id) + `data/routing/index.json`. Built in
+  the Pages deploy from the Geofabrik files the OSM extract already downloads (`osm_source_geofabrik.sh` also writes
+  `<region>-walk.geojsonseq`); deploys that reuse the OSM extract copy the live tiles (`routing_prev.py`); all three
+  regions or the previous set, never a mix of builds. Measured (CI run 49119953405): Israel + Georgia + Norway =
+  7,835 tiles, **95 MB** (Norway ~ three quarters), build 3:48 min and 8.3 GB memory; Norway's Geofabrik step ~29 min.
+- Router: `site/local-router.js` – downloads only the tiles around the two points (+ margin, second try with a wider
+  margin), snaps onto the nearest line within 500 m, A* with cost = length × class factor. Tiles are kept in Cache
+  Storage (`topo3d-routing-v1`, older builds pruned), so an area routed once works offline – also in the APK, which
+  reads the tiles from the live site like the OSM extract (D-078).
+- Order: local first wherever both points are inside the tiles; openrouteservice when outside, when local finds no
+  path (e.g. a point > 500 m from any path), or local data is missing. The UI is unchanged (no new strings).
+- Results on the real tiles with the site's code (bench, CI): same lengths as the spike (Meron 5.50, Carmel 7.97,
+  Jerusalem→Ein Gedi 51.71 km …); 3–35 km in 7–290 ms cold (incl. reading + decoding 107 KB–1.9 MB of tiles), 1–75 ms
+  warm. The three desert test points that are > 500 m from any path go to openrouteservice. Georgia (Gergeti) and
+  Norway (Trolltunga, Besseggen) route too.
+- Touched existing files: `site/app.js` (router = hybrid; 8 lines), `scripts/osm_source_geofabrik.sh` (walking-network
+  export, failure only skips local routing), `.github/workflows/pages.yml` (routing step; fresh-data check includes
+  the routing format). New: `site/local-router.js`, `scripts/routing_tiles.py`, `scripts/routing_prev.py`,
+  `tests/local-router.test.mjs` (6 tests), `scripts/routing_check/*`, workflows `routing-check.yml`, `routing-shots.yml`.
+- Open: full-region download for offline (with W13 "Maps" screen / A3); tuning the cost factors / steepness; the
+  site's ~95 MB of tiles count towards the Pages size limit (1 GB) – fine for three regions, re-check with W13.
+
+## D-084 English strings for A1 and an English manifest (SPEC-WEB W12), 2026-12-13
+- Owner (W12, new): English becomes the default UI language with Hebrew as a switch; the switch itself is a separate
+  step (L1). Until then the UI stays Hebrew (`LANG = 'he'` unchanged).
+- `site/i18n.js`: an `en` dictionary is added with the strings A1 introduced (`app.update`, `bg.keyFallback`); every
+  new string from now on goes in both languages. Not used yet (nothing reads `en` until L1).
+- `site/manifest.webmanifest`: `lang: en`, `dir: ltr`, English description (name stays Topo3D). Only the installed
+  app's metadata changes; the page itself stays Hebrew/RTL.
+- `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
+
+- Numbered D-081 on branch a1-app; renamed D-084 when merging main, whose design update (PR #2) is D-081.

@@ -1,0 +1,50 @@
+{
+ "cases": [
+  {
+   "id": "meron",
+   "mode": "snap",
+   "segments": [
+    "ok"
+   ],
+   "seconds": 0.0,
+   "points": 110,
+   "engine": "local",
+   "tile_requests": 5,
+   "ors_requests": 0
+  },
+  {
+   "id": "ein-gedi",
+   "mode": "snap",
+   "segments": [
+    "ok"
+   ],
+   "seconds": 0.0,
+   "points": 67,
+   "engine": "local",
+   "tile_requests": 3,
+   "ors_requests": 0
+  },
+  {
+   "id": "carmel",
+   "mode": "snap",
+   "segments": [
+    "ok"
+   ],
+   "seconds": 0.0,
+   "points": 278,
+   "engine": "local",
+   "tile_requests": 4,
+   "ors_requests": 0
+  }
+ ],
+ "offline": {
+  "segments": [
+   "ok",
+   "ok"
+  ],
+  "seconds": 0.01,
+  "engine": "local"
+ },
+ "ors_requests": 0,
+ "page_errors": []
+}

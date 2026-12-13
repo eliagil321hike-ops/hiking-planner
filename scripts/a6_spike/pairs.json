@@ -1,0 +1,137 @@
+[
+ {
+  "id": 1,
+  "name": "Meron (Galilee)",
+  "from": [
+   35.395,
+   33.004
+  ],
+  "to": [
+   35.43,
+   32.99
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Carmel - Nahal Me'arot",
+  "from": [
+   34.9665,
+   32.67
+  ],
+  "to": [
+   35.005,
+   32.69
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Jerusalem hills - Ein Kerem to Sataf",
+  "from": [
+   35.159,
+   31.768
+  ],
+  "to": [
+   35.125,
+   31.772
+  ]
+ },
+ {
+  "id": 4,
+  "name": "Judean desert - Ein Gedi",
+  "from": [
+   35.388,
+   31.462
+  ],
+  "to": [
+   35.38,
+   31.445
+  ]
+ },
+ {
+  "id": 5,
+  "name": "Negev - Sde Boker to Ein Avdat",
+  "from": [
+   34.782,
+   30.87
+  ],
+  "to": [
+   34.774,
+   30.827
+  ],
+  "snapM": 3000
+ },
+ {
+  "id": 6,
+  "name": "Ramon crater",
+  "from": [
+   34.802,
+   30.61
+  ],
+  "to": [
+   34.835,
+   30.575
+  ],
+  "snapM": 3000
+ },
+ {
+  "id": 7,
+  "name": "Eilat mountains - Red Canyon",
+  "from": [
+   34.858,
+   29.779
+  ],
+  "to": [
+   34.89,
+   29.75
+  ],
+  "snapM": 3000
+ },
+ {
+  "id": 8,
+  "name": "Golan - Gamla",
+  "from": [
+   35.747,
+   32.905
+  ],
+  "to": [
+   35.77,
+   32.92
+  ]
+ },
+ {
+  "id": 9,
+  "name": "Arbel",
+  "from": [
+   35.5,
+   32.823
+  ],
+  "to": [
+   35.495,
+   32.845
+  ]
+ },
+ {
+  "id": 10,
+  "name": "Long: Tiberias to Meron (~25 km)",
+  "from": [
+   35.53,
+   32.79
+  ],
+  "to": [
+   35.4,
+   33.0
+  ]
+ },
+ {
+  "id": 11,
+  "name": "Very long: Jerusalem to Ein Gedi (~45 km)",
+  "from": [
+   35.23,
+   31.77
+  ],
+  "to": [
+   35.388,
+   31.462
+  ]
+ }
+]

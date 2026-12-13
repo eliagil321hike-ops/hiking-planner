@@ -1,0 +1,8 @@
+[israel] {'ways': 528111, 'junction_points': 809507, 'edges': 1090762, 'km': 126073, 'seconds': 29}
+[georgia] {'ways': 330645, 'junction_points': 538834, 'edges': 674162, 'km': 124589, 'seconds': 22}
+[norway] {'ways': 1947550, 'junction_points': 3055727, 'edges': 3637541, 'km': 431463, 'seconds': 149}
+routing tiles: 7835 tiles, 94.7 MB, median 4600 B, max 759665 B
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:48.68
+	Maximum resident set size (kbytes): 8338616
+108M	site/data/routing
+tile files: 7835

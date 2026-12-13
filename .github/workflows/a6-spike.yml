@@ -1,0 +1,48 @@
+# A6 feasibility (owner 2026-12-13): can the site/app route on the device, offline, without a key?
+# Builds a walking network for Israel from OpenStreetMap (Geofabrik), routes 11 sample pairs with the JS router and
+# compares them with openrouteservice. Results are committed to docs/a6/ on this branch. Does not touch the site.
+name: A6 local routing spike
+on:
+  workflow_dispatch:
+  push:
+    branches: ["a1-app"]
+    paths: ["scripts/a6_spike/**", ".github/workflows/a6-spike.yml"]
+jobs:
+  spike:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null
+          pip install --quiet matplotlib
+          osmium --version | head -1
+      - name: OpenStreetMap for Israel (Geofabrik) → walkable ways
+        run: |
+          mkdir -p work docs/a6
+          curl -fsSL -o work/israel.osm.pbf https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf
+          ls -l work/israel.osm.pbf
+          osmium tags-filter work/israel.osm.pbf w/highway=path,footway,track,bridleway,steps,pedestrian,cycleway,living_street,residential,service,unclassified,road,tertiary,tertiary_link,secondary,secondary_link,primary,primary_link,trunk,trunk_link -o work/walk.osm.pbf
+          osmium export work/walk.osm.pbf -f geojsonseq --geometry-types=linestring --attributes=id -o work/walk.geojsonseq
+          ls -l work/walk.osm.pbf work/walk.geojsonseq
+      - name: Walking network
+        run: /usr/bin/time -v python3 scripts/a6_spike/build_graph.py work/walk.geojsonseq work 2> work/time.txt; grep -E "Elapsed|Maximum resident" work/time.txt; cp work/sizes.json docs/a6/
+      - name: Local routing (JS)
+        run: node --max-old-space-size=6144 scripts/a6_spike/router.mjs work/graph.json scripts/a6_spike/pairs.json work/local.json
+      - name: Compare with openrouteservice
+        run: |
+          K=$(python3 -c "import json;print(json.load(open('site/styles/topo3d.json'))['routing']['embeddedKey'])")
+          python3 scripts/a6_spike/compare.py "$K" scripts/a6_spike/pairs.json work/local.json work/graph.json docs/a6 work/edge_way.json work/walk.geojsonseq
+          cat docs/a6/summary.md
+      - name: Keep the results on the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/a6 && git commit -m "A6 spike results (run ${{ github.run_number }})" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}

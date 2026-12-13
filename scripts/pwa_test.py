@@ -116,8 +116,8 @@ def main():
         inst = cdp.send("Page.getInstallabilityErrors")
         expect(inst.get("installabilityErrors") == [], f"installable: no installability errors {inst}")
         man = page.evaluate("async () => (await fetch('manifest.webmanifest')).json()")
-        expect(man["name"] == "Topo3D" and man["lang"] == "he" and man["dir"] == "rtl" and man["display"] == "standalone"
-               and man["start_url"] == "./" and man["scope"] == "./", f"manifest: name, he, rtl, standalone, scope ./ {man}")
+        expect(man["name"] == "Topo3D" and man["lang"] == "en" and man["dir"] == "ltr" and man["display"] == "standalone"
+               and man["start_url"] == "./" and man["scope"] == "./", f"manifest: name, en/ltr (W12), standalone, scope ./ {man}")
         sizes = sorted(i["sizes"] for i in man["icons"])
         expect(sizes == ["192x192", "512x512", "512x512"] and any(i["purpose"] == "maskable" for i in man["icons"]), f"icons 192/512 + maskable {sizes}")
 

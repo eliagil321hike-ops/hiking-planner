@@ -1,0 +1,108 @@
+{
+ "format": 1,
+ "version": "check-6ab6d62",
+ "tile": 0.1,
+ "classes": [
+  [
+   "path",
+   1.0
+  ],
+  [
+   "footway",
+   1.0
+  ],
+  [
+   "track",
+   1.0
+  ],
+  [
+   "bridleway",
+   1.0
+  ],
+  [
+   "steps",
+   1.2
+  ],
+  [
+   "pedestrian",
+   1.1
+  ],
+  [
+   "cycleway",
+   1.2
+  ],
+  [
+   "living_street",
+   1.2
+  ],
+  [
+   "residential",
+   1.3
+  ],
+  [
+   "service",
+   1.3
+  ],
+  [
+   "unclassified",
+   1.3
+  ],
+  [
+   "road",
+   1.3
+  ],
+  [
+   "tertiary",
+   1.6
+  ],
+  [
+   "secondary",
+   2.5
+  ],
+  [
+   "primary",
+   4.0
+  ],
+  [
+   "trunk",
+   8.0
+  ]
+ ],
+ "maxSnapM": 500,
+ "attribution": "\u00a9 OpenStreetMap contributors (ODbL)",
+ "regions": [
+  {
+   "name": "israel",
+   "osm_base": "2026-12-12T21:21:21Z",
+   "ways": 528111,
+   "junction_points": 809507,
+   "edges": 1090762,
+   "km": 126073,
+   "seconds": 29
+  },
+  {
+   "name": "georgia",
+   "osm_base": "2026-12-12T21:21:21Z",
+   "ways": 330645,
+   "junction_points": 538834,
+   "edges": 674162,
+   "km": 124589,
+   "seconds": 22
+  },
+  {
+   "name": "norway",
+   "osm_base": "2026-12-12T21:21:21Z",
+   "ways": 1947550,
+   "junction_points": 3055727,
+   "edges": 3637541,
+   "km": 431463,
+   "seconds": 149
+  }
+ ],
+ "bytes": 94739978,
+ "tileBytes": {
+  "median": 4600,
+  "p90": 25747,
+  "max": 759665
+ }
+}

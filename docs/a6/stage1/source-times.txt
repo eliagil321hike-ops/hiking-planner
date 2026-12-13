@@ -1,0 +1,3 @@
+israel: 0.87 s, max 12596 KB
+georgia: 1.40 s, max 12672 KB
+norway: 0.70 s, max 12696 KB

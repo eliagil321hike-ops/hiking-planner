@@ -322,6 +322,9 @@ const STRINGS = {
     'route.straight': 'Straight line',
     'route.straightOn': 'Straight line: on',
     'route.straightOff': 'Straight line: off (snaps to trails)',
+    // A1 (D-084)
+    'app.update': 'New version available – reload',
+    'bg.keyFallback': '{provider}: no key on this device, so {free} is shown. You can enter a key in the background settings (kept on this device only).',
   },
 };
 

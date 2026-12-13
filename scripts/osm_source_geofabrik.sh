@@ -38,6 +38,17 @@ log "downloaded $(du -h "$PBF" | cut -f1) in $(( $(date +%s) - t0 )) s"
 BASE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$PBF" 2>/dev/null)
 log "OSM data time: ${BASE:-unknown}"
 
+# D-083: the walking network for local routing (scripts/routing_tiles.py) from the same file, written next to the
+# extract as <region>-walk.geojsonseq. A failure here only skips local routing for the region (logged).
+HW=$(python3 "$(dirname "$0")/routing_tiles.py" --highways)
+if osmium tags-filter "$PBF" "w/highway=$HW" -O -o "$WORK/$REGION-walk.osm.pbf" >&2 \
+   && osmium export "$WORK/$REGION-walk.osm.pbf" -f geojsonseq --geometry-types=linestring -O -o "$WORK/$REGION-walk.geojsonseq" >&2; then
+  log "walking network: $(du -h "$WORK/$REGION-walk.geojsonseq" | cut -f1)"
+else
+  log "walking network failed (local routing for $REGION skipped)"; rm -f "$WORK/$REGION-walk.geojsonseq"
+fi
+rm -f "$WORK/$REGION-walk.osm.pbf"
+
 # Same objects as the Overpass queries in fetch_osm_hiking.py; osmium adds the ways and nodes they reference.
 # scripts/osm_opl.py then applies the exact query rules (network, box, pool names, …).
 # shellcheck disable=SC2086
