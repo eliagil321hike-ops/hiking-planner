@@ -35,7 +35,24 @@ Measured (harness-result.json / harness-extra.json): see the criteria table.
 
 | Criterion | Status | Evidence |
 | --- | --- | --- |
-__TABLE__
+| 4: layers icon on the map-style button; nothing else in the top bar changed | **PASS (automated)** | index.html: only the icon path of `#btn-style` changed (diff); label/title "סגנון מפה" unchanged (harness-extra.json `styleBtn`); e2e menu checks pass; docs/d18/topbar.png |
+| 17: arrow icon; turquoise + white while straight-line mode is on, normal when off; modes as before; aria-pressed and tooltips in he + en | **PASS (automated)** | harness-extra.json: off → pressed false, transparent, `#203449` icon, mode snap; on → pressed true, rgb(37,143,145) + white, mode free, also on hover; off again → as before. Label "קו ישר", tooltip "קו ישר: פועל" / "קו ישר: כבוי (צמוד לשבילים)"; English in i18n `en` (the site shows Hebrew only, so English was not displayed); e2e snap default + straight-line fallback pass; button-straight-off/-on.png |
+| 18: measured widths at z12/14/16 (route, day lines, trail kinds) | **PASS (automated)** | read from the live map (harness-result.json): route 5.8/8.5/13.3, edge 8.3/11.1/15.8; day lines and day edge identical; Israel Trail + national 4.92/7.38/12.3 (casing 6.97/9.43/14.35), regional 3.28/4.92/7.38 (casing 5.33/6.97/9.43); marked, paths, tracks unchanged. 3D: all × 0.5, day edge = day × 0.5 + 2D rim |
+| 18: inner line follows the right trail with its colour/dashes; screenshots | **PASS (automated, fixtures)** / owner check on the real map pending | matched runs: red, blue, green, black marked, footways, path, track, Israel Trail in that order, 3 ms (harness-result.json). Screenshots in docs/d18 (list above). Unit tests 12/12 (distance ≤ 10 m, crossings ignored, priority, free segments, day cuts, halo rule) |
+| 18: no jagged or pixelated edges in the close-up; dragging stays smooth | **PASS (fixtures)** / owner's look pending | closeup-z16*.png, closeup-z18-*.png (2× pixels, straight and curved): smooth edges, round joins. Drag: 0 redraws of the route or inner line while the mouse moves, 3 after release (harness-extra.json). No FPS number: this machine renders WebGL in software |
+| D: all route and day colours ≥ 0.42 luminance, 100 % saturation; old saved colours open mapped | **PASS (automated)** | tests/route-colors.test.mjs 13/13: luminance and saturation computed for all 10 colours (values in D-081); library records (getRoute, listRoutes, rewritten on rename) and the current draft (meta + "saved" signature) |
+| All existing unit and e2e tests pass; manual check of route building, days, library, GPX | **PASS (automated)**, see note | unit: geo 31/31, editor 18/18, tests 89/89 (64 existing + 25 new); smoke 17/17; desktop-app test 11/11; e2e 156/156 incl. route building, save/load, library, GPX, day split, view mode, layers/3D. Two expected values updated because of the brief (D-043 z16 literal 15 → the drawn national width; third palette dot #00e5ff → #ffe500). Manual check = the harness runs above + these e2e sections; the owner's own check on the live map is still needed |
+| DECISIONS.md | **DONE** | D-081 |
+
+**Note on the e2e here.** In this container the unmodified e2e fails on main and on this branch alike at the same step
+("My Routes": three clicks in 3D add only one or two route points). Cause measured: with terrain on, SwiftShader's
+handle hit-test reports a hit, so the click is not added. Code I didn't touch, and CI passes it. The numbers above come
+from a local-only copy (not committed) that waits 1.5 s between those clicks and turns 3D off just before that step,
+the same on both: main 156/156, branch 156/156. CI runs the real script on the merge.
+
+**Found, not changed** (outside the brief, owner to decide, details in D-081): white day-badge numbers are 1.28–2.21:1 on
+the new day colours; the lodging label never used a day colour; marked-yellow #c4a447 has luminance 0.387 (> 0.35);
+SPEC-WEB.md has no W10–W13; tilted 3D screenshots at 60° are blank in this container's software WebGL (45° shown).
 
 ## Branch a1-app (D-080, 2026-12-13)
 - Created from main 9cb3ad7. `.github/workflows/android.yml`: push trigger also on `a1-app` (manual run already
