@@ -22,7 +22,9 @@ export const MIN_DAYS = 2, MAX_DAYS = 14;
 // from the brand turquoise; drawn over the route's dark casing so they read on topo and satellite alike.
 // D-068 (owner 2026-11-08): moved away from the trail, Israel Trail and stream colours the map draws (CIEDE2000 ≥ 10 from
 // each, ≥ 20 between days, lightness spread kept); was ['#2F7FD8', '#E8892B', '#9A5BD3', '#3E9E4F', '#D9A90F', '#D2559A', '#4B5FD1', '#8C6D3F']
-export const DAY_COLORS = ['#128ABA', '#FC6606', '#9A5BD3', '#3CA854', '#F0B40C', '#F63CA8', '#1854C6', '#8A6C24'];
+// Design update D (owner 2026-12-13): fully saturated, luminance ≥ 0.42, far brighter than any map / trail colour; day 2 is
+// the route's neon green. Was ['#128ABA', '#FC6606', '#9A5BD3', '#3CA854', '#F0B40C', '#F63CA8', '#1854C6', '#8A6C24'].
+export const DAY_COLORS = ['#3DB8FF', '#39FF14', '#FF85E8', '#FFE500', '#C4A1FF', '#FFAA1A', '#00E5FF', '#00FFB0'];
 export const dayColor = (i) => DAY_COLORS[i % DAY_COLORS.length];
 // how much a kind of place is preferred as a lodging (0 = best)
 // (a campsite is a place to sleep; a spring or a tap only helps, so they count as a little further away)

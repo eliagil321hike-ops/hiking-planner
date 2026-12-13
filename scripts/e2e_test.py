@@ -322,7 +322,7 @@ def main():
               newKinds: [...new Set(m.queryRenderedFeatures({ layers: ['poi-other'] }).map((f) => f.properties.kind))].sort(),
               otherIcon: JSON.stringify(m.getLayoutProperty('poi-other', 'icon-image')),
               baseDotFilter: JSON.stringify(m.getFilter('topo-poi-dot')),
-              natW14: w('topo-hike-line', 'national', 14), regW14: w('topo-hike-line', 'regional', 14) }; }""")
+              natW14: w('topo-hike-line', 'national', 14), regW14: w('topo-hike-line', 'regional', 14), natW16: w('topo-hike-line', 'national', 16) }; }""")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
         # Abroad: no Overpass request inside Israel; at Antalya (z12) one request, trail + campsite shown (D-042)
         r["overpassInIsrael"] = len(seen.get("overpass", []))
@@ -1049,7 +1049,7 @@ def main():
     expect(o["marked"] == ["#1e63c4"], f"marked trail drawn in its marking colour (blue) {o['marked']}")
     expect(o["markedMinzoom"] < o["pathMinzoom"] and '[">=",["zoom"],13]' in o["streamFilter"].replace(" ", ""),
            f"marked trails (z{o['markedMinzoom']}) before unmarked (z{o['pathMinzoom']}), small streams only from z13 (D-033)")
-    w16 = 15 * (0.5 if r["is3d"] else 1)   # D-069: route and trails are drawn at half width in 3D
+    w16 = o["natW16"]   # national trail at z16 as drawn (D-069: half in 3D); was the literal 15 before item 18 made trails 18 % narrower
     expect(r["routeW14"] > o["natW14"] and r["routeW16"] > w16, f"planned route wider than national trails at z14 and z16 (D-043, D-069) {r['routeW14']} > {o['natW14']}, {r['routeW16']} > {w16}")
     ro = r["routeOrder"]
     expect(-1 < ro["casing"] < ro["line"] < ro["dot"] < ro["camp"] < ro["other"] < ro["points"],

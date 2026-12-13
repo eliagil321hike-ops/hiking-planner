@@ -239,7 +239,7 @@ export function initLibrary(ctx) {
         { value: 'cancel', label: t('lib.cancel') },
         { value: 'save', label: t('lib.save'), kind: 'primary', autofocus: true, run: async (v) => {
           const bbox = routeBBox(snap.geometry);
-          const thumb = (await captureMapThumb(map, bbox, { hide: ['route-points', 'route-mid'] })) ?? sketchThumb(snap.geometry, snap.color);
+          const thumb = (await captureMapThumb(map, bbox, { hide: ['route-points', 'route-mid', 'route-trail', 'route-trail-halo'] })) ?? sketchThumb(snap.geometry, snap.color);
           const data = { ...snap, name: v.name, bbox, thumb };
           if (linked && v.how !== 'new') return lib.updateRoute(linked.id, data);
           return lib.createRoute({ ...data, folderId: await resolveFolder(v) });

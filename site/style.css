@@ -188,7 +188,6 @@ html, body { margin: 0; height: 100%; }
 
 .tbtn:disabled { cursor: default; }
 
-.tbtn#seg-toggle[aria-pressed="false"] .ic { stroke-dasharray: 2.5 2.5; }
 .tbtn:focus-visible { outline: 3px solid #39ff14; outline-offset: 1px; }
 .tsep { height: 1px; margin: 3px 4px; }
 
@@ -477,7 +476,8 @@ body:not(.dock-panel) .route-tools { margin-bottom: calc(var(--top-h) - var(--ed
 .route-tools { border: 0; border-radius: 14px; padding: 6px; box-shadow: 0 8px 24px rgba(32, 52, 73, 0.16); }
 .tbtn { width: 34px; height: 34px; border-radius: 9px; }
 .tbtn[aria-pressed="true"]#plan { background: var(--c-dark); color: #fff; }
-.tbtn#seg-toggle[aria-pressed="true"] { background: transparent; }
+/* Item 17 (2026-12-13): the button means "straight line"; pressed = straight-line mode on → turquoise + white icon */
+.tbtn#seg-toggle[aria-pressed="true"], .tbtn#seg-toggle[aria-pressed="true"]:hover:not(:disabled) { background: var(--c-turq); color: #fff; }
 @media (max-width: 600px) {
   .toolbar { inset-inline-start: calc(var(--edge) + var(--nav) + 8px); }
 }

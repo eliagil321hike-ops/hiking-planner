@@ -17,14 +17,15 @@ import {
 import { store } from './satellite.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { cleanSplit, splitSignature } from './days-core.js';   // D-065 day split (kept with the route)
+import { ROUTE_COLOR, ROUTE_COLORS, routeColorOf, migrateRouteMeta } from './route-colors.js';
 
 const DRAFT_KEY = 'topo3d.draft';
-export const ROUTE_COLOR = '#39ff14';   // fluorescent green (owner request); the default of the colour choice
-// Route colours to choose from (owner, D-049): shown as dots only.
-export const ROUTE_COLORS = ['#39ff14', '#ff2bd6', '#00e5ff', '#ffe500', '#ff6a00', '#7c4dff'];
+// Route colours to choose from (owner, D-049; new palette 2026-12-13, route-colors.js): shown as dots only.
+// The default stays fluorescent green; a colour of the old palette is mapped to its new colour when read.
+export { ROUTE_COLOR, ROUTE_COLORS };
 const META_KEY = 'topo3d.routeMeta';   // { name, color } of the route being edited
 function routeColor() {
-  try { const c = JSON.parse(store.get(META_KEY) ?? '{}')?.color; return ROUTE_COLORS.includes(c) ? c : ROUTE_COLOR; } catch { return ROUTE_COLOR; }
+  try { return routeColorOf(JSON.parse(store.get(META_KEY) ?? '{}')?.color); } catch { return ROUTE_COLOR; }
 }
 const FC = (features) => ({ type: 'FeatureCollection', features });
 const pt = (c, props = {}) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: props });
@@ -58,10 +59,11 @@ export function initRoute(ctx) {
     map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
       // Owner (D-043): the planned route is the dominant line — wider than national trails at every zoom
       // (national z12/14/16: 6/9/15 px, casing 8.5/11.5/17.5). D-062: about 10 % thinner from z12 on.
-      paint: { 'line-color': '#0a1f0a', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 6, 10, 8, 12, 9.8, 14, 13, 16, 18.6], 'line-opacity': 0.8 } }, underIcons);
+      // Item 18 (2026-12-13): line and edge 15 % narrower; trails 18 % narrower (national 4.92/7.38/12.3), D-043 holds.
+      paint: { 'line-color': '#0a1f0a', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 5.1, 10, 6.8, 12, 8.3, 14, 11.1, 16, 15.8], 'line-opacity': 0.8 } }, underIcons);
     map.addLayer({ id: 'route-line', type: 'line', source: 'route', filter: ['==', ['get', 'status'], 'ok'],
       layout: { 'line-join': 'round' },
-      paint: { 'line-color': routeColor(), 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3.5, 10, 5, 12, 6.8, 14, 10, 16, 15.6], 'line-dasharray': ['case', ['==', ['get', 'mode'], 'free'], ['literal', [2, 1.2]], ['literal', [1, 0]]] } }, underIcons);
+      paint: { 'line-color': routeColor(), 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 3, 10, 4.25, 12, 5.8, 14, 8.5, 16, 13.3], 'line-dasharray': ['case', ['==', ['get', 'mode'], 'free'], ['literal', [2, 1.2]], ['literal', [1, 0]]] } }, underIcons);
     map.addLayer({ id: 'route-provisional', type: 'line', source: 'route', filter: ['!=', ['get', 'status'], 'ok'],
       layout: { 'line-cap': 'round' },
       paint: { 'line-color': ['case', ['==', ['get', 'status'], 'error'], '#ff2d55', '#e8e8e8'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 8, 16, 11], 'line-dasharray': [0.1, 1.6] } }, underIcons);
@@ -90,6 +92,7 @@ export function initRoute(ctx) {
     map.getSource('route').setData(FC(segs.map((g) => ({
       type: 'Feature', geometry: { type: 'LineString', coordinates: g.geometry }, properties: { status: g.status, mode: g.mode, index: g.index },
     }))));
+    ctx.routeTrail?.setRoute(segs);   // item 18: the trail inside the route line follows
     const handles = s.vertices.map((v, i) => pt([v.lon, v.lat], { kind: 'vertex', index: i, first: i === 0, selected: i === selected }));
     if (planning) {
       for (const g of segs) {
@@ -141,10 +144,12 @@ export function initRoute(ctx) {
     syncSegToggle();
   }
   function syncSegToggle() {
-    const snap = $('seg-mode').value === 'snap';
-    $('seg-toggle').setAttribute('aria-pressed', String(snap));
-    $('seg-toggle').title = t(snap ? 'route.modeSnap' : 'route.modeFree');
-    $('seg-toggle').setAttribute('aria-label', $('seg-toggle').title);
+    // Item 17 (2026-12-13): the button is "straight line"; pressed = straight-line mode on. The label stays
+    // "straight line" (aria-pressed tells the state); the tooltip adds the state.
+    const straight = $('seg-mode').value === 'free';
+    $('seg-toggle').setAttribute('aria-pressed', String(straight));
+    $('seg-toggle').title = t(straight ? 'route.straightOn' : 'route.straightOff');
+    $('seg-toggle').setAttribute('aria-label', t('route.straight'));
   }
   // one button: snap to trails ↔ straight line (D-049); the hidden <select> keeps the value
   $('seg-toggle').addEventListener('click', () => {
@@ -391,6 +396,10 @@ export function initRoute(ctx) {
 
   // Route name (click to edit) and colour (dots), kept with the draft in this browser.
   function getMeta() { try { return JSON.parse(store.get(META_KEY) ?? '{}') ?? {}; } catch { return {}; } }
+  { // design update D (2026-12-13): the draft's colour from the old palette → its new colour, still "saved"
+    const m = getMeta(), m2 = migrateRouteMeta(m);
+    if (m2 !== m) store.set(META_KEY, JSON.stringify(m2));
+  }
   function setMeta(patch) {
     const m = { ...getMeta(), ...patch };
     store.set(META_KEY, JSON.stringify(m));
@@ -467,7 +476,7 @@ export function initRoute(ctx) {
     ctx.viewMode?.exit?.();   // D-066: view mode starts again only through ctx.viewMode.enter
     selected = null;
     editor.load({ vertices: rec.editor.state.vertices, waypoints: (rec.editor.state.waypoints ?? []).filter((w) => w.icon) }, rec.editor.cache ?? {});
-    setMeta({ name: rec.name, color: ROUTE_COLORS.includes(rec.color) ? rec.color : ROUTE_COLOR, savedId: rec.id, daySplits: cleanSplit(rec.daySplits) });
+    setMeta({ name: rec.name, color: routeColorOf(rec.color), savedId: rec.id, daySplits: cleanSplit(rec.daySplits) });
     setMeta({ savedSig: signature() });
     setPlanning(edit);
     if (!expanded) setExpanded(true);
