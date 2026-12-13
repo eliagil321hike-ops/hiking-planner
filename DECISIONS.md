@@ -1136,3 +1136,9 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - `scripts/pwa_test.py` expects en/ltr; local run: all passed. Unit tests 64/64.
 
 - Numbered D-081 on branch a1-app; renamed D-084 when merging main, whose design update (PR #2) is D-081.
+- Follow-up 2026-12-13 (owner's phone test, airplane mode): a new segment several km long failed offline (red dotted)
+  because the router wanted every tile in the margin around the segment and gave up when one had never been
+  downloaded. Fix: route over the tiles that are there; fail (NETWORK) only when no path is found and some tile was
+  missing. New unit test reproduces the failure with the old code. Still true offline: a segment whose path needs
+  a tile never downloaded cannot snap – full-area download comes with W13/A3. The elevation-data error offline is
+  expected (DEM is online until A3).

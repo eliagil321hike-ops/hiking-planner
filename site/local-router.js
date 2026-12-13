@@ -249,11 +249,13 @@ export function createLocalRouter({ base = 'data/routing/', fetchImpl = (...a) =
       for (const margin of [Math.max(0.05, span * 0.3), Math.max(0.15, span)]) {
         const need = [...new Set([...tilesAround(from, to, margin), ...near(from), ...near(to)])];
         if (need.length > maxTiles) throw new RoutingError('TOO_FAR', `${need.length} tiles`);
-        await Promise.all(need.map(loadTile));
+        // Offline, tiles never downloaded fail: route over the tiles that are there (kept ones) instead of giving up.
+        const missing = (await Promise.allSettled(need.map(loadTile))).filter((r) => r.status === 'rejected');
         const a = snap(G, from, index.maxSnapM), b = snap(G, to, index.maxSnapM);
-        if (!a || !b) throw new RoutingError('NO_PATH', 'no path near the point');
+        if (!a || !b) throw missing.length ? missing[0].reason : new RoutingError('NO_PATH', 'no path near the point');
         const coords = search(G, a, b);
         if (coords) return coords;
+        if (missing.length) throw missing[0].reason;      // maybe connected through a tile that is not here
       }
       throw new RoutingError('NO_PATH', 'not connected');
     },
