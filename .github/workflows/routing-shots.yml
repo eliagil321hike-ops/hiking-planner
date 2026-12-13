@@ -7,6 +7,9 @@ on:
       run_id:
         description: "Run id of a 'Local routing check' run (its routing-tiles artifact)"
         required: false
+  push:
+    branches: ["a1-app"]
+    paths: ["scripts/routing_check/shots.py", ".github/workflows/routing-shots.yml"]
 jobs:
   shots:
     runs-on: ubuntu-latest
