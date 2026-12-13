@@ -57,7 +57,20 @@ def ors(key, frm, to):
         return None, f"HTTP {e.code}: {e.read()[:200]!r}"
 
 
-def main(key, pairs_path, local_path, graph_path, out):
+def way_tags(geojsonseq, ids):
+    """Tags of the given OSM ways (from the filtered export), to see why the routers differ."""
+    want, found = set(ids), {}
+    if not want:
+        return found
+    with open(geojsonseq, encoding="utf-8") as f:
+        for line in f:
+            ft = json.loads(line.strip().lstrip("\x1e") or "null") if line.strip() else None
+            if ft and ft.get("properties", {}).get("@id") in want:
+                found[ft["properties"]["@id"]] = {k: v for k, v in ft["properties"].items() if not k.startswith("@")}
+    return found
+
+
+def main(key, pairs_path, local_path, graph_path, out, edge_way_path=None, geojsonseq=None):
     pairs = {p["id"]: p for p in json.load(open(pairs_path))}
     local = json.load(open(local_path))
     g = json.load(open(graph_path))
@@ -85,6 +98,16 @@ def main(key, pairs_path, local_path, graph_path, out):
             row["length_ratio"] = round(r["length"] / length(oc), 2)
             row["local_on_ors"] = round(near_share(r["coords"], oc), 2)
             row["ors_on_local"] = round(near_share(oc, r["coords"]), 2)
+            if edge_way_path and row["local_on_ors"] < 0.9:
+                ew = json.load(open(edge_way_path)) if not hasattr(main, "_ew") else main._ew
+                main._ew = ew
+                only = []
+                for e in r.get("edges", []):
+                    fl = g["geom"][e]; u, v = g["edges"][4 * e], g["edges"][4 * e + 1]
+                    pts = [(nodes[2 * u] / 1e6, nodes[2 * u + 1] / 1e6)] + [(fl[i] / 1e6, fl[i + 1] / 1e6) for i in range(0, len(fl), 2)] + [(nodes[2 * v] / 1e6, nodes[2 * v + 1] / 1e6)]
+                    if length(pts) > 150 and near_share(pts, oc) < 0.2 and ew[e] not in only:
+                        only.append(ew[e])
+                row["local_only_ways"] = only[:12]
         rows.append(row)
         # picture: network nearby (grey), ORS (red dashed), local (green)
         fig, ax = plt.subplots(figsize=(6, 6), dpi=110)
@@ -113,6 +136,11 @@ def main(key, pairs_path, local_path, graph_path, out):
         ax.set_title(f"{r['id']}. {p['name']}", fontsize=9); ax.legend(fontsize=7, loc="best"); ax.set_xticks([]); ax.set_yticks([])
         fig.tight_layout(); fig.savefig(f"{out}/pair-{r['id']:02d}.png"); plt.close(fig)
         print(row)
+    if geojsonseq:
+        ids = [w for row in rows for w in row.get("local_only_ways", [])]
+        tags = way_tags(geojsonseq, ids)
+        for row in rows:
+            row["local_only_ways"] = [{"id": w, **tags.get(w, {})} for w in row.get("local_only_ways", [])]
     summary = {"graph_parse_ms": round(local["parseMs"]), "graph_load_ms": round(local["loadMs"]), "nodes": local["nodes"], "routes": rows}
     json.dump(summary, open(f"{out}/summary.json", "w"), indent=1, ensure_ascii=False)
     with open(f"{out}/summary.md", "w") as f:
@@ -123,4 +151,4 @@ def main(key, pairs_path, local_path, graph_path, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:8])

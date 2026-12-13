@@ -92,9 +92,9 @@ function nearest(G, p, maxM = 500) {
   return bd <= maxM ? { node: best, dist: bd } : null;
 }
 
-export function route(G, from, to) {
+export function route(G, from, to, opts = {}) {
   const t0 = performance.now();
-  const a = snap(G, from), b = snap(G, to);
+  const a = snap(G, from, opts.snapM), b = snap(G, to, opts.snapM);
   if (!a || !b) return { error: 'NO_NEARBY_PATH', ms: performance.now() - t0 };
   const n = G.n, gs = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Int32Array(n).fill(-1);
   const done = new Uint8Array(n);
@@ -124,7 +124,7 @@ export function route(G, from, to) {
     }
   }
   if (bestEnd === -1) return { error: 'NO_PATH', settled, ms: performance.now() - t0 };
-  let coords, length;
+  let coords, length, edges = [a.e];
   if (bestEnd === -3) {   // the stretch of the shared edge between the two snapped points
     const pts = edgePoints(G, a.e), cum = [0];
     for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + hav(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
@@ -138,6 +138,7 @@ export function route(G, from, to) {
     while (prev[v] !== -2) { chain.push([prev[v], v, via[v]]); v = prev[v]; }
     chain.reverse();
     const first = v;                                         // the end of the start edge the walk leaves from
+    edges = [a.e, ...chain.map((c) => c[2]), b.e];
     coords = (first === a.u ? a.toU : a.toV).slice();        // snapped start → first junction
     length = first === a.u ? a.lu : a.lv;
     for (const [u, w, e] of chain) {
@@ -150,7 +151,7 @@ export function route(G, from, to) {
     coords.push(...last.slice(1));
     length += bestEnd === b.u ? b.lu : b.lv;
   }
-  return { coords, length, settled, snapM: [a.dist, b.dist], ms: performance.now() - t0 };
+  return { coords, length, edges, settled, snapM: [a.dist, b.dist], ms: performance.now() - t0 };
 }
 
 if (process.argv[1]?.endsWith('router.mjs')) {
@@ -162,8 +163,9 @@ if (process.argv[1]?.endsWith('router.mjs')) {
   const pairs = JSON.parse(readFileSync(pairsPath, 'utf8'));
   const out = { parseMs, loadMs: G.loadMs, nodes: G.n, routes: [] };
   for (const p of pairs) {
-    route(G, p.from, p.to);                       // warm-up
-    const r = route(G, p.from, p.to);
+    const o = { snapM: p.snapM ?? 500 };
+    route(G, p.from, p.to, o);                    // warm-up
+    const r = route(G, p.from, p.to, o);
     out.routes.push({ id: p.id, name: p.name, ...r });
     console.log(p.id, p.name, r.error ?? `${(r.length / 1000).toFixed(2)} km, ${r.ms.toFixed(1)} ms, settled ${r.settled}`);
   }

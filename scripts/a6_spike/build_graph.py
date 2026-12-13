@@ -84,14 +84,15 @@ def main(src, out_dir):
             g = ft.get("geometry") or {}
             if g.get("type") != "LineString":
                 continue
-            c = walkable(ft.get("properties") or {})
+            props = ft.get("properties") or {}
+            c = walkable(props)
             if c is None:
                 continue
             pts = [(round(x, 7), round(y, 7)) for x, y in g["coordinates"]]
             if len(pts) >= 2:
-                ways.append((c, pts))
+                ways.append((c, pts, props.get("@id")))
     use = defaultdict(int)
-    for _, pts in ways:
+    for _, pts, _w in ways:
         use[pts[0]] += 2; use[pts[-1]] += 2
         for p in pts[1:-1]:
             use[p] += 1
@@ -101,14 +102,15 @@ def main(src, out_dir):
             node_id[p] = len(nodes); nodes.append(p)
         return node_id[p]
     edges = []          # (u, v, cls, length_m, interior points)
-    for c, pts in ways:
+    edge_way = []
+    for c, pts, wid in ways:
         start = 0
         for i in range(1, len(pts)):
             if use[pts[i]] >= 2 or i == len(pts) - 1:
                 seg = pts[start:i + 1]
                 L = sum(hav(seg[k], seg[k + 1]) for k in range(len(seg) - 1))
                 if L > 0:
-                    edges.append((nid(seg[0]), nid(seg[-1]), c, L, simplify(seg)[1:-1]))
+                    edges.append((nid(seg[0]), nid(seg[-1]), c, L, simplify(seg)[1:-1])); edge_way.append(wid)
                 start = i
     # graph.json for the router (spike format, not optimised)
     g = {"classes": CLASSES,
@@ -117,6 +119,7 @@ def main(src, out_dir):
          "geom": [[v for p in e[4] for v in (round(p[0] * 1e6), round(p[1] * 1e6))] for e in edges]}
     raw = json.dumps(g, separators=(",", ":")).encode()
     open(f"{out_dir}/graph.json", "wb").write(raw)
+    json.dump(edge_way, open(f"{out_dir}/edge_way.json", "w"))
     # binary estimate per tile: nodes as varint deltas, edges as (u,v local/global ids varint, cls, len), geometry deltas
     tiles = defaultdict(bytearray)
     for (u, v, c, L, inner) in edges:
