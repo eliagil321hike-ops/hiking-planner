@@ -996,4 +996,8 @@ raise the right tool bar a little")
   (push, and manual *Run workflow* with the branch chosen): APK build + emulator check. Nothing is merged into
   `main` until the owner approves after testing; then a pull request is opened and waits for the owner.
 - A1 itself stays live (merged 2026-11-24 after the owner's approval; owner's choice 2026-12-13).
+- 2026-12-13: the owner put the four secrets into GitHub. Run 49109411249 on a1-app built a **release** APK
+  (`topo3d-release-011845b-v22.apk`, the log masks "topo3d" because it is a secret value) signed with
+  CN=Topo3D, SHA-256 bac83ee4…8350aaa5, SHA-1 6cfe7442…307ff9 – the owner's key. The session's copies of the key
+  files were deleted the same day (they remain only as attachments in the chat history, which Claude cannot remove).
 
