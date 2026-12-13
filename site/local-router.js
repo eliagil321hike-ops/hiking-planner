@@ -196,10 +196,23 @@ export function createLocalRouter({ base = 'data/routing/', fetchImpl = (...a) =
         const j = await res.json();
         if (j.format !== 1 || !Array.isArray(j.tiles)) throw new Error('unknown routing data format');
         index = j; tiles = new Set(j.tiles); G = createGraph(j.classes.map((c) => c[1]));
+        prune(j.version);
         return index;
       } catch { indexP = null; return null; }          // tried again on the next route
     })();
     return indexP;
+  }
+
+  /** Kept tiles of an older build are removed (a new build replaces every tile; ids differ between builds). */
+  async function prune(version) {
+    try {
+      const store = caches && await caches.open(CACHE);
+      if (!store) return;
+      for (const req of await store.keys()) {
+        const v = new URL(req.url).searchParams.get('v');
+        if (v !== null && v !== version) await store.delete(req);
+      }
+    } catch { /* keeping old copies is harmless */ }
   }
 
   function loadTile(key) {

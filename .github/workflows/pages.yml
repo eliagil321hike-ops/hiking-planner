@@ -53,7 +53,12 @@ jobs:
           # are always fetched: the site's coverage follows them.
           WANT=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import fetch_osm_hiking as f; print(f.EXTRACT_VERSION)')
           LIVE=$(curl -fsS -m 30 "https://eliagil321hike-ops.github.io/hiking-planner/data/osm/index.json" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("extract_version"))' 2>/dev/null || echo none)
-          FRESH=1; [ "${{ github.event_name }}" = "push" ] && [ "$LIVE" = "$WANT" ] && FRESH=0
+          # D-083: the local routing tiles come from the same files; a live site without them (or with another
+          # format) also needs the fresh files.
+          RFMT=$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import routing_tiles as r; print(r.FORMAT)')
+          LIVE_R=$(curl -fsS -m 30 "https://eliagil321hike-ops.github.io/hiking-planner/data/routing/index.json" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("format"))' 2>/dev/null || echo none)
+          echo "routing data format: live $LIVE_R, wanted $RFMT"
+          FRESH=1; [ "${{ github.event_name }}" = "push" ] && [ "$LIVE" = "$WANT" ] && [ "$LIVE_R" = "$RFMT" ] && FRESH=0
           echo "extract version: live $LIVE, wanted $WANT → fresh=$FRESH"
           echo "OSM_FRESH=$FRESH" >> "$GITHUB_ENV"
           for r in israel georgia norway; do
@@ -75,6 +80,28 @@ jobs:
           done
           python3 scripts/fetch_osm_hiking.py site/data --split-only --poly-dir "$RUNNER_TEMP/osm"
           du -sh site/data site
+      - name: Local routing tiles (D-083; walking network from the same Geofabrik files)
+        run: |
+          # All three regions built fresh, or else the live site's tiles unchanged, or else what could be built.
+          OUT=site/data/routing; WANTN=0; ARGS=""
+          if [ "$OSM_FRESH" = 1 ]; then
+            for r in israel georgia norway; do
+              WANTN=$((WANTN + 1)); f="$RUNNER_TEMP/osm/$r-walk.geojsonseq"; V="OSM_ARGS_$r"
+              BASE=$(echo "${!V}" | grep -o -- '--osm-base [^ ]*' | cut -d' ' -f2)
+              [ -f "$f" ] && ARGS="$ARGS $r=$f@$BASE"
+            done
+            python3 scripts/routing_tiles.py "$OUT" "${GITHUB_SHA::7}-$(date -u +%Y%m%d)" $ARGS || rm -rf "$OUT"
+            rm -f "$RUNNER_TEMP"/osm/*-walk.geojsonseq
+          fi
+          GOT=$(python3 -c "import json; print(len(json.load(open('$OUT/index.json'))['regions']))" 2>/dev/null || echo 0)
+          echo "routing regions built: $GOT of $WANTN"
+          if [ "$GOT" -lt "$WANTN" ] || [ "$WANTN" = 0 ]; then
+            mkdir -p prev-routing
+            if python3 scripts/routing_prev.py "https://eliagil321hike-ops.github.io/hiking-planner/data/routing/" prev-routing "$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import routing_tiles as r; print(r.FORMAT)')"; then
+              rm -rf "$OUT"; mv prev-routing "$OUT"
+            fi
+          fi
+          [ -f "$OUT/index.json" ] && du -sh "$OUT" || echo "no local routing data in this deploy (the site uses openrouteservice)"
       - name: Stamp build (cache busting, version shown in the page)
         run: bash scripts/stamp_build.sh site "${GITHUB_SHA::7}"
       - name: Setup Pages

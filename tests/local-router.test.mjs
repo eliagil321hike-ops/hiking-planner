@@ -73,7 +73,9 @@ test('not connected → NO_PATH; far from any path → NO_PATH; no data → NO_D
 
 test('tiles are kept: a second route in the same area downloads nothing; offline uses the kept copies', async () => {
   const store = new Map();
-  const cache = { open: async () => ({ match: async (u) => store.get(u)?.clone(), put: async (u, res) => { store.set(u, res); } }) };
+  store.set('http://x/data/routing/t/350_330.bin?v=old', new Response('x'));
+  const cache = { open: async () => ({ match: async (u) => store.get(u)?.clone(), put: async (u, res) => { store.set(u, res); },
+    keys: async () => [...store.keys()].map((url) => ({ url })), delete: async (r) => store.delete(r.url) }) };
   const f = fakeFetch();
   const r1 = createLocalRouter({ base: 'http://x/data/routing/', fetchImpl: f.fn, cache });
   await r1.route([35.08, 33.05], [35.12, 33.05]);
@@ -83,6 +85,7 @@ test('tiles are kept: a second route in the same area downloads nothing; offline
   const r2 = createLocalRouter({ base: 'http://x/data/routing/', fetchImpl: offline, cache });
   const g = await r2.route([35.08, 33.05], [35.12, 33.05]);
   assert.ok(g.some((p) => near(p, [35.10, 33.06])), 'routed offline from the kept tiles');
+  assert.ok(![...store.keys()].some((u) => u.endsWith('v=old')), 'tiles of an older build removed');
 });
 
 test('hybrid: local inside the data, openrouteservice outside it or when local finds nothing', async () => {
