@@ -7,6 +7,9 @@
   (CI run 49119953405); results docs/a6/stage1/.
 - Touched existing files (reason): `site/app.js` (use the hybrid router), `scripts/osm_source_geofabrik.sh` (also
   export the walking network from the same download), `.github/workflows/pages.yml` (build or copy the tiles).
+- Site check (CI, openrouteservice blocked; docs/a6/stage1/results.json + PNGs): Meron, Ein Gedi, Carmel snapped by the
+  local router (0 requests to openrouteservice, 3–5 tiles each); offline, a new point near Carmel snapped from the kept
+  tiles. No page errors.
 - Next: screenshots to the owner → owner's check → PR.
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
