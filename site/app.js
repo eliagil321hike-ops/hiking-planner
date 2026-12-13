@@ -24,6 +24,7 @@ import { initLibrary } from './library.js';
 import { initMarkers } from './markers.js';
 import { initDays } from './days.js';
 import { initView } from './view.js';
+import { initRouteTrail } from './route-trail.js';   // item 18: the trail inside the route line
 
 const BUILD = '__BUILD__'; // replaced by CI (scripts/stamp_build.sh) with the commit id
 const perf = createPerf();
@@ -155,6 +156,7 @@ ctx.menus = menus;
 initLibrary(ctx);   // My Routes (D-056)
 initMarkers(ctx);   // personal points + route marks (D-064)
 initDays(ctx);      // day split (D-065)
+initRouteTrail(ctx);   // item 18 (2026-12-13): the map trail drawn inside the route / day lines
 initView(ctx);      // view mode (D-066), after initDays: it follows the route figures after the days screen
 initSearch(ctx);
 
@@ -172,6 +174,7 @@ map.on('load', () => {
   route.addRouteLayers();
   ctx.markers.addLayers();   // marked points above everything (D-064)
   ctx.days.addLayers();      // day split layers, shown only on the days screen (D-065)
+  ctx.routeTrail.addLayers();   // item 18: above the route and day lines, under the point icons
   // Map credits start folded (an ⓘ button), so they never cover the map above the route dock.
   document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   ctx.applyGroupsFromUI(); // remembered layer switches and opacities (prefs.js)
