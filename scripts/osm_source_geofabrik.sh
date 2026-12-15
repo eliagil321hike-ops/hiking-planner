@@ -18,6 +18,11 @@ BASE_URL="https://download.geofabrik.de"
 mkdir -p "$WORK"
 log() { echo "[$REGION] $*" >&2; }
 
+# D-083 follow-up: Geofabrik sometimes refuses connections for a few minutes (2026-12-13/14); wait for it (up to
+# ~5 min) instead of giving up at once. --retry-connrefused/--retry only retry connection and 5xx errors, not 404.
+if ! curl -fsS -o /dev/null --retry 10 --retry-delay 30 --retry-connrefused -m 60 "$BASE_URL/"; then
+  log "Geofabrik not reachable"; echo ""; exit 0
+fi
 FOUND=""
 for p in $PATHS; do   # the outline doubles as a check of which path Geofabrik uses
   if curl -fsSL --retry 2 -m 60 -o "$WORK/$REGION.poly" "$BASE_URL/$p.poly"; then FOUND="$p"; break; fi
@@ -33,7 +38,7 @@ fi
 
 PBF="$WORK/$REGION.osm.pbf"
 t0=$(date +%s)
-curl -fsSL --retry 2 -m 1800 -o "$PBF" "$BASE_URL/$FOUND-latest.osm.pbf" || { log "download failed"; echo ""; exit 0; }
+curl -fsSL --retry 5 --retry-delay 30 --retry-connrefused -m 1800 -o "$PBF" "$BASE_URL/$FOUND-latest.osm.pbf" || { log "download failed"; echo ""; exit 0; }
 log "downloaded $(du -h "$PBF" | cut -f1) in $(( $(date +%s) - t0 )) s"
 BASE=$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$PBF" 2>/dev/null)
 log "OSM data time: ${BASE:-unknown}"

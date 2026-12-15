@@ -1,6 +1,6 @@
 # PROGRESS
 
-## Local routing in the site (D-083, A6 stage 1, 2026-12-13, branch a1-app – not on the site until the owner approves a PR)
+## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)
 - Owner chose "both": own router in the site now, BRouter on the phone later if needed.
 - Walking-network tiles for Israel, Georgia, Norway (95 MB, built in the deploy); router in the browser with tile cache;
   openrouteservice only outside the tiles or when no local path. Unit tests 70/70; site browser tests pass with it
@@ -10,7 +10,11 @@
 - Site check (CI, openrouteservice blocked; docs/a6/stage1/results.json + PNGs): Meron, Ein Gedi, Carmel snapped by the
   local router (0 requests to openrouteservice, 3–5 tiles each); offline, a new point near Carmel snapped from the kept
   tiles. No page errors.
-- Owner approved the screenshots (2026-12-13); PR #3 opened, waiting for the owner to merge.
+- Owner approved the screenshots (2026-12-13); PR #3 merged by the owner. Next: owner's check on the site and the phone.
+- 2026-12-13 owner's phone test offline: a long new segment failed → fix on a1-app (fe3b46e; check run 49165463547 ok).
+- 2026-12-14 weekly deploy published without routing tiles (Geofabrik down + copy of live tiles refused) → since then
+  the site uses openrouteservice. Fix on a1-app (patient Geofabrik, slow copy with waits, Actions cache). Waiting for
+  the owner's merge of PR #4 (opened 2026-12-15).
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).

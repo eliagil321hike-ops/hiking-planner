@@ -104,3 +104,18 @@ test('hybrid: local inside the data, openrouteservice outside it or when local f
   const only = createHybridRouter({ local, remote: null });
   await assert.rejects(only.route([34.0, 31.0], [34.01, 31.01]), (e) => e.code === 'NO_PATH');
 });
+
+test('offline with only some tiles kept: routes over the kept ones; nothing kept under the points → NETWORK', async () => {
+  // Kept: index + tile 351_330 only. The margin around the route also wants 350_330 (never downloaded).
+  const store = new Map();
+  const put = (u, file) => store.set(u, new Response(readFileSync(join(dir, 'out', file))));
+  put('http://x/data/routing/index.json', 'index.json');
+  put('http://x/data/routing/t/351_330.bin?v=test1', 't/351_330.bin');
+  const cache = { open: async () => ({ match: async (u) => store.get(u)?.clone(), put: async () => {}, keys: async () => [], delete: async () => true }) };
+  const offline = async () => { throw new TypeError('Failed to fetch'); };
+  const r = createLocalRouter({ base: 'http://x/data/routing/', fetchImpl: offline, cache });
+  const g = await r.route([35.1005, 33.0598], [35.1195, 33.0502]);
+  assert.ok(near(g[0], [35.1005, 33.0598], 25) && near(g.at(-1), [35.1195, 33.0502], 25), 'routed inside the kept tile');
+  const none = createLocalRouter({ base: 'http://x/data/routing/', fetchImpl: offline, cache });
+  await assert.rejects(none.route([35.3005, 33.3001], [35.3095, 33.2999]), (e) => e.code === 'NETWORK', 'both points in a tile never downloaded');
+});
