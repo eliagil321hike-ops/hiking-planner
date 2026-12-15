@@ -15,6 +15,9 @@
 - 2026-12-14 weekly deploy published without routing tiles (Geofabrik down + copy of live tiles refused) → since then
   the site uses openrouteservice. Fix on a1-app (patient Geofabrik, slow copy with waits, Actions cache). Waiting for
   the owner's merge of PR #4 (opened 2026-12-15).
+- 2026-12-15 PR #4 merged; deploy 49526135709 live on the 3rd attempt (1st: Geofabrik refused + GitHub artifact error;
+  2nd: built 3/3 but duplicate github-pages artifacts; old artifacts deleted, 3rd: built 3/3, 7,835 tiles, deployed).
+  Tiles kept in the Actions cache. Signed APK: Android run 49593474507. Next: owner's airplane-mode retest.
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).
