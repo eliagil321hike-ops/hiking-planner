@@ -6,12 +6,12 @@
   "km": 5.5,
   "spike_km": 5.5,
   "ors_km": 8.19,
-  "cold_ms": 149,
-  "warm_ms": 19.7,
-  "downloaded_KB": 327,
+  "cold_ms": 123,
+  "warm_ms": 18.9,
+  "downloaded_KB": 264,
   "tiles": 4,
-  "nodes": 11265,
-  "edges": 14576
+  "nodes": 11258,
+  "edges": 14569
  },
  {
   "id": 2,
@@ -20,12 +20,12 @@
   "km": 7.97,
   "spike_km": 7.98,
   "ors_km": 8.38,
-  "cold_ms": 119,
-  "warm_ms": 20.9,
-  "downloaded_KB": 554,
+  "cold_ms": 108,
+  "warm_ms": 19.4,
+  "downloaded_KB": 492,
   "tiles": 4,
-  "nodes": 26569,
-  "edges": 35261
+  "nodes": 26572,
+  "edges": 35266
  },
  {
   "id": 3,
@@ -34,12 +34,12 @@
   "km": 5.66,
   "spike_km": 5.66,
   "ors_km": 6.1,
-  "cold_ms": 245,
-  "warm_ms": 44.4,
-  "downloaded_KB": 1328,
+  "cold_ms": 219,
+  "warm_ms": 47.5,
+  "downloaded_KB": 1266,
   "tiles": 6,
-  "nodes": 69511,
-  "edges": 91020
+  "nodes": 69532,
+  "edges": 91054
  },
  {
   "id": 4,
@@ -48,9 +48,9 @@
   "km": 3.48,
   "spike_km": 3.49,
   "ors_km": 3.49,
-  "cold_ms": 8,
-  "warm_ms": 2.8,
-  "downloaded_KB": 143,
+  "cold_ms": 7,
+  "warm_ms": 2.5,
+  "downloaded_KB": 81,
   "tiles": 5,
   "nodes": 1533,
   "edges": 1928
@@ -64,7 +64,7 @@
   "ors_km": 6.09,
   "cold_ms": 14,
   "warm_ms": 0,
-  "downloaded_KB": 205,
+  "downloaded_KB": 143,
   "tiles": 6,
   "nodes": 3461,
   "edges": 4814
@@ -76,12 +76,12 @@
   "km": null,
   "spike_km": 7.61,
   "ors_km": 7.61,
-  "cold_ms": 8,
+  "cold_ms": 7,
   "warm_ms": 0,
-  "downloaded_KB": 138,
+  "downloaded_KB": 75,
   "tiles": 4,
-  "nodes": 1642,
-  "edges": 2251
+  "nodes": 1644,
+  "edges": 2255
  },
  {
   "id": 7,
@@ -90,9 +90,9 @@
   "km": null,
   "spike_km": 5.38,
   "ors_km": 5.39,
-  "cold_ms": 6,
+  "cold_ms": 5,
   "warm_ms": 0,
-  "downloaded_KB": 125,
+  "downloaded_KB": 63,
   "tiles": 4,
   "nodes": 1106,
   "edges": 1471
@@ -104,9 +104,9 @@
   "km": 3.63,
   "spike_km": 3.63,
   "ors_km": 3.63,
-  "cold_ms": 21,
-  "warm_ms": 5,
-  "downloaded_KB": 220,
+  "cold_ms": 20,
+  "warm_ms": 5.3,
+  "downloaded_KB": 157,
   "tiles": 6,
   "nodes": 6604,
   "edges": 8711
@@ -118,9 +118,9 @@
   "km": 5.94,
   "spike_km": 5.95,
   "ors_km": 6.07,
-  "cold_ms": 35,
-  "warm_ms": 6.7,
-  "downloaded_KB": 299,
+  "cold_ms": 32,
+  "warm_ms": 6.4,
+  "downloaded_KB": 236,
   "tiles": 4,
   "nodes": 11644,
   "edges": 15328
@@ -132,12 +132,12 @@
   "km": 35.43,
   "spike_km": 35.47,
   "ors_km": 37.48,
-  "cold_ms": 109,
-  "warm_ms": 31.5,
-  "downloaded_KB": 820,
+  "cold_ms": 119,
+  "warm_ms": 15.9,
+  "downloaded_KB": 757,
   "tiles": 12,
-  "nodes": 35575,
-  "edges": 46391
+  "nodes": 35568,
+  "edges": 46384
  },
  {
   "id": 11,
@@ -146,12 +146,12 @@
   "km": 51.71,
   "spike_km": 51.79,
   "ors_km": 53.27,
-  "cold_ms": 299,
-  "warm_ms": 91,
-  "downloaded_KB": 1886,
+  "cold_ms": 258,
+  "warm_ms": 70,
+  "downloaded_KB": 1824,
   "tiles": 23,
-  "nodes": 91978,
-  "edges": 119021
+  "nodes": 91995,
+  "edges": 119047
  },
  {
   "id": 21,
@@ -160,9 +160,9 @@
   "km": 3.03,
   "spike_km": null,
   "ors_km": null,
-  "cold_ms": 6,
-  "warm_ms": 0.8,
-  "downloaded_KB": 107,
+  "cold_ms": 14,
+  "warm_ms": 1.7,
+  "downloaded_KB": 44,
   "tiles": 4,
   "nodes": 1287,
   "edges": 1547
@@ -170,29 +170,29 @@
  {
   "id": 22,
   "name": "Norway - Skjeggedal to Trolltunga (approximate points)",
-  "error": null,
-  "km": 7.58,
+  "error": "NO_PATH",
+  "km": null,
   "spike_km": null,
   "ors_km": null,
-  "cold_ms": 8,
-  "warm_ms": 1,
-  "downloaded_KB": 136,
-  "tiles": 6,
-  "nodes": 2718,
-  "edges": 3444
+  "cold_ms": 1,
+  "warm_ms": 0,
+  "downloaded_KB": 12,
+  "tiles": 0,
+  "nodes": 0,
+  "edges": 0
  },
  {
   "id": 23,
   "name": "Norway - Gjendesheim to Memurubu, Besseggen (approximate points)",
-  "error": null,
-  "km": 7.26,
+  "error": "NO_PATH",
+  "km": null,
   "spike_km": null,
   "ors_km": null,
-  "cold_ms": 7,
-  "warm_ms": 0.8,
-  "downloaded_KB": 110,
-  "tiles": 6,
-  "nodes": 969,
-  "edges": 1265
+  "cold_ms": 0,
+  "warm_ms": 0,
+  "downloaded_KB": 12,
+  "tiles": 0,
+  "nodes": 0,
+  "edges": 0
  }
 ]
