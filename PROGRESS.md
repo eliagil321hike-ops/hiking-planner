@@ -11,6 +11,10 @@
   local router (0 requests to openrouteservice, 3–5 tiles each); offline, a new point near Carmel snapped from the kept
   tiles. No page errors.
 - Owner approved the screenshots (2026-12-13); PR #3 merged by the owner. Next: owner's check on the site and the phone.
+- 2026-12-13 owner's phone test offline: a long new segment failed → fix on a1-app (fe3b46e; check run 49165463547 ok).
+- 2026-12-14 weekly deploy published without routing tiles (Geofabrik down + copy of live tiles refused) → since then
+  the site uses openrouteservice. Fix on a1-app (patient Geofabrik, slow copy with waits, Actions cache). Waiting for
+  the owner's approval of a PR with both fixes.
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).

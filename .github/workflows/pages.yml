@@ -80,9 +80,15 @@ jobs:
           done
           python3 scripts/fetch_osm_hiking.py site/data --split-only --poly-dir "$RUNNER_TEMP/osm"
           du -sh site/data site
+      - name: Routing tiles kept from an earlier deploy (D-083)
+        uses: actions/cache/restore@v4
+        with:
+          path: routing-cache
+          key: routing-tiles-1-${{ github.run_id }}
+          restore-keys: routing-tiles-1-
       - name: Local routing tiles (D-083; walking network from the same Geofabrik files)
         run: |
-          # All three regions built fresh, or else the live site's tiles unchanged, or else what could be built.
+          # All three regions built fresh; else the last complete build from the Actions cache; else the live tiles.
           OUT=site/data/routing; WANTN=0; ARGS=""
           if [ "$OSM_FRESH" = 1 ]; then
             for r in israel georgia norway; do
@@ -95,13 +101,28 @@ jobs:
           fi
           GOT=$(python3 -c "import json; print(len(json.load(open('$OUT/index.json'))['regions']))" 2>/dev/null || echo 0)
           echo "routing regions built: $GOT of $WANTN"
-          if [ "$GOT" -lt "$WANTN" ] || [ "$WANTN" = 0 ]; then
+          if [ "$GOT" -gt 0 ] && [ "$GOT" = "$WANTN" ]; then
+            rm -rf routing-cache && cp -r "$OUT" routing-cache && echo "SAVE_ROUTING=1" >> "$GITHUB_ENV"
+          elif [ -f routing-cache/index.json ]; then
+            # 1st fallback: the tiles of the last complete build, kept in the Actions cache
+            rm -rf "$OUT"; cp -r routing-cache "$OUT"
+            echo "routing tiles from the Actions cache: $(python3 -c "import json; print(json.load(open('$OUT/index.json'))['version'])")"
+          fi
+          GOT=$(python3 -c "import json; print(len(json.load(open('$OUT/index.json'))['regions']))" 2>/dev/null || echo 0)
+          if [ "$GOT" -lt "$WANTN" ] || [ "$GOT" = 0 ]; then
+            # 2nd fallback: copy the live site's tiles
             mkdir -p prev-routing
             if python3 scripts/routing_prev.py "https://eliagil321hike-ops.github.io/hiking-planner/data/routing/" prev-routing "$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import routing_tiles as r; print(r.FORMAT)')"; then
               rm -rf "$OUT"; mv prev-routing "$OUT"
             fi
           fi
           [ -f "$OUT/index.json" ] && du -sh "$OUT" || echo "no local routing data in this deploy (the site uses openrouteservice)"
+      - name: Keep these routing tiles for later deploys
+        if: env.SAVE_ROUTING == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: routing-cache
+          key: routing-tiles-1-${{ github.run_id }}
       - name: Stamp build (cache busting, version shown in the page)
         run: bash scripts/stamp_build.sh site "${GITHUB_SHA::7}"
       - name: Setup Pages

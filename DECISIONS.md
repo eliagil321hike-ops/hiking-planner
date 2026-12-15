@@ -1142,3 +1142,9 @@ Only the listed items changed. Route building, routing, day-split logic, library
   missing. New unit test reproduces the failure with the old code. Still true offline: a segment whose path needs
   a tile never downloaded cannot snap – full-area download comes with W13/A3. The elevation-data error offline is
   expected (DEM is online until A3).
+- Follow-up 2026-12-15: the weekly deploy of 2026-12-14 (run 49346633276) published the site WITHOUT routing tiles
+  (the site fell back to openrouteservice): Geofabrik refused connections (also the OSM extract used the Overpass
+  fallback), so nothing was built, and copying the live tiles failed for 4,752 of 7,835 tiles (too many requests at
+  once to GitHub Pages, quick retries). Fixes: Geofabrik is waited for (up to ~5 min, connection errors only); tiles
+  are copied 4 at a time with growing waits; and every complete build is kept in the GitHub Actions cache
+  (`routing-tiles-1-<run>`), used before copying from the live site. The pages.yml part can only run on main.
