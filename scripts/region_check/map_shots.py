@@ -29,6 +29,14 @@ with sync_playwright() as pw:
         page.wait_for_timeout(6000)
         page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; if (m.loaded()) r(); else m.once('idle', r); setTimeout(r, 30000); })")
         page.wait_for_timeout(2000)
+        if v.get("variant"):   # {"color": "#..", "width": 1.6}: Kungsleden drawn differently, for comparison only
+            page.evaluate("""(o) => { const m = window.__topo3d.map;
+              const widen = (e) => e.map((x, i) => (i > 3 && i % 2 === 0) ? ['case', ['==', ['get', 'kind'], 'kungsleden'], ['*', o.width, x], x] : x);
+              for (const id of ['topo-hike-line', 'topo-hike-casing']) m.setPaintProperty(id, 'line-width', widen(m.getPaintProperty(id, 'line-width')));
+              const c = m.getPaintProperty('topo-hike-line', 'line-color').slice(); c[c.indexOf('kungsleden') + 1] = o.color;
+              m.setPaintProperty('topo-hike-line', 'line-color', c); }""", v["variant"])
+            page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; m.once('idle', r); m.triggerRepaint(); setTimeout(r, 15000); })")
+            page.wait_for_timeout(1500)
         kinds = page.evaluate("""() => { const m = window.__topo3d.map; const f = m.getLayer('topo-hike-line') ? m.queryRenderedFeatures({ layers: ['topo-hike-line'] }) : [];
           const c = {}; for (const x of f) c[x.properties.kind] = (c[x.properties.kind] || 0) + 1;
           const names = [...new Set(f.filter((x) => x.properties.kind === 'kungsleden').map((x) => x.properties.name))].slice(0, 6);
