@@ -40,7 +40,9 @@ with sync_playwright() as pw:
         page.unroute("**/styles/topo3d.json*")
         if v.get("variant"):
             body = styled(v["variant"])
-            page.route("**/styles/topo3d.json*", lambda r, b=body: r.fulfill(status=200, content_type="application/json", body=b))
+            def serve(b):
+                return lambda route: route.fulfill(status=200, content_type="application/json", body=b)
+            page.route("**/styles/topo3d.json*", serve(body))
         z, lat, lon = v["view"].split("/")
         page.goto(f"http://127.0.0.1:{port}/?shot={v['id']}#{z}/{lat}/{lon}/0/0", wait_until="domcontentloaded", timeout=180_000)
         page.wait_for_function("() => window.__topo3d?.map?.loaded?.()", timeout=180_000)
