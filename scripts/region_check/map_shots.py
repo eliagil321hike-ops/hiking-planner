@@ -42,11 +42,14 @@ with sync_playwright() as pw:
             body = styled(v["variant"])
             page.route("**/styles/topo3d.json*", lambda r, b=body: r.fulfill(status=200, content_type="application/json", body=b))
         z, lat, lon = v["view"].split("/")
-        page.goto(f"http://127.0.0.1:{port}/#{z}/{lat}/{lon}/0/0", wait_until="domcontentloaded", timeout=180_000)
+        page.goto(f"http://127.0.0.1:{port}/?shot={v['id']}#{z}/{lat}/{lon}/0/0", wait_until="domcontentloaded", timeout=180_000)
         page.wait_for_function("() => window.__topo3d?.map?.loaded?.()", timeout=180_000)
         page.wait_for_timeout(6000)
         page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; if (m.loaded()) r(); else m.once('idle', r); setTimeout(r, 30000); })")
         page.wait_for_timeout(2000)
+        if v.get("variant"):
+            applied = page.evaluate("() => JSON.stringify(window.__topo3d.map.getPaintProperty('topo-hike-line', 'line-color'))")
+            print("variant applied:", v["variant"].get("color", "teal") in applied, flush=True)
         kinds = page.evaluate("""() => { const m = window.__topo3d.map; const f = m.getLayer('topo-hike-line') ? m.queryRenderedFeatures({ layers: ['topo-hike-line'] }) : [];
           const c = {}; for (const x of f) c[x.properties.kind] = (c[x.properties.kind] || 0) + 1;
           const names = [...new Set(f.filter((x) => x.properties.kind === 'kungsleden').map((x) => x.properties.name))].slice(0, 6);
