@@ -1,0 +1,5 @@
+[sweden] downloaded 1.1G in 525 s
+[sweden] OSM data time: 2026-12-17T21:20:51Z
+[sweden] walking network: 968M
+[sweden] filtered: 221519 objects, 80M
+sweden source: 626.35 s, max 2291096 KB

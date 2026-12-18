@@ -1,0 +1,30 @@
+[
+ {
+  "id": 31,
+  "name": "Sweden - Abisko turiststation to Abiskojaure (Kungsleden, approximate points)",
+  "error": null,
+  "km": 13.7,
+  "spike_km": null,
+  "ors_km": null,
+  "cold_ms": 55,
+  "warm_ms": 5.4,
+  "downloaded_KB": 116,
+  "tiles": 11,
+  "nodes": 1132,
+  "edges": 1416
+ },
+ {
+  "id": 32,
+  "name": "Sweden - Kebnekaise fjällstation to Singi (approximate points)",
+  "error": null,
+  "km": 25.74,
+  "spike_km": null,
+  "ors_km": null,
+  "cold_ms": 15,
+  "warm_ms": 3.7,
+  "downloaded_KB": 110,
+  "tiles": 24,
+  "nodes": 434,
+  "edges": 514
+ }
+]

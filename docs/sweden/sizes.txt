@@ -1,0 +1,7 @@
+osm-trails-sweden: 12M
+osm-pois-sweden: 4.2M
+cells: 17M in 394 files
+[sweden] {'ways': 2247053, 'junction_points': 3608247, 'edges': 4558823, 'km': 741537, 'seconds': 131}
+routing tiles: 7905 tiles, 82.9 MB, median 4584 B, max 699181 B
+routing build: 152.93 s, max 7696684 KB
+routing: 96M
