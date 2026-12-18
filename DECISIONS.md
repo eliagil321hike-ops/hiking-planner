@@ -1148,3 +1148,17 @@ Only the listed items changed. Route building, routing, day-split logic, library
   once to GitHub Pages, quick retries). Fixes: Geofabrik is waited for (up to ~5 min, connection errors only); tiles
   are copied 4 at a time with growing waits; and every complete build is kept in the GitHub Actions cache
   (`routing-tiles-1-<run>`), used before copying from the live site. The pages.yml part can only run on main.
+
+## D-085 Sweden as a fourth region; Kungsleden highlighted in teal, 2026-12-19
+- Owner (2026-12-19): "a prominent marking like the Israel Trail's for Kungsleden"; chose Sweden as a whole region
+  (not Kungsleden alone) and colour option B (teal) from a sketch.
+- Sweden = a region like Norway (D-061): Geofabrik `europe/sweden` → extract (marked trails, huts, water …) + local
+  routing tiles (D-083). EXTRACT_VERSION 6, so the first deploy downloads fresh files.
+- New trail kind `kungsleden` (rank as the Israel Trail, same width): a relation whose name/name:sv/name:en holds
+  "Kungsleden", not the winter ski route ("vinter"/"winter") and not Södra Kungsleden (another trail); stages inherit
+  it from the super-route. Same rule in the build (fetch_osm_hiking.py) and the browser (osm-build.js), unit test.
+- Colour: the sketch showed #0f7f7a; used #1a7d78 (same look) because the map's design rule (D-081) keeps map colours
+  at ≤ 75 % saturation (#0f7f7a is 79 %). Label text #0a5552.
+- Touched existing files: fetch_osm_hiking.py, osm-build.js, route-trail.js (trail colour list for the route's
+  trail breakdown), styles/topo3d.json (two colour lists), osm_source_geofabrik.sh, osm-loader.js (comment),
+  workflows pages/osm-check/routing-check (region lists). New: sweden-check.yml, scripts/region_check/*.

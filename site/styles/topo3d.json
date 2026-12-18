@@ -962,6 +962,8 @@
           ],
           "int",
           "#e3893f",
+          "kungsleden",
+          "#1a7d78",
           "national",
           "#8a5c9c",
           "#c2608a"
@@ -1040,7 +1042,7 @@
         ],
         "marked"
       ],
-      "$comment": "Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom."
+      "$comment": "Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom. Kungsleden teal #1a7d78 (owner, D-085), as wide as the Israel Trail."
     },
     {
       "id": "topo-contour-labels",
@@ -1395,6 +1397,8 @@
           ],
           "int",
           "#9a5520",
+          "kungsleden",
+          "#0a5552",
           "national",
           "#5c3a6a",
           "#8a3a5c"

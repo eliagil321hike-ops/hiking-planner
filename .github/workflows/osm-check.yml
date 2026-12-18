@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Geofabrik files → osmium → OPL (all regions)
         run: |
-          for r in israel georgia norway; do
+          for r in israel georgia norway sweden; do
             ARGS=$(bash scripts/osm_source_geofabrik.sh "$RUNNER_TEMP/osm" "$r" | tail -1)
             echo "$r: $ARGS"
             [ -n "$ARGS" ] || { echo "::error::$r: Geofabrik/osmium source failed"; exit 1; }
@@ -26,7 +26,7 @@ jobs:
             curl -fsS -m 60 -o "prev/$f" "https://eliagil321hike-ops.github.io/hiking-planner/data/$f" || echo "no live $f"
           done
           # budget 0: if Israel's OPL path failed, the Overpass fallback stops at once and the step fails
-          for r in israel georgia norway; do
+          for r in israel georgia norway sweden; do
             V="OSM_ARGS_$r"
             OSM_BUDGET_MIN=0 python3 scripts/fetch_osm_hiking.py out --region "$r" --no-split ${!V} 2>&1 | tee "extract-$r.log"
             grep -q "source: Geofabrik" "extract-$r.log"
@@ -38,7 +38,7 @@ jobs:
           {
             python3 scripts/osm_compare.py prev out $( [ -f area.poly ] && echo area.poly )
             echo; echo "### Regions"; grep -h "^region \|^split into" split.log
-            for r in georgia norway; do grep -h "^$r: OSM base" "extract-$r.log"; done
+            for r in georgia norway sweden; do grep -h "^$r: OSM base" "extract-$r.log"; done
             echo; echo "### Sizes"
             echo "- data/osm cells: $(du -sh out/osm | cut -f1) in $(ls out/osm | wc -l) files; largest: $(ls -S out/osm | head -1) $(du -h out/osm/$(ls -S out/osm | head -1) | cut -f1)"
             echo "- region GeoJSON (kept for the next run): $(du -ch out/*.geojson | tail -1 | cut -f1)"

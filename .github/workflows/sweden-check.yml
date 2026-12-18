@@ -1,0 +1,56 @@
+# D-085 check on branch a1-app (nothing is deployed): builds the Sweden region exactly as the deploy would
+# (Geofabrik → osmium → extract + routing tiles), reports sizes and times, routes two Kungsleden pairs with the site's
+# router, and screenshots Kungsleden on the map. Results to docs/sweden/ on the branch.
+name: Sweden region check
+on:
+  workflow_dispatch:
+  push:
+    branches: ["a1-app"]
+    paths: [".github/workflows/sweden-check.yml", "scripts/region_check/**"]
+jobs:
+  sweden:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test "tests/*.test.mjs"
+      - name: Geofabrik → osmium (Sweden)
+        run: |
+          mkdir -p docs/sweden
+          /usr/bin/time -f "sweden source: %e s, max %M KB" bash scripts/osm_source_geofabrik.sh "$RUNNER_TEMP/osm" sweden > args.txt 2> source.log || true
+          tail -5 source.log | tee docs/sweden/source.txt
+          ARGS=$(tail -1 args.txt); echo "ARGS=$ARGS"; [ -n "$ARGS" ] || { echo "::error::Geofabrik/osmium failed"; exit 1; }
+          echo "OSM_ARGS=$ARGS" >> "$GITHUB_ENV"
+      - name: Extract (trails, huts, water …) + cells
+        run: |
+          OSM_BUDGET_MIN=0 python3 scripts/fetch_osm_hiking.py site/data --region sweden --no-split $OSM_ARGS 2>&1 | tee docs/sweden/extract.txt
+          python3 scripts/fetch_osm_hiking.py site/data --split-only --poly-dir "$RUNNER_TEMP/osm" | tee -a docs/sweden/extract.txt
+          { echo "osm-trails-sweden: $(du -h site/data/osm-trails-sweden.geojson | cut -f1)"; echo "osm-pois-sweden: $(du -h site/data/osm-pois-sweden.geojson | cut -f1)";
+            echo "cells: $(du -sh site/data/osm | cut -f1) in $(ls site/data/osm | wc -l) files"; } | tee docs/sweden/sizes.txt
+      - name: Routing tiles (Sweden)
+        run: |
+          BASE=$(echo "$OSM_ARGS" | grep -o -- '--osm-base [^ ]*' | cut -d' ' -f2)
+          /usr/bin/time -f "routing build: %e s, max %M KB" python3 scripts/routing_tiles.py site/data/routing check "sweden=$RUNNER_TEMP/osm/sweden-walk.geojsonseq@$BASE" 2>&1 | tail -3 | tee -a docs/sweden/sizes.txt
+          echo "routing: $(du -sh site/data/routing | cut -f1)" | tee -a docs/sweden/sizes.txt
+          node scripts/routing_check/bench.mjs site/data/routing docs/sweden/bench.json scripts/region_check/sweden_pairs.json
+      - name: Screenshots
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet playwright
+          .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+          .venv/bin/python scripts/region_check/map_shots.py site docs/sweden scripts/region_check/sweden_views.json
+      - name: Keep the results on the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sweden && git diff --cached --quiet && exit 0
+          git stash
+          git pull --rebase origin ${GITHUB_REF_NAME}
+          git checkout stash@{0} -- docs/sweden
+          git commit -m "Sweden region check results (run ${{ github.run_number }})" && git push origin HEAD:${GITHUB_REF_NAME}

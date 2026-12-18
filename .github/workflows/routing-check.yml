@@ -39,7 +39,7 @@ jobs:
       - name: Walking network per region (Geofabrik → osmium)
         run: |
           mkdir -p work docs/a6/stage1
-          for r in israel georgia norway; do
+          for r in israel georgia norway sweden; do
             /usr/bin/time -f "$r: %e s, max %M KB" bash scripts/osm_source_geofabrik.sh work "$r" > "work/$r.args" 2>> work/source.log || true
             tail -3 work/source.log
           done
@@ -48,7 +48,7 @@ jobs:
       - name: Routing tiles
         run: |
           ARGS=""
-          for r in israel georgia norway; do
+          for r in israel georgia norway sweden; do
             BASE=$(grep -o -- '--osm-base [^ ]*' "work/$r.args" | cut -d' ' -f2)
             ARGS="$ARGS $r=work/$r-walk.geojsonseq@$BASE"
           done
