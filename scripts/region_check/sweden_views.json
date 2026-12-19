@@ -1,7 +1,6 @@
 [
- {"id": "d-abisko-darkred1-wide", "view": "12/68.33/18.78", "variant": {"color": "#8b1e2b", "width": 1.6}},
- {"id": "d-abisko-darkred2-wide", "view": "12/68.33/18.78", "variant": {"color": "#7a1a1a", "width": 1.6}},
- {"id": "e-overview-darkred1-wide", "view": "8/67.7/18.2", "variant": {"color": "#8b1e2b", "width": 1.6}},
- {"id": "e-overview-darkred2-wide", "view": "8/67.7/18.2", "variant": {"color": "#7a1a1a", "width": 1.6}},
- {"id": "f-kebnekaise-darkred1-wide", "view": "11/67.93/18.45", "variant": {"color": "#8b1e2b", "width": 1.6}}
+ {"id": "final-abisko", "view": "12/68.33/18.78"},
+ {"id": "final-kebnekaise", "view": "11/67.93/18.45"},
+ {"id": "final-overview", "view": "8/67.7/18.2"},
+ {"id": "final-label", "view": "14.5/68.3415/18.787"}
 ]
