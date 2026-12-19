@@ -1175,4 +1175,7 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - Also: the e2e width helper assumed every trail-width `match` had only "regional" + default; with Kungsleden's own
   width (D-085) it read a label as a number. It now looks the width up by kind; new check: Kungsleden wider than
   national trails. A 4th fixed pause (route moved to "no folder") failed once; it waits for the state too.
+- 3 full runs after these fixes: 2 green, 1 failed "manual save keeps every coordinate": the test saved as soon as a
+  line existed, while a segment was still routing (more likely since D-083 checks for local data first). The test's
+  route helper now waits until no segment is pending.
 - Owner approved fixing the tests (2026-12-19).

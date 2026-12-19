@@ -642,6 +642,9 @@ def main():
             if dialog_open(): jsclick("#lib-dialog button[value=discard]")
             for x, y in pts: page.mouse.click(x, y); page.wait_for_timeout(300)
             wait_js(page, f"() => {ed}.geometry().length >= 2 && document.getElementById('stats').textContent.includes('עלייה')", 120)
+            # every segment finished routing (D-083 adds a local-data check before openrouteservice): saving earlier
+            # stores a route that is still changing (a 1-in-3 failure on 2026-12-19)
+            wait_js(page, f"() => {ed}.segments().every((s) => s.status !== 'pending')", 120)
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12, pitch: 0, bearing: 0 })"); page.wait_for_timeout(800)
         fresh_route([(800, 300), (900, 380), (1000, 330)])
         r["libUnsaved"] = page.evaluate("() => window.__topo3d.results.savedState")
