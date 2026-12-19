@@ -1,6 +1,30 @@
 [
  {
-  "id": "a-overview-teal",
+  "id": "d-abisko-darkred1-wide",
+  "view": "12/68.33/18.78",
+  "counts": {
+   "kungsleden": 3,
+   "national": 3,
+   "regional": 3
+  },
+  "kungsleden_names": [
+   "Kungsleden Etapp 1: Abisko - Abiskojaure"
+  ]
+ },
+ {
+  "id": "d-abisko-darkred2-wide",
+  "view": "12/68.33/18.78",
+  "counts": {
+   "kungsleden": 3,
+   "national": 3,
+   "regional": 3
+  },
+  "kungsleden_names": [
+   "Kungsleden Etapp 1: Abisko - Abiskojaure"
+  ]
+ },
+ {
+  "id": "e-overview-darkred1-wide",
   "view": "8/67.7/18.2",
   "counts": {
    "national": 41,
@@ -17,7 +41,7 @@
   ]
  },
  {
-  "id": "a-overview-teal-wide",
+  "id": "e-overview-darkred2-wide",
   "view": "8/67.7/18.2",
   "counts": {
    "national": 41,
@@ -34,56 +58,16 @@
   ]
  },
  {
-  "id": "a-overview-burgundy-wide",
-  "view": "8/67.7/18.2",
+  "id": "f-kebnekaise-darkred1-wide",
+  "view": "11/67.93/18.45",
   "counts": {
-   "national": 41,
-   "regional": 34,
-   "kungsleden": 24
+   "kungsleden": 5,
+   "national": 3,
+   "regional": 7
   },
   "kungsleden_names": [
-   "Kungsleden Etapp 3: Alesjaure - Tjäktja",
    "Kungsleden Etapp 4: Tjäktja - Sälka",
-   "Kungsleden Etapp 11: Kaitumjaure - Teusajaure",
-   "Kungsleden Etapp 12: Teusajaure - Vakkotavare",
-   "Kungsleden Etapp 6: Singi - Kebnekaise",
-   "Kungsleden Etapp 9: Kebnekaise - Singi"
-  ]
- },
- {
-  "id": "b-abisko-teal",
-  "view": "12/68.33/18.78",
-  "counts": {
-   "kungsleden": 3,
-   "national": 3,
-   "regional": 3
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 1: Abisko - Abiskojaure"
-  ]
- },
- {
-  "id": "b-abisko-teal-wide",
-  "view": "12/68.33/18.78",
-  "counts": {
-   "kungsleden": 3,
-   "national": 3,
-   "regional": 3
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 1: Abisko - Abiskojaure"
-  ]
- },
- {
-  "id": "b-abisko-burgundy-wide",
-  "view": "12/68.33/18.78",
-  "counts": {
-   "kungsleden": 3,
-   "national": 3,
-   "regional": 3
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 1: Abisko - Abiskojaure"
+   "Kungsleden Etapp 5: Sälka - Singi"
   ]
  },
  {

@@ -1,5 +1,5 @@
-curl: (7) Failed to connect to download.geofabrik.de port 443 after 548 ms: Could not connect to server
-curl: (7) Failed to connect to download.geofabrik.de port 443 after 527 ms: Could not connect to server
-curl: (7) Failed to connect to download.geofabrik.de port 443 after 601 ms: Could not connect to server
-[sweden] Geofabrik not reachable
-sweden source: 306.82 s, max 12644 KB
+[sweden] downloaded 1.1G in 1286 s
+[sweden] OSM data time: 2026-12-18T21:21:19Z
+[sweden] walking network: 968M
+[sweden] filtered: 221603 objects, 80M
+sweden source: 1353.03 s, max 2251948 KB
