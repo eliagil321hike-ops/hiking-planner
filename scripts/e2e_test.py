@@ -616,6 +616,7 @@ def main():
                 print(f"(location press {attempt + 1} not handled yet)")
         r["geoPresses"] = attempt + 1
         page.wait_for_timeout(2500)
+        settle(page, "() => { const m = window.__topo3d.map, c = m.getCenter(); return !m.isMoving() && Math.abs(c.lng - 35.502) < 0.01 && Math.abs(c.lat - 32.9705) < 0.01; }")
         r["geoAfter"] = page.evaluate("() => ({ ...window.__geoCalls })")
         r["centerAfterGeo"] = page.evaluate("() => window.__topo3d.map.getCenter().toArray()")
         r["userDot"] = page.evaluate("() => !!document.querySelector('.maplibregl-user-location-dot')")

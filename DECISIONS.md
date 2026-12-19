@@ -1178,4 +1178,6 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - 3 full runs after these fixes: 2 green, 1 failed "manual save keeps every coordinate": the test saved as soon as a
   line existed, while a segment was still routing (more likely since D-083 checks for local data first). The test's
   route helper now waits until no segment is pending.
+- Next 3 runs: 2 green, 1 failed "map centred on the user" (a fixed 2.5 s pause for the fly-to animation); it waits
+  for the map to arrive too.
 - Owner approved fixing the tests (2026-12-19).
