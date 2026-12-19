@@ -9,7 +9,9 @@
   a personal point, search box) – also on main's unchanged code (tmp/main-tests run 50473626806), so the test
   environment changed (Playwright/Chromium are not pinned). Deploys need green tests → fix before the Sweden PR.
 - D-086 (owner: "fix"): same version passed on other runs → timing; three checks now wait for the state; deploy test
-  job limited to 150 min. Verifying with 3 full runs on a1-app's code (tmp/a1-tests).
+  job limited to 150 min. Fixed 6 checks in all (4 fixed pauses → waits, route-save race, width lookup by kind).
+  Final: 4 of 4 full browser-test runs green on a1-app (run 50540789757); temporary test branches deleted.
+  Next: owner's approval → PR with D-085 + D-086.
 
 ## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)
 - Owner chose "both": own router in the site now, BRouter on the phone later if needed.
