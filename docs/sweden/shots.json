@@ -1,6 +1,6 @@
 [
  {
-  "id": "d-abisko-darkred1-wide",
+  "id": "final-abisko",
   "view": "12/68.33/18.78",
   "counts": {
    "kungsleden": 3,
@@ -12,19 +12,20 @@
   ]
  },
  {
-  "id": "d-abisko-darkred2-wide",
-  "view": "12/68.33/18.78",
+  "id": "final-kebnekaise",
+  "view": "11/67.93/18.45",
   "counts": {
-   "kungsleden": 3,
+   "kungsleden": 5,
    "national": 3,
-   "regional": 3
+   "regional": 7
   },
   "kungsleden_names": [
-   "Kungsleden Etapp 1: Abisko - Abiskojaure"
+   "Kungsleden Etapp 4: Tjäktja - Sälka",
+   "Kungsleden Etapp 5: Sälka - Singi"
   ]
  },
  {
-  "id": "e-overview-darkred1-wide",
+  "id": "final-overview",
   "view": "8/67.7/18.2",
   "counts": {
    "national": 41,
@@ -37,38 +38,14 @@
    "Kungsleden Etapp 11: Kaitumjaure - Teusajaure",
    "Kungsleden Etapp 12: Teusajaure - Vakkotavare",
    "Kungsleden Etapp 6: Singi - Kebnekaise",
-   "Kungsleden Etapp 7: Kebnekaise - Nikkaluokta"
+   "Kungsleden Etapp 9: Kebnekaise - Singi"
   ]
  },
  {
-  "id": "e-overview-darkred2-wide",
-  "view": "8/67.7/18.2",
-  "counts": {
-   "national": 41,
-   "regional": 34,
-   "kungsleden": 24
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 3: Alesjaure - Tjäktja",
-   "Kungsleden Etapp 4: Tjäktja - Sälka",
-   "Kungsleden Etapp 11: Kaitumjaure - Teusajaure",
-   "Kungsleden Etapp 12: Teusajaure - Vakkotavare",
-   "Kungsleden Etapp 7: Kebnekaise - Nikkaluokta",
-   "Kungsleden Etapp 8: Nikkaluokta - Kebnekaise"
-  ]
- },
- {
-  "id": "f-kebnekaise-darkred1-wide",
-  "view": "11/67.93/18.45",
-  "counts": {
-   "kungsleden": 5,
-   "national": 3,
-   "regional": 7
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 4: Tjäktja - Sälka",
-   "Kungsleden Etapp 5: Sälka - Singi"
-  ]
+  "id": "final-label",
+  "view": "14.5/68.3415/18.787",
+  "counts": {},
+  "kungsleden_names": []
  },
  {
   "page_errors": []
