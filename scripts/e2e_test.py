@@ -315,7 +315,8 @@ def main():
             const kinds = (id) => [...new Set(m.queryRenderedFeatures({ layers: [id] }).map((f) => f.properties.kind))].sort();
             const w = (id, kind, z) => { const st = m.getPaintProperty(id, 'line-width').slice(3); let v = st[1];
               for (let i = 0; i < st.length; i += 2) if (st[i] <= z) v = st[i + 1];
-              return Array.isArray(v) ? (kind === 'regional' ? v[3] : v[4]) : v; };
+              if (!Array.isArray(v)) return v;                      // ["match", ["get","kind"], k1, w1, k2, w2, …, default]
+              const i = v.indexOf(kind, 2); return i >= 2 && i % 2 === 0 && i < v.length - 1 ? v[i + 1] : v[v.length - 1]; };
             return { counts: window.__topo3d.results.topo.osm, lines: kinds('topo-hike-line'), icons: [...new Set(m.queryRenderedFeatures({ layers: ['poi-camp', 'poi-water', 'poi-water-cluster', 'poi-parking'] })
                 .map((f) => f.layer.id + (f.properties.point_count ? ':' + f.properties.point_count : '')))].sort(),
               colour: JSON.stringify(m.getPaintProperty('topo-hike-line', 'line-color')),
@@ -331,7 +332,7 @@ def main():
               newKinds: [...new Set(m.queryRenderedFeatures({ layers: ['poi-other'] }).map((f) => f.properties.kind))].sort(),
               otherIcon: JSON.stringify(m.getLayoutProperty('poi-other', 'icon-image')),
               baseDotFilter: JSON.stringify(m.getFilter('topo-poi-dot')),
-              natW14: w('topo-hike-line', 'national', 14), regW14: w('topo-hike-line', 'regional', 14), natW16: w('topo-hike-line', 'national', 16) }; }""")
+              natW14: w('topo-hike-line', 'national', 14), kungW14: w('topo-hike-line', 'kungsleden', 14), regW14: w('topo-hike-line', 'regional', 14), natW16: w('topo-hike-line', 'national', 16) }; }""")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
         # Abroad: no Overpass request inside Israel; at Antalya (z12) one request, trail + campsite shown (D-042)
         r["overpassInIsrael"] = len(seen.get("overpass", []))
@@ -698,6 +699,7 @@ def main():
         jsclick(".lib-menu button[data-m=move]"); wait_js(page, "() => document.getElementById('lib-dialog').open", 60)
         page.select_option("#lib-dialog select[name=folder]", ""); jsclick("#lib-dialog button[value=ok]")
         page.wait_for_timeout(800)
+        settle(page, f"() => {L}.listRoutes().then((x) => x.some((r) => r.name === 'אאא ראשון' && !r.folderId))")
         r["libCards"] = page.evaluate(f"() => {L}.listRoutes().then((x) => x.map((r) => [r.name, !!r.folderId]).sort())")
         page.fill("#library .lib-search input", "zzz"); page.wait_for_timeout(300)
         r["libNoResults"] = page.evaluate("() => document.querySelectorAll('#library .lib-card').length === 0 && !!document.querySelector('#library .lib-empty')")
@@ -1066,6 +1068,7 @@ def main():
     ro = r["routeOrder"]
     expect(-1 < ro["casing"] < ro["line"] < ro["dot"] < ro["camp"] < ro["other"] < ro["points"],
            f"route line under the point icons, route handles above them (D-062) {ro}")
+    expect(o["kungW14"] > o["natW14"], f"Kungsleden wider than national trails (D-085) {o['kungW14']} > {o['natW14']}")
     expect(o["natW14"] > o["regW14"] > o["markedW14"] > o["pathW14"], f"width order national > regional > marked > unmarked {o['natW14']} {o['regW14']} {o['markedW14']} {o['pathW14']}")
     expect(o["hasPeakImg"] and "topo-peak" in o["peakIcon"] and "topo-saddle" in o["peakIcon"], "peaks/saddles drawn with their own icons (D-037)")
     expect(o["contourLabelPad"] == 8, "contour labels spaced with collision padding (D-037)")

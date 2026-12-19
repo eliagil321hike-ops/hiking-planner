@@ -1172,4 +1172,7 @@ Only the listed items changed. Route building, routing, day-split logic, library
   now first wait (up to 20 s, `settle`) for the expected state. What is checked is unchanged.
 - One run hung for 6 hours with no output at the start of e2e: the deploy's test job now stops after 150 minutes
   (normally ~55), so a hang cannot hold a deploy for hours.
+- Also: the e2e width helper assumed every trail-width `match` had only "regional" + default; with Kungsleden's own
+  width (D-085) it read a label as a number. It now looks the width up by kind; new check: Kungsleden wider than
+  national trails. A 4th fixed pause (route moved to "no folder") failed once; it waits for the state too.
 - Owner approved fixing the tests (2026-12-19).
