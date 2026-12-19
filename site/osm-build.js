@@ -2,7 +2,7 @@
 // extract for Israel), used for areas outside Israel that are loaded on demand from Overpass.
 // tests/osm-build.test.mjs runs both implementations on the same fixture and requires identical output.
 
-export const RANK = { marked: 0, regional: 1, national: 2, int: 3 };
+export const RANK = { marked: 0, regional: 1, national: 2, int: 3, kungsleden: 3 };
 export const MARK_COLOURS = { red: '#d32f2f', blue: '#1e63c4', green: '#2e9b3e', black: '#2b2b2b', orange: '#f57c00',
   purple: '#7b1fa2', yellow: '#e0b000', brown: '#8a5a2b', white: '#9e9e9e' };
 const SKIP_ROLES = new Set(['alternative', 'excursion', 'approach', 'connection']);
@@ -37,7 +37,12 @@ const isInt = (t) => {
   const names = ['name', 'name:he', 'name:en'].map((k) => t[k] ?? '').join(' ');
   return names.includes('שביל ישראל') || names.includes('Israel National Trail');
 };
-const ownKind = (t) => (isInt(t) ? 'int' : { iwn: 'national', nwn: 'national', rwn: 'regional', lwn: 'marked' }[t.network] ?? null);
+// Kungsleden (D-085): the summer trail and its stages; not the winter ski route, not Södra Kungsleden.
+const isKungsleden = (t) => {
+  const n = ['name', 'name:sv', 'name:en'].map((k) => t[k] ?? '').join(' ').toLowerCase();
+  return n.includes('kungsleden') && !/vinter|winter|södra|sodra/.test(n);
+};
+const ownKind = (t) => (isInt(t) ? 'int' : isKungsleden(t) ? 'kungsleden' : { iwn: 'national', nwn: 'national', rwn: 'regional', lwn: 'marked' }[t.network] ?? null);
 export function markColour(t) {
   const c = ((t['osmc:symbol'] ?? '').split(':')[0] || t.colour || '').trim().toLowerCase();
   return MARK_COLOURS[c] ?? '#8a5a2b';

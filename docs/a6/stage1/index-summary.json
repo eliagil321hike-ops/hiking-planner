@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "check-fe3b46e",
+ "version": "check-df5836e",
  "tile": 0.1,
  "classes": [
   [
@@ -73,36 +73,27 @@
  "regions": [
   {
    "name": "israel",
-   "osm_base": "2026-12-12T21:21:21Z",
-   "ways": 528111,
-   "junction_points": 809507,
-   "edges": 1090762,
-   "km": 126073,
-   "seconds": 22
+   "osm_base": "2026-12-14T21:21:21Z",
+   "ways": 528262,
+   "junction_points": 809739,
+   "edges": 1091077,
+   "km": 126090,
+   "seconds": 21
   },
   {
    "name": "georgia",
-   "osm_base": "2026-12-12T21:21:21Z",
-   "ways": 330645,
-   "junction_points": 538834,
-   "edges": 674162,
-   "km": 124589,
-   "seconds": 17
-  },
-  {
-   "name": "norway",
-   "osm_base": "2026-12-12T21:21:21Z",
-   "ways": 1947550,
-   "junction_points": 3055727,
-   "edges": 3637541,
-   "km": 431463,
-   "seconds": 119
+   "osm_base": "2026-12-14T21:21:21Z",
+   "ways": 330694,
+   "junction_points": 538891,
+   "edges": 674231,
+   "km": 124596,
+   "seconds": 16
   }
  ],
- "bytes": 94739978,
+ "bytes": 29340643,
  "tileBytes": {
-  "median": 4600,
-  "p90": 25747,
-  "max": 759665
+  "median": 10949,
+  "p90": 55879,
+  "max": 604113
  }
 }

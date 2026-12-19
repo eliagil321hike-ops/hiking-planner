@@ -1148,3 +1148,36 @@ Only the listed items changed. Route building, routing, day-split logic, library
   once to GitHub Pages, quick retries). Fixes: Geofabrik is waited for (up to ~5 min, connection errors only); tiles
   are copied 4 at a time with growing waits; and every complete build is kept in the GitHub Actions cache
   (`routing-tiles-1-<run>`), used before copying from the live site. The pages.yml part can only run on main.
+
+## D-085 Sweden as a fourth region; Kungsleden highlighted in teal, 2026-12-19
+- Owner (2026-12-19): "a prominent marking like the Israel Trail's for Kungsleden"; chose Sweden as a whole region
+  (not Kungsleden alone) and colour option B (teal) from a sketch.
+- Sweden = a region like Norway (D-061): Geofabrik `europe/sweden` → extract (marked trails, huts, water …) + local
+  routing tiles (D-083). EXTRACT_VERSION 6, so the first deploy downloads fresh files.
+- New trail kind `kungsleden` (rank as the Israel Trail, same width): a relation whose name/name:sv/name:en holds
+  "Kungsleden", not the winter ski route ("vinter"/"winter") and not Södra Kungsleden (another trail); stages inherit
+  it from the super-route. Same rule in the build (fetch_osm_hiking.py) and the browser (osm-build.js), unit test.
+- Colour: first teal (sketch #0f7f7a → #1a7d78 for the ≤ 75 % saturation rule of D-081). Real screenshots showed teal
+  blending with rivers; the owner then asked for dark red and chose #8b1e2b (option 1 of two dark reds; red-marked
+  trails stay bright red #d32f2f), 1.6× the Israel Trail's width (line and casing). Label text #6b1520.
+- Touched existing files: fetch_osm_hiking.py, osm-build.js, route-trail.js (trail colour list for the route's
+  trail breakdown), styles/topo3d.json (two colour lists), osm_source_geofabrik.sh, osm-loader.js (comment),
+  workflows pages/osm-check/routing-check (region lists). New: sweden-check.yml, scripts/region_check/*.
+
+## D-086 Browser tests: wait for the state instead of fixed pauses; time limit on the deploy's test job, 2026-12-19
+- Since ~2026-12-18 the site's browser tests failed 1–3 different checks per run (search box clear, elevation graph after
+  a resize, cancelled personal point), also on main's unchanged code, and passed on other runs with the same
+  Playwright 1.66.1 / Chrome for Testing 161 – timing on slower runners, not a code or version problem
+  (tmp/main-tests runs 50473626806, 50524263678). The three checks read the page after a fixed 0.5–1.5 s pause; they
+  now first wait (up to 20 s, `settle`) for the expected state. What is checked is unchanged.
+- One run hung for 6 hours with no output at the start of e2e: the deploy's test job now stops after 150 minutes
+  (normally ~55), so a hang cannot hold a deploy for hours.
+- Also: the e2e width helper assumed every trail-width `match` had only "regional" + default; with Kungsleden's own
+  width (D-085) it read a label as a number. It now looks the width up by kind; new check: Kungsleden wider than
+  national trails. A 4th fixed pause (route moved to "no folder") failed once; it waits for the state too.
+- 3 full runs after these fixes: 2 green, 1 failed "manual save keeps every coordinate": the test saved as soon as a
+  line existed, while a segment was still routing (more likely since D-083 checks for local data first). The test's
+  route helper now waits until no segment is pending.
+- Next 3 runs: 2 green, 1 failed "map centred on the user" (a fixed 2.5 s pause for the fly-to animation); it waits
+  for the map to arrive too.
+- Owner approved fixing the tests (2026-12-19).

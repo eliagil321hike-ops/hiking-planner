@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepare one region's OSM source for fetch_osm_hiking.py from its Geofabrik file (D-060, regions D-061).
-# Usage: osm_source_geofabrik.sh <work_dir> <region>          region: israel | georgia | norway
+# Usage: osm_source_geofabrik.sh <work_dir> <region>          region: israel | georgia | norway | sweden
 #        osm_source_geofabrik.sh <work_dir> <region> --poly-only   (just the border outline, a few kB)
 # Always writes <work_dir>/<region>.poly when Geofabrik answers (the site's coverage follows the real border).
 # On success the last stdout line is the arguments for fetch_osm_hiking.py (--opl <file> --osm-base <time>);
@@ -12,6 +12,7 @@ case "$REGION" in
   israel)  PATHS="asia/israel-and-palestine"; EXTRA="nwr/natural=water" ;;   # pools named גב/בריכת (D-061)
   georgia) PATHS="europe/georgia asia/georgia"; EXTRA="" ;;
   norway)  PATHS="europe/norway"; EXTRA="" ;;
+  sweden)  PATHS="europe/sweden"; EXTRA="" ;;
   *) echo "unknown region $REGION" >&2; echo ""; exit 0 ;;
 esac
 BASE_URL="https://download.geofabrik.de"

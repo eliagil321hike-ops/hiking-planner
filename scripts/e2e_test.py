@@ -152,6 +152,15 @@ def wait_js(page, expr, timeout_s=60):
     raise TimeoutError(f"condition not met within {timeout_s}s: {expr}")
 
 
+def settle(page, expr, timeout_s=20):
+    """Like wait_js, but never raises: gives the page time to reach a state (a redraw, a resize) before the test
+    reads it, instead of a fixed pause. Added 2026-12-19: fixed 0.5–1.5 s pauses failed on slower CI runners."""
+    try:
+        wait_js(page, expr, timeout_s)
+    except Exception:  # noqa: BLE001 – the expect() that follows reports the real state
+        pass
+
+
 def main():
     ml_js, ml_css = maplibre_files()
     httpd = socketserver.TCPServer(("127.0.0.1", 0), Quiet)
@@ -306,7 +315,8 @@ def main():
             const kinds = (id) => [...new Set(m.queryRenderedFeatures({ layers: [id] }).map((f) => f.properties.kind))].sort();
             const w = (id, kind, z) => { const st = m.getPaintProperty(id, 'line-width').slice(3); let v = st[1];
               for (let i = 0; i < st.length; i += 2) if (st[i] <= z) v = st[i + 1];
-              return Array.isArray(v) ? (kind === 'regional' ? v[3] : v[4]) : v; };
+              if (!Array.isArray(v)) return v;                      // ["match", ["get","kind"], k1, w1, k2, w2, …, default]
+              const i = v.indexOf(kind, 2); return i >= 2 && i % 2 === 0 && i < v.length - 1 ? v[i + 1] : v[v.length - 1]; };
             return { counts: window.__topo3d.results.topo.osm, lines: kinds('topo-hike-line'), icons: [...new Set(m.queryRenderedFeatures({ layers: ['poi-camp', 'poi-water', 'poi-water-cluster', 'poi-parking'] })
                 .map((f) => f.layer.id + (f.properties.point_count ? ':' + f.properties.point_count : '')))].sort(),
               colour: JSON.stringify(m.getPaintProperty('topo-hike-line', 'line-color')),
@@ -322,7 +332,7 @@ def main():
               newKinds: [...new Set(m.queryRenderedFeatures({ layers: ['poi-other'] }).map((f) => f.properties.kind))].sort(),
               otherIcon: JSON.stringify(m.getLayoutProperty('poi-other', 'icon-image')),
               baseDotFilter: JSON.stringify(m.getFilter('topo-poi-dot')),
-              natW14: w('topo-hike-line', 'national', 14), regW14: w('topo-hike-line', 'regional', 14), natW16: w('topo-hike-line', 'national', 16) }; }""")
+              natW14: w('topo-hike-line', 'national', 14), kungW14: w('topo-hike-line', 'kungsleden', 14), regW14: w('topo-hike-line', 'regional', 14), natW16: w('topo-hike-line', 'national', 16) }; }""")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
         # Abroad: no Overpass request inside Israel; at Antalya (z12) one request, trail + campsite shown (D-042)
         r["overpassInIsrael"] = len(seen.get("overpass", []))
@@ -362,6 +372,7 @@ def main():
         # owner (D-046): emptying the search box ends the category display
         page.evaluate("() => { const i = document.getElementById('search-q'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }")
         page.wait_for_timeout(500)
+        settle(page, "() => document.getElementById('cat-chip').hidden && window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length === 0")
         r["catCleared"] = page.evaluate("() => [document.getElementById('cat-chip').hidden, window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length]")
         r["campMinzoom"] = page.evaluate("() => [window.__topo3d.map.getLayer('poi-camp').minzoom, window.__topo3d.map.getLayer('poi-water').minzoom, window.__topo3d.map.getLayer('poi-parking').minzoom]")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
@@ -479,6 +490,7 @@ def main():
             return { w: Math.abs(vb.width - p.clientWidth) <= 2, h: Math.abs(vb.height - p.clientHeight) <= 2, inside: rs.bottom <= rb.bottom + 0.5, vbw: vb.width, cw: p.clientWidth }; }"""
         fit1 = page.evaluate(fit_js)
         page.set_viewport_size({"width": 1500, "height": 800}); page.wait_for_timeout(1500)
+        settle(page, f"() => {{ const f = ({fit_js})(); return f.w && f.h && f.inside; }}")
         fit2 = page.evaluate(fit_js)
         page.set_viewport_size({"width": 1280, "height": 800}); page.wait_for_timeout(1500)
         r["profileFit"] = [fit1, fit2]
@@ -604,6 +616,7 @@ def main():
                 print(f"(location press {attempt + 1} not handled yet)")
         r["geoPresses"] = attempt + 1
         page.wait_for_timeout(2500)
+        settle(page, "() => { const m = window.__topo3d.map, c = m.getCenter(); return !m.isMoving() && Math.abs(c.lng - 35.502) < 0.01 && Math.abs(c.lat - 32.9705) < 0.01; }")
         r["geoAfter"] = page.evaluate("() => ({ ...window.__geoCalls })")
         r["centerAfterGeo"] = page.evaluate("() => window.__topo3d.map.getCenter().toArray()")
         r["userDot"] = page.evaluate("() => !!document.querySelector('.maplibregl-user-location-dot')")
@@ -630,6 +643,9 @@ def main():
             if dialog_open(): jsclick("#lib-dialog button[value=discard]")
             for x, y in pts: page.mouse.click(x, y); page.wait_for_timeout(300)
             wait_js(page, f"() => {ed}.geometry().length >= 2 && document.getElementById('stats').textContent.includes('עלייה')", 120)
+            # every segment finished routing (D-083 adds a local-data check before openrouteservice): saving earlier
+            # stores a route that is still changing (a 1-in-3 failure on 2026-12-19)
+            wait_js(page, f"() => {ed}.segments().every((s) => s.status !== 'pending')", 120)
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12, pitch: 0, bearing: 0 })"); page.wait_for_timeout(800)
         fresh_route([(800, 300), (900, 380), (1000, 330)])
         r["libUnsaved"] = page.evaluate("() => window.__topo3d.results.savedState")
@@ -687,6 +703,7 @@ def main():
         jsclick(".lib-menu button[data-m=move]"); wait_js(page, "() => document.getElementById('lib-dialog').open", 60)
         page.select_option("#lib-dialog select[name=folder]", ""); jsclick("#lib-dialog button[value=ok]")
         page.wait_for_timeout(800)
+        settle(page, f"() => {L}.listRoutes().then((x) => x.some((r) => r.name === 'אאא ראשון' && !r.folderId))")
         r["libCards"] = page.evaluate(f"() => {L}.listRoutes().then((x) => x.map((r) => [r.name, !!r.folderId]).sort())")
         page.fill("#library .lib-search input", "zzz"); page.wait_for_timeout(300)
         r["libNoResults"] = page.evaluate("() => document.querySelectorAll('#library .lib-card').length === 0 && !!document.querySelector('#library .lib-empty')")
@@ -751,6 +768,7 @@ def main():
         # cancelling a changed new point asks first; the pending pin goes away
         page.mouse.click(460, 560); wait_js(page, "() => document.getElementById('mk-dialog').open", 60)
         page.fill("#mk-dialog input[name=name]", "טיוטה"); page.evaluate("() => document.querySelector('#mk-dialog button[value=cancel]').click()"); page.wait_for_timeout(500)
+        settle(page, f"async () => !document.getElementById('mk-dialog').open && (await {M}.getSource('mk-pending').getData()).features.length === 0")
         r["mkCancel"] = page.evaluate(f"async () => [document.getElementById('mk-dialog').open, window.__topo3d.ctx.markers.points().length, (await {M}.getSource('mk-pending').getData()).features.length]")
         jsclick("#mark-done")
         r["mkModeOff"] = page.evaluate("() => [window.__topo3d.ctx.markers.mode(), document.getElementById('mark-banner').hidden]")
@@ -1054,6 +1072,7 @@ def main():
     ro = r["routeOrder"]
     expect(-1 < ro["casing"] < ro["line"] < ro["dot"] < ro["camp"] < ro["other"] < ro["points"],
            f"route line under the point icons, route handles above them (D-062) {ro}")
+    expect(o["kungW14"] > o["natW14"], f"Kungsleden wider than national trails (D-085) {o['kungW14']} > {o['natW14']}")
     expect(o["natW14"] > o["regW14"] > o["markedW14"] > o["pathW14"], f"width order national > regional > marked > unmarked {o['natW14']} {o['regW14']} {o['markedW14']} {o['pathW14']}")
     expect(o["hasPeakImg"] and "topo-peak" in o["peakIcon"] and "topo-saddle" in o["peakIcon"], "peaks/saddles drawn with their own icons (D-037)")
     expect(o["contourLabelPad"] == 8, "contour labels spaced with collision padding (D-037)")

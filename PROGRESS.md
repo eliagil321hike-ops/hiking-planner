@@ -1,5 +1,18 @@
 # PROGRESS
 
+## Sweden region + Kungsleden in teal (D-085, 2026-12-19, branch a1-app – not on the site until the owner approves a PR)
+- Owner chose: all of Sweden as a region; Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (after teal
+  screenshots blended with rivers).
+- Unit tests 98/98. Sweden check (CI): 31 Kungsleden stages found; Sweden map data ~16 MB, routing ~83 MB; Kungsleden
+  routes Abisko–Abiskojaure 13.7 km, Kebnekaise–Singi 25.7 km. Final screenshots docs/sweden/final-*.png.
+- 2026-12-19: the site's browser tests now fail 1–3 different tests per run (elevation graph after resize, cancelling
+  a personal point, search box) – also on main's unchanged code (tmp/main-tests run 50473626806), so the test
+  environment changed (Playwright/Chromium are not pinned). Deploys need green tests → fix before the Sweden PR.
+- D-086 (owner: "fix"): same version passed on other runs → timing; three checks now wait for the state; deploy test
+  job limited to 150 min. Fixed 6 checks in all (4 fixed pauses → waits, route-save race, width lookup by kind).
+  Final: 4 of 4 full browser-test runs green on a1-app (run 50540789757). Temporary branches tmp/a1-tests, tmp/main-tests could not be deleted from here (like tmp/ors-check).
+  PR #5 opened 2026-12-20 (owner approved), waiting for the owner to merge.
+
 ## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)
 - Owner chose "both": own router in the site now, BRouter on the phone later if needed.
 - Walking-network tiles for Israel, Georgia, Norway (95 MB, built in the deploy); router in the browser with tile cache;
@@ -15,6 +28,9 @@
 - 2026-12-14 weekly deploy published without routing tiles (Geofabrik down + copy of live tiles refused) → since then
   the site uses openrouteservice. Fix on a1-app (patient Geofabrik, slow copy with waits, Actions cache). Waiting for
   the owner's merge of PR #4 (opened 2026-12-15).
+- 2026-12-15 PR #4 merged; deploy 49526135709 live on the 3rd attempt (1st: Geofabrik refused + GitHub artifact error;
+  2nd: built 3/3 but duplicate github-pages artifacts; old artifacts deleted, 3rd: built 3/3, 7,835 tiles, deployed).
+  Tiles kept in the Actions cache. Signed APK: Android run 49593474507. Owner's airplane-mode retest on the phone 2026-12-15: works (A6 stage 1 done).
 
 ## A6 feasibility spike – routing on the device (D-082, 2026-12-13, branch a1-app, no site change)
 - Walking network for Israel 12.3 MB gzip in 342 tiles; JS router 1–37 ms per route; 11 routes compared with ORS (docs/a6).

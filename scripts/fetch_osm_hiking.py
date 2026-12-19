@@ -13,7 +13,7 @@ Exit code 0 even on network failure when --soft is given (the deploy then ships 
 import json, math, os, re, sys, time, urllib.parse, urllib.request
 
 # Bump when the extract's content rules change: a push then re-downloads instead of reusing live files.
-EXTRACT_VERSION = 5  # 4: waterfalls, pools, ruins/archaeology (D-061); 5: pools also natural=waterhole (D-063)
+EXTRACT_VERSION = 6  # 6: Sweden region + Kungsleden kind (D-085); 4: waterfalls, pools, ruins/archaeology (D-061); 5: pools also natural=waterhole (D-063)
 BBOX = (29.45, 34.2, 33.45, 35.95)  # south, west, north, east: Israel incl. Golan and Eilat
 # Pre-built regions (D-061): each comes from its Geofabrik file and is written to its own pair of files; the site
 # then shows it from far zooms. Israel keeps its file names and its Overpass fallback; other regions keep their
@@ -22,6 +22,7 @@ REGIONS = {
     "israel": {"bbox": BBOX, "suffix": "", "overpass": True},
     "georgia": {"bbox": None, "suffix": "-georgia", "overpass": False},
     "norway": {"bbox": None, "suffix": "-norway", "overpass": False},
+    "sweden": {"bbox": None, "suffix": "-sweden", "overpass": False},   # D-085 (owner 2026-12-19)
 }
 WORLD = (-90, -180, 90, 180)
 
@@ -58,7 +59,7 @@ Q_PARKING = HEAD + """nwr["amenity"="parking"]({s},{w},{n},{e});
 out center tags;"""
 PARKING_NEAR_M = 400
 BAND = 0.25  # degrees of latitude per marked-trail query (0.5 timed out on the dense centre, 2026-11-01)
-RANK = {"marked": 0, "regional": 1, "national": 2, "int": 3}
+RANK = {"marked": 0, "regional": 1, "national": 2, "int": 3, "kungsleden": 3}
 # Trail-marking colour (first part of osmc:symbol, else colour=) → map colour. Israeli marked trails are red,
 # blue, green or black (Israel Trails Committee); others get a neutral brown.
 MARK_COLOURS = {"red": "#d32f2f", "blue": "#1e63c4", "green": "#2e9b3e", "black": "#2b2b2b", "orange": "#f57c00",
@@ -157,9 +158,18 @@ def is_int(tags):
     return "שביל ישראל" in names or "Israel National Trail" in names
 
 
+def is_kungsleden(tags):
+    """Kungsleden, the summer trail Abisko–Hemavan and its stages (D-085). Not the winter ski route, not Södra
+    Kungsleden (another trail)."""
+    names = " ".join(tags.get(k, "") for k in ("name", "name:sv", "name:en")).lower()
+    return "kungsleden" in names and not any(w in names for w in ("vinter", "winter", "södra", "sodra"))
+
+
 def own_kind(tags):
     if is_int(tags):
         return "int"
+    if is_kungsleden(tags):
+        return "kungsleden"
     return {"iwn": "national", "nwn": "national", "rwn": "regional", "lwn": "marked"}.get(tags.get("network"))
 
 
@@ -553,7 +563,7 @@ def main():
     print(f"{region}: OSM base {stamp}; trails {len(trails)}, pois {len(pois)} ({counts(pois)}); bytes {sizes}")
     pool_names = sorted({f["properties"]["name"] for f in pois if f["properties"]["kind"] == "pool" and f["properties"]["name"]})
     print(f"  pool names ({len(pool_names)}): {', '.join(pool_names[:60])}")
-    for k in ("int", "national", "regional", "marked"):
+    for k in ("int", "kungsleden", "national", "regional", "marked"):
         nm = sorted(set(seen.get(k, [])))
         print(f"  {k}: {len(seen.get(k, []))} relations: {', '.join(nm[:40])}{' …' if len(nm) > 40 else ''}")
     finish()

@@ -50,7 +50,7 @@ export function initRouteTrail(ctx) {
   // ---------------------------------------------------------------- looks of the map's trails
   const paint = (id, p) => (map.getLayer(id) ? map.getPaintProperty(id, p) : undefined);
   function lookOf(key) {
-    if (['int', 'national', 'regional'].includes(key)) return { color: evalColor(paint('topo-hike-line', 'line-color'), { kind: key }) ?? '#e3893f', dash: 'solid' };
+    if (['int', 'kungsleden', 'national', 'regional'].includes(key)) return { color: evalColor(paint('topo-hike-line', 'line-color'), { kind: key }) ?? '#e3893f', dash: 'solid' };
     if (key.startsWith('marked:')) return { color: evalColor(paint('topo-marked-line', 'line-color'), { color: key.slice(7) }) ?? key.slice(7), dash: 'marked' };
     const id = { path: 'topo-trails-path', track: 'topo-trails-track', footway: 'topo-trails-footway' }[key];
     return { color: evalColor(paint(id, 'line-color'), {}) ?? '#5a5550', dash: key };
