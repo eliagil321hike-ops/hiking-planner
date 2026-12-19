@@ -1,7 +1,8 @@
 # PROGRESS
 
 ## Sweden region + Kungsleden in teal (D-085, 2026-12-19, branch a1-app – not on the site until the owner approves a PR)
-- Owner chose: all of Sweden as a region; Kungsleden colour B (teal, #1a7d78 within the design rule).
+- Owner chose: all of Sweden as a region; Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (after teal
+  screenshots blended with rivers).
 - Unit tests 98/98. Next: Sweden check run (sizes, Kungsleden screenshots) → owner's approval → PR.
 
 ## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)

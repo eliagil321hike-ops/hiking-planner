@@ -1157,8 +1157,9 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - New trail kind `kungsleden` (rank as the Israel Trail, same width): a relation whose name/name:sv/name:en holds
   "Kungsleden", not the winter ski route ("vinter"/"winter") and not Södra Kungsleden (another trail); stages inherit
   it from the super-route. Same rule in the build (fetch_osm_hiking.py) and the browser (osm-build.js), unit test.
-- Colour: the sketch showed #0f7f7a; used #1a7d78 (same look) because the map's design rule (D-081) keeps map colours
-  at ≤ 75 % saturation (#0f7f7a is 79 %). Label text #0a5552.
+- Colour: first teal (sketch #0f7f7a → #1a7d78 for the ≤ 75 % saturation rule of D-081). Real screenshots showed teal
+  blending with rivers; the owner then asked for dark red and chose #8b1e2b (option 1 of two dark reds; red-marked
+  trails stay bright red #d32f2f), 1.6× the Israel Trail's width (line and casing). Label text #6b1520.
 - Touched existing files: fetch_osm_hiking.py, osm-build.js, route-trail.js (trail colour list for the route's
   trail breakdown), styles/topo3d.json (two colour lists), osm_source_geofabrik.sh, osm-loader.js (comment),
   workflows pages/osm-check/routing-check (region lists). New: sweden-check.yml, scripts/region_check/*.

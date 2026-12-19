@@ -883,6 +883,8 @@
             ],
             "regional",
             2.009,
+            "kungsleden",
+            4.264,
             2.665
           ],
           10,
@@ -894,6 +896,8 @@
             ],
             "regional",
             2.829,
+            "kungsleden",
+            6.232,
             3.895
           ],
           12,
@@ -905,6 +909,8 @@
             ],
             "regional",
             5.33,
+            "kungsleden",
+            11.152,
             6.97
           ],
           14,
@@ -916,6 +922,8 @@
             ],
             "regional",
             6.97,
+            "kungsleden",
+            15.088,
             9.43
           ],
           16,
@@ -927,6 +935,8 @@
             ],
             "regional",
             9.43,
+            "kungsleden",
+            22.96,
             14.35
           ]
         ]
@@ -963,7 +973,7 @@
           "int",
           "#e3893f",
           "kungsleden",
-          "#1a7d78",
+          "#8b1e2b",
           "national",
           "#8a5c9c",
           "#c2608a"
@@ -985,6 +995,8 @@
             ],
             "regional",
             0.984,
+            "kungsleden",
+            2.624,
             1.64
           ],
           10,
@@ -996,6 +1008,8 @@
             ],
             "regional",
             1.804,
+            "kungsleden",
+            4.592,
             2.87
           ],
           12,
@@ -1007,6 +1021,8 @@
             ],
             "regional",
             3.28,
+            "kungsleden",
+            7.872,
             4.92
           ],
           14,
@@ -1018,6 +1034,8 @@
             ],
             "regional",
             4.92,
+            "kungsleden",
+            11.808,
             7.38
           ],
           16,
@@ -1029,6 +1047,8 @@
             ],
             "regional",
             7.38,
+            "kungsleden",
+            19.68,
             12.3
           ]
         ],
@@ -1042,7 +1062,7 @@
         ],
         "marked"
       ],
-      "$comment": "Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom. Kungsleden teal #1a7d78 (owner, D-085), as wide as the Israel Trail."
+      "$comment": "Item 18 (2026-12-13): line and white casing 18 % narrower at every zoom. Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (owner, D-085)."
     },
     {
       "id": "topo-contour-labels",
@@ -1398,7 +1418,7 @@
           "int",
           "#9a5520",
           "kungsleden",
-          "#0a5552",
+          "#6b1520",
           "national",
           "#5c3a6a",
           "#8a3a5c"
