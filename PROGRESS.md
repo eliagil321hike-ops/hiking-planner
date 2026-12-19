@@ -8,6 +8,8 @@
 - 2026-12-19: the site's browser tests now fail 1–3 different tests per run (elevation graph after resize, cancelling
   a personal point, search box) – also on main's unchanged code (tmp/main-tests run 50473626806), so the test
   environment changed (Playwright/Chromium are not pinned). Deploys need green tests → fix before the Sweden PR.
+- D-086 (owner: "fix"): same version passed on other runs → timing; three checks now wait for the state; deploy test
+  job limited to 150 min. Verifying with 3 full runs on a1-app's code (tmp/a1-tests).
 
 ## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)
 - Owner chose "both": own router in the site now, BRouter on the phone later if needed.

@@ -1163,3 +1163,13 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - Touched existing files: fetch_osm_hiking.py, osm-build.js, route-trail.js (trail colour list for the route's
   trail breakdown), styles/topo3d.json (two colour lists), osm_source_geofabrik.sh, osm-loader.js (comment),
   workflows pages/osm-check/routing-check (region lists). New: sweden-check.yml, scripts/region_check/*.
+
+## D-086 Browser tests: wait for the state instead of fixed pauses; time limit on the deploy's test job, 2026-12-19
+- Since ~2026-12-18 the site's browser tests failed 1–3 different checks per run (search box clear, elevation graph after
+  a resize, cancelled personal point), also on main's unchanged code, and passed on other runs with the same
+  Playwright 1.66.1 / Chrome for Testing 161 – timing on slower runners, not a code or version problem
+  (tmp/main-tests runs 50473626806, 50524263678). The three checks read the page after a fixed 0.5–1.5 s pause; they
+  now first wait (up to 20 s, `settle`) for the expected state. What is checked is unchanged.
+- One run hung for 6 hours with no output at the start of e2e: the deploy's test job now stops after 150 minutes
+  (normally ~55), so a hang cannot hold a deploy for hours.
+- Owner approved fixing the tests (2026-12-19).
