@@ -1,4 +1,4 @@
-# Temporary (2026-12-19): run the site's browser tests on main's code, to tell an environment change from a code change.
+# Temporary (2026-12-19): browser tests on main's code with the current vs the previous Playwright, twice each.
 name: tmp main tests
 on:
   push:
@@ -6,12 +6,18 @@ on:
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        pw: ["playwright==1.66.1", "playwright<1.66"]
+        attempt: [1, 2]
     steps:
       - uses: actions/checkout@v6
       - run: |
           python3 -m venv .venv
-          .venv/bin/pip install --quiet playwright pillow
+          .venv/bin/pip index versions playwright 2>/dev/null | head -2 || true
+          .venv/bin/pip install --quiet "${{ matrix.pw }}" pillow
           .venv/bin/pip show playwright | grep Version
-          .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+          .venv/bin/python -m playwright install --with-deps chromium 2>&1 | grep -iE "chrom.*[0-9]{3}\.[0-9]" | head -2
           .venv/bin/python scripts/e2e_test.py
