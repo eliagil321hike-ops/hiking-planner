@@ -152,6 +152,15 @@ def wait_js(page, expr, timeout_s=60):
     raise TimeoutError(f"condition not met within {timeout_s}s: {expr}")
 
 
+def settle(page, expr, timeout_s=20):
+    """Like wait_js, but never raises: gives the page time to reach a state (a redraw, a resize) before the test
+    reads it, instead of a fixed pause. Added 2026-12-19: fixed 0.5–1.5 s pauses failed on slower CI runners."""
+    try:
+        wait_js(page, expr, timeout_s)
+    except Exception:  # noqa: BLE001 – the expect() that follows reports the real state
+        pass
+
+
 def main():
     ml_js, ml_css = maplibre_files()
     httpd = socketserver.TCPServer(("127.0.0.1", 0), Quiet)
@@ -362,6 +371,7 @@ def main():
         # owner (D-046): emptying the search box ends the category display
         page.evaluate("() => { const i = document.getElementById('search-q'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }")
         page.wait_for_timeout(500)
+        settle(page, "() => document.getElementById('cat-chip').hidden && window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length === 0")
         r["catCleared"] = page.evaluate("() => [document.getElementById('cat-chip').hidden, window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length]")
         r["campMinzoom"] = page.evaluate("() => [window.__topo3d.map.getLayer('poi-camp').minzoom, window.__topo3d.map.getLayer('poi-water').minzoom, window.__topo3d.map.getLayer('poi-parking').minzoom]")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
@@ -479,6 +489,7 @@ def main():
             return { w: Math.abs(vb.width - p.clientWidth) <= 2, h: Math.abs(vb.height - p.clientHeight) <= 2, inside: rs.bottom <= rb.bottom + 0.5, vbw: vb.width, cw: p.clientWidth }; }"""
         fit1 = page.evaluate(fit_js)
         page.set_viewport_size({"width": 1500, "height": 800}); page.wait_for_timeout(1500)
+        settle(page, f"() => {{ const f = ({fit_js})(); return f.w && f.h && f.inside; }}")
         fit2 = page.evaluate(fit_js)
         page.set_viewport_size({"width": 1280, "height": 800}); page.wait_for_timeout(1500)
         r["profileFit"] = [fit1, fit2]
@@ -751,6 +762,7 @@ def main():
         # cancelling a changed new point asks first; the pending pin goes away
         page.mouse.click(460, 560); wait_js(page, "() => document.getElementById('mk-dialog').open", 60)
         page.fill("#mk-dialog input[name=name]", "טיוטה"); page.evaluate("() => document.querySelector('#mk-dialog button[value=cancel]').click()"); page.wait_for_timeout(500)
+        settle(page, f"async () => !document.getElementById('mk-dialog').open && (await {M}.getSource('mk-pending').getData()).features.length === 0")
         r["mkCancel"] = page.evaluate(f"async () => [document.getElementById('mk-dialog').open, window.__topo3d.ctx.markers.points().length, (await {M}.getSource('mk-pending').getData()).features.length]")
         jsclick("#mark-done")
         r["mkModeOff"] = page.evaluate("() => [window.__topo3d.ctx.markers.mode(), document.getElementById('mark-banner').hidden]")
