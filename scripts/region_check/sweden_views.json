@@ -1,8 +1,7 @@
 [
- {"id": "a-overview-teal", "view": "8/67.7/18.2"},
- {"id": "a-overview-teal-wide", "view": "8/67.7/18.2", "variant": {"width": 1.6}},
- {"id": "a-overview-burgundy-wide", "view": "8/67.7/18.2", "variant": {"color": "#a3283f", "width": 1.6}},
- {"id": "b-abisko-teal", "view": "12/68.33/18.78"},
- {"id": "b-abisko-teal-wide", "view": "12/68.33/18.78", "variant": {"width": 1.6}},
- {"id": "b-abisko-burgundy-wide", "view": "12/68.33/18.78", "variant": {"color": "#a3283f", "width": 1.6}}
+ {"id": "d-abisko-darkred1-wide", "view": "12/68.33/18.78", "variant": {"color": "#8b1e2b", "width": 1.6}},
+ {"id": "d-abisko-darkred2-wide", "view": "12/68.33/18.78", "variant": {"color": "#7a1a1a", "width": 1.6}},
+ {"id": "e-overview-darkred1-wide", "view": "8/67.7/18.2", "variant": {"color": "#8b1e2b", "width": 1.6}},
+ {"id": "e-overview-darkred2-wide", "view": "8/67.7/18.2", "variant": {"color": "#7a1a1a", "width": 1.6}},
+ {"id": "f-kebnekaise-darkred1-wide", "view": "11/67.93/18.45", "variant": {"color": "#8b1e2b", "width": 1.6}}
 ]
