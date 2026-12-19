@@ -16,6 +16,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 150      # a stuck browser test once held the job for 6 hours (2026-12-19)
     permissions:
       contents: write
     steps:
