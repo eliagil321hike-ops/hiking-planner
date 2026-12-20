@@ -397,11 +397,15 @@ def main():
         def click_lonlat(p):
             xy = page.evaluate("(p) => { const q = window.__topo3d.map.project(p); return [q.x, q.y]; }", p)
             page.mouse.click(box["x"] + xy[0], box["y"] + xy[1])
-        click_lonlat([35.44, 33.03]); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
+        EMPTY = [35.395, 32.985]   # between the two fixture trails, near the centre (not under a panel)
+        r["trailClearTarget"] = page.evaluate("""(p) => { const m = window.__topo3d.map, q = m.project(p), r = m.getCanvas().getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + q.x, r.top + q.y);
+            return [el?.tagName, el?.className?.baseVal ?? el?.className, m.queryRenderedFeatures([[q.x - 6, q.y - 6], [q.x + 6, q.y + 6]]).map((f) => f.layer.id).slice(0, 6)]; }""", EMPTY)
+        click_lonlat(EMPTY); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
         r["trailCleared"] = page.evaluate("() => window.__topo3d.results.trailSelected")
         click_lonlat([35.435, 33.015]); settle(page, "() => window.__topo3d.results.trailSelected?.id === 1", 15)
         r["trailClicked"] = page.evaluate("() => window.__topo3d.results.trailSelected")
-        click_lonlat([35.44, 33.03]); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
+        click_lonlat(EMPTY); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
         r["campMinzoom"] = page.evaluate("() => [window.__topo3d.map.getLayer('poi-camp').minzoom, window.__topo3d.map.getLayer('poi-water').minzoom, window.__topo3d.map.getLayer('poi-parking').minzoom]")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
         page.wait_for_timeout(500)
@@ -1090,7 +1094,7 @@ def main():
     expect(r.get("trailHit") == ["שביל אזורי"], f"search finds a whole trail by name, first in the list (D-087) {r.get('trailHit')}")
     expect((r.get("trailFromSearch") or {}).get("whole") is True, f"choosing it selects the whole trail {r.get('trailFromSearch')}")
     expect(r.get("trailZoomedOut", [0, 0])[1] > 0, f"the selected trail shows zoomed far out (z5) {r.get('trailZoomedOut')}")
-    expect(r.get("trailCleared") is None, f"a click elsewhere clears the selection {r.get('trailCleared')}")
+    expect(r.get("trailCleared") is None, f"a click elsewhere clears the selection {r.get('trailCleared')} (under the click: {r.get('trailClearTarget')})")
     expect((r.get("trailClicked") or {}).get("id") == 1, f"a click on a section selects its whole trail (the Israel Trail) {r.get('trailClicked')}")
     expect(r["catCleared"] == [True, 0], f"emptying the search box clears the category display (D-046) {r['catCleared']}")
     a = r["abroad"]
