@@ -10,10 +10,10 @@ Usage: fetch_osm_hiking.py <out_dir>            (queries Overpass)
        fetch_osm_hiking.py <out_dir> --from <overpass.json>   (offline, for tests)
 Exit code 0 even on network failure when --soft is given (the deploy then ships without the extra data).
 """
-import json, math, os, re, sys, time, urllib.parse, urllib.request
+import json, math, os, re, shutil, sys, time, urllib.parse, urllib.request
 
 # Bump when the extract's content rules change: a push then re-downloads instead of reusing live files.
-EXTRACT_VERSION = 6  # 6: Sweden region + Kungsleden kind (D-085); 4: waterfalls, pools, ruins/archaeology (D-061); 5: pools also natural=waterhole (D-063)
+EXTRACT_VERSION = 7  # 7: whole-trail id/names on long trails + trail index (D-087); 6: Sweden region + Kungsleden kind (D-085); 4: waterfalls, pools, ruins/archaeology (D-061); 5: pools also natural=waterhole (D-063)
 BBOX = (29.45, 34.2, 33.45, 35.95)  # south, west, north, east: Israel incl. Golan and Eilat
 # Pre-built regions (D-061): each comes from its Geofabrik file and is written to its own pair of files; the site
 # then shows it from far zooms. Israel keeps its file names and its Overpass fallback; other regions keep their
@@ -60,6 +60,7 @@ out center tags;"""
 PARKING_NEAR_M = 400
 BAND = 0.25  # degrees of latitude per marked-trail query (0.5 timed out on the dense centre, 2026-11-01)
 RANK = {"marked": 0, "regional": 1, "national": 2, "int": 3, "kungsleden": 3}
+LONG = ("int", "kungsleden", "national", "regional")   # searchable / selectable as whole trails (D-087)
 # Trail-marking colour (first part of osmc:symbol, else colour=) → map colour. Israeli marked trails are red,
 # blue, green or black (Israel Trails Committee); others get a neutral brown.
 MARK_COLOURS = {"red": "#d32f2f", "blue": "#1e63c4", "green": "#2e9b3e", "black": "#2b2b2b", "orange": "#f57c00",
@@ -226,6 +227,20 @@ def build(data):
             return label_of(p)
         return t.get("name:he") or t.get("name") or t.get("name:en") or ""
 
+    def root_of(rid):
+        depth = 0
+        while parent.get(rid) in rels and depth < 5:
+            rid, depth = parent[rid], depth + 1
+        return rid
+    def names_of(rid):
+        t = rels[rid].get("tags", {})
+        out = []
+        for key in ("name:he", "name", "name:en", "name:sv"):
+            v = t.get(key, "")
+            if v and v not in out:
+                out.append(v)
+        return "|".join(out)
+
     trails = []
     seen = {}
     for rid, r in rels.items():
@@ -247,6 +262,9 @@ def build(data):
                        "properties": {"kind": k, "rank": RANK[k], "name": label_of(rid), "ref": t.get("ref", ""),
                                       "network": t.get("network", ""), "color": mark_colour(t)},
                        "geometry": {"type": "MultiLineString", "coordinates": lines}})
+        if k in LONG:   # D-087: the whole trail this section belongs to (super-route at the top), for search/select
+            root = root_of(rid)
+            trails[-1]["properties"].update(trail=root, tn=names_of(root))
         seen.setdefault(k, []).append(label_of(rid))
 
     near = trail_index(trails)
@@ -475,6 +493,48 @@ def split_all(out, poly_dir=None):
     israel = next((r for r in regions if r["name"] == "israel"), None)
     split_cells({"type": "FeatureCollection", "osm_base": israel["osm_base"] if israel else "", "features": trails},
                 {"type": "FeatureCollection", "features": pois}, out, regions)
+    write_trail_index(trails, out)
+
+
+def write_trail_index(trails, out, tol_m=30):
+    """D-087: data/trails/index.json (every long trail: id, names, kind, km, bbox) for search, and
+    data/trails/<id>.json (its whole line, simplified to tol_m) to show a selected trail at any zoom."""
+    groups = {}
+    for f in trails:
+        p = f["properties"]
+        if "trail" in p:
+            groups.setdefault(p["trail"], []).append(f)
+    tdir = os.path.join(out, "trails")
+    shutil.rmtree(tdir, ignore_errors=True)
+    os.makedirs(tdir)
+    index = []
+    for tid, fs in groups.items():
+        lines, seen = [], set()
+        for f in fs:
+            for line in f["geometry"]["coordinates"]:
+                key = (tuple(line[0]), tuple(line[-1]), len(line))
+                if key in seen:
+                    continue
+                seen.add(key)
+                pts = [[round(x, 5), round(y, 5)] for x, y in simplify(line, tol_m)]
+                if len(pts) >= 2:
+                    lines.append(pts)
+        if not lines:
+            continue
+        km = sum(math.hypot((b[0] - a[0]) * 111.32 * math.cos(math.radians(a[1])), (b[1] - a[1]) * 110.54)
+                 for line in lines for a, b in zip(line, line[1:]))
+        xs = [x for line in lines for x, _ in line]; ys = [y for line in lines for _, y in line]
+        best = max(fs, key=lambda f: f["properties"]["rank"])["properties"]
+        names = [n for n in best["tn"].split("|") if n] or [best["name"]]
+        index.append({"id": tid, "name": names[0], "names": names, "kind": best["kind"], "km": round(km, 1),
+                      "bbox": [round(min(xs), 4), round(min(ys), 4), round(max(xs), 4), round(max(ys), 4)]})
+        with open(os.path.join(tdir, f"{tid}.json"), "w", encoding="utf-8") as fh:
+            json.dump({"type": "MultiLineString", "coordinates": lines}, fh, separators=(",", ":"))
+    index.sort(key=lambda e: (-RANK[e["kind"]], -e["km"]))
+    with open(os.path.join(tdir, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump({"version": EXTRACT_VERSION, "trails": index}, fh, ensure_ascii=False, separators=(",", ":"))
+    size = sum(os.path.getsize(os.path.join(tdir, n)) for n in os.listdir(tdir))
+    print(f"trail index: {len(index)} long trails, {size / 1e6:.1f} MB")
 
 
 def counts(pois):

@@ -1181,3 +1181,18 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - Next 3 runs: 2 green, 1 failed "map centred on the user" (a fixed 2.5 s pause for the fly-to animation); it waits
   for the map to arrive too.
 - Owner approved fixing the tests (2026-12-19).
+
+## D-087 Whole trails: search by name, click to select, 2026-12-20
+- Owner (2026-12-20): search Kungsleden in the search box and go to it; clicking the trail keeps it visible at every
+  zoom until a click elsewhere. Chose (sketch + questions): all long trails (Israel Trail, Kungsleden, national,
+  regional), the whole trail (all sections) is selected, no card – only the highlight on the map.
+- Build: long-trail sections carry `trail` (id of the top super-route) and `tn` (its names: he|name|en|sv), same
+  rule in fetch_osm_hiking.py and osm-build.js (parity test). split_all writes data/trails/index.json (id, names,
+  kind, km, bbox) and data/trails/<id>.json (whole line, 30 m simplification). EXTRACT_VERSION 7.
+- Site: site/trail-select.js. Search lists matching trails first (all words, accents/case ignored), then places
+  (Nominatim) as before; choosing one zooms to the whole trail and selects it. A click on a long trail selects the
+  whole trail (not while drawing a route or marking points, not on a marked point); a click elsewhere clears. The
+  selected trail is drawn in its own map colour with a white edge at every zoom, above trails and under the route.
+  Abroad (on-demand trails, no file) the loaded parts of that trail are shown. Strings in English and Hebrew.
+- Touched existing files: fetch_osm_hiking.py, osm-build.js, search.js, app.js, i18n.js, e2e_test.py (data route +
+  5 checks), region_check scripts. New: site/trail-select.js, tests/trail-select.test.mjs.

@@ -38,6 +38,7 @@ const STRINGS = {
     'search.go': 'חפש',
     'search.none': 'לא נמצאו תוצאות',
     'search.credit': 'חיפוש: Nominatim · © OpenStreetMap',
+    'search.trail': 'שביל · {km} ק״מ',
     'search.error': 'החיפוש נכשל: {message}',
     'search.catFound': 'מוצגים {n} {label} באזור',
     'search.catNone': 'אין {label} באזור שעל המסך',
@@ -324,6 +325,7 @@ const STRINGS = {
     'route.straightOff': 'Straight line: off (snaps to trails)',
     // A1 (D-084)
     'app.update': 'New version available – reload',
+    'search.trail': 'Trail · {km} km',
     'bg.keyFallback': '{provider}: no key on this device, so {free} is shown. You can enter a key in the background settings (kept on this device only).',
   },
 };

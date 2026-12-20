@@ -52,6 +52,15 @@ with sync_playwright() as pw:
         if v.get("variant"):
             applied = page.evaluate("() => JSON.stringify(window.__topo3d.map.getPaintProperty('topo-hike-line', 'line-color'))")
             print("variant applied:", v["variant"].get("color", "teal") in applied, flush=True)
+        if v.get("select"):   # D-087: search a trail by name and select it (as the search list does)
+            page.evaluate("""async (q) => { const ts = window.__topo3d.ctx.trailSelect; const hit = (await ts.search(q))[0];
+                if (hit) await ts.select(hit.id, { fit: true }); }""", v["select"])
+            page.wait_for_timeout(2500)
+            if v.get("zoom"):
+                page.evaluate("(z) => window.__topo3d.map.jumpTo({ zoom: z })", v["zoom"])
+            page.evaluate("() => new Promise((r) => { const m = window.__topo3d.map; m.once('idle', r); m.triggerRepaint(); setTimeout(r, 20000); })")
+            page.wait_for_timeout(1500)
+            print("selected:", page.evaluate("() => window.__topo3d.results.trailSelected"), flush=True)
         kinds = page.evaluate("""() => { const m = window.__topo3d.map; const f = m.getLayer('topo-hike-line') ? m.queryRenderedFeatures({ layers: ['topo-hike-line'] }) : [];
           const c = {}; for (const x of f) c[x.properties.kind] = (c[x.properties.kind] || 0) + 1;
           const names = [...new Set(f.filter((x) => x.properties.kind === 'kungsleden').map((x) => x.properties.name))].slice(0, 6);
