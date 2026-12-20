@@ -1,7 +1,9 @@
 osm-trails-sweden: 12M
 osm-pois-sweden: 4.2M
 cells: 17M in 394 files
-[sweden] {'ways': 2247499, 'junction_points': 3608975, 'edges': 4559772, 'km': 741671, 'seconds': 88}
-routing tiles: 7905 tiles, 82.9 MB, median 4585 B, max 699439 B
-routing build: 104.97 s, max 7698328 KB
+trail index (D-087): 3.9M in 364 files
+363 long trails; [('Kungsleden (summer)', 'kungsleden', 496.1), ('European long distance path E1', 'national', 1500.2), ('Pilegrimsleden', 'national', 1047.5), ('Östgötaleden', 'national', 1046.9), ('Sörmlandsleden', 'national', 920.9), ('Nordsøstien', 'national', 653.4), ('Upplandsleden', 'national', 531.4), ('Hallandsleden', 'national', 425.7)]
+[sweden] {'ways': 2248628, 'junction_points': 3610926, 'edges': 4562198, 'km': 741973, 'seconds': 155}
+routing tiles: 7905 tiles, 83.0 MB, median 4585 B, max 699926 B
+routing build: 178.82 s, max 7702888 KB
 routing: 96M
