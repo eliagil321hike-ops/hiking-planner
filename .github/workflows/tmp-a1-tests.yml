@@ -1,0 +1,26 @@
+# Temporary (2026-12-20): the site's full browser tests on branch a1-app's code (D-087), 3 times.
+name: tmp a1 tests
+on:
+  push:
+    branches: ["tmp/a1-tests"]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --test "tests/*.test.mjs"
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet playwright pillow
+          .venv/bin/python -m playwright install --with-deps chromium >/dev/null
+          .venv/bin/python scripts/browser_smoke_test.py
+          .venv/bin/python scripts/e2e_test.py
+          .venv/bin/python scripts/pwa_test.py
