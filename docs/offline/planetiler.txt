@@ -1,0 +1,26 @@
+
+Finished in 10m13s cpu:38m24s gc:14s avg:3.8
+	stage        time    cpu   avg cores
+	sources       48s  2m59s   3.7
+	osm_pass1     24s  1m23s   3.5
+	osm_pass2   5m48s  22m4s   3.8
+	ne_lakes       0s     0s
+	boundaries   0.1s   0.2s   2.9
+	agg_stop       0s     0s
+	sort          16s    51s   3.2
+	archive     2m53s    11m   3.8
+
+Acknowledgments
+Generated vector tiles are produced work of OpenStreetMap data.
+Such tiles are reusable under CC-BY license granted by OpenMapTiles team:
+- https://github.com/openmaptiles/openmaptiles/#license
+Maps made with these vector tiles must display a visible credit:
+- © OpenMapTiles © OpenStreetMap contributors
+Thanks to all free, open source software developers and Open Data Contributors!
+Questions or issues: https://github.com/onthegomap/planetiler
+Support planetiler development: https://github.com/sponsors/onthegomap
+
+Wrote sweden.pmtiles (1.7GB, 937,815 tiles). View it on https://pmtiles.io
+
+planetiler sweden: 615.20 s, max 8881276 KB
+-rw-r--r-- 1 runner runner 1763525865 Dec 21 12:39 sweden.pmtiles

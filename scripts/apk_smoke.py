@@ -161,6 +161,10 @@ def main(apk, out):
         adb("shell", "input", "keyevent", "4")   # closes the share sheet
         time.sleep(2)
         res["gpxShare"]["appStillRunning"] = bool(adb("shell", "pidof", PKG, check=False).strip())
+        # A2 (D-089): the native Google sign-in plugin is there and the account button shows (no Google account on the emulator)
+        res["account"] = p.js("""({ plugin: !!Capacitor.Plugins.FirebaseAuthentication && Capacitor.isPluginAvailable('FirebaseAuthentication'),
+            button: !document.getElementById('btn-account').hidden, configured: window.__topo3d.ctx.results.cloud.configured })""")
+        res["offline"] = offline_check(p, out)
     except Exception as e:  # keep what we have
         res["error"] = str(e)
         screenshot(out / "emulator.png")
@@ -174,6 +178,116 @@ def main(apk, out):
     res["consoleErrors"] = [l[-300:] for l in log.splitlines() if re.search(r"\b(E|ERROR)\b|Uncaught|error", l)][:40]
     (out / "emulator.json").write_text(json.dumps(res, ensure_ascii=False, indent=2))
     print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def offline_check(p, out):
+    """A3 (D-088): download the smallest pack, turn on airplane mode, reopen the app over that area and check that
+    the map, DEM and kept files are served from the phone. Writes <out>/emulator-offline*.png."""
+    r = {}
+    try:
+        # an earlier step (location dialog, share sheet) can leave the app closed: start it again for this check
+        if not adb("shell", "pidof", PKG, check=False).strip():
+            r["restarted"] = True
+            adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+            time.sleep(25)
+            p.connect()
+            p.wait("!!window.__topo3d?.map?.loaded?.()", 150)
+            time.sleep(5)
+        r["opened"] = p.js("window.__topo3d.ctx.offline?.open?.().then(() => window.__topo3d.results.offline.catalog)")
+        p.js("document.getElementById('status').hidden = true")
+        time.sleep(3)
+        packs = p.js("window.__topo3d.ctx.offline ? [...document.querySelectorAll('#offline-panel [data-pack]')].map((e) => e.dataset.pack) : null")
+        r["packsShown"] = packs
+        screenshot(out / "emulator-offline-list.png")
+        pick = p.js("""fetch('./offline/packs.json').then((x) => x.json()).then((c) => c.packs.slice().sort((a, b) => a.bytes - b.bytes)[0])""")
+        if not pick or not isinstance(pick, dict):
+            r["error"] = "no catalog"; return r
+        r["pack"] = {"id": pick["id"], "bytes": pick["bytes"], "bbox": pick["bbox"]}
+        t0 = time.time()
+        p.js(f"document.querySelector('#offline-panel [data-pack=\"{pick['id']}\"] [data-act=install]').click()")
+        time.sleep(8)
+        screenshot(out / "emulator-offline-progress.png")
+        r["installed"] = p.wait(f"(window.__topo3d.results.offline.installs || []).some((i) => i.id === '{pick['id']}')", 900)
+        r["install"] = p.js("window.__topo3d.results.offline.installs")
+        r["installSeconds"] = round(time.time() - t0)
+        r["listOnline"] = p.js("Capacitor.Plugins.OfflinePacks.list()")
+        time.sleep(3)
+        p.js("document.getElementById('status').hidden = true; document.querySelector(`#offline-panel [data-pack='%s']`)?.scrollIntoView()" % pick["id"])
+        time.sleep(1)
+        screenshot(out / "emulator-offline-saved.png")
+        # airplane mode, then reopen the app over the pack (centre, zoom 12, tilted)
+        adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
+        adb("shell", "svc", "wifi", "disable", check=False); adb("shell", "svc", "data", "disable", check=False)
+        time.sleep(8)
+        w, s_, e, n = pick["bbox"]
+        lon, lat = (w + e) / 2, (s_ + n) / 2
+        p.js(f"localStorage.removeItem('topo3d.prefs'); location.replace(location.origin + '/#12/{lat:.4f}/{lon:.4f}/0/50'); location.reload(); true")
+        time.sleep(15)
+        p.connect()
+        r["mapLoadedOffline"] = p.wait("!!window.__topo3d?.map?.loaded?.()", 120)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        time.sleep(8)
+        r["afterOffline"] = p.js("""(async () => {
+            const m = window.__topo3d.map, ctx = window.__topo3d.ctx;
+            const l = await Capacitor.Plugins.OfflinePacks.list();
+            const feats = m.queryRenderedFeatures().length;
+            const srcs = {}; for (const f of m.queryRenderedFeatures()) srcs[f.source] = (srcs[f.source] || 0) + 1;
+            let route = null;
+            try {
+              // High Coast: two points in Skuleskogen (forest paths); elsewhere around the centre
+              const c = m.getCenter(), hk = Math.abs(c.lng - 18.5) < 0.01 && Math.abs(c.lat - 63) < 0.01;
+              const a = hk ? [18.40, 63.10] : [c.lng - 0.03, c.lat - 0.01], b = hk ? [18.47, 63.12] : [c.lng + 0.03, c.lat + 0.01];
+              const g = await ctx.router.route(a, b);
+              const pts = Array.isArray(g) ? g : (g.coordinates ?? g.geometry?.coordinates ?? []);
+              route = { engine: ctx.router.last, points: pts.length, first: pts[0] ?? null, last: pts[pts.length - 1] ?? null };
+            } catch (e) { route = { error: String(e.message || e) }; }
+            const ele = await Promise.resolve(ctx.sampler.elevationAt([18.40, 63.10])).catch((e) => "error " + e.message);
+            const kept = await Promise.all(['https://eliagil321hike-ops.github.io/hiking-planner/data/routing/index.json',
+              'https://eliagil321hike-ops.github.io/hiking-planner/data/trails/index.json'].map((u) => fetch(u).then((x) => x.status).catch((e) => String(e.message))));
+            const l2 = await Capacitor.Plugins.OfflinePacks.list();
+            return { online: l.online, keptIndexes: kept, servedAfter: l2.served, served: l.served, renderedFeatures: feats, bySource: srcs, terrain: !!m.getTerrain(),
+                     zoom: m.getZoom(), center: m.getCenter(), route, elevation: ele ?? null,
+                     libs: [typeof maplibregl, typeof mlcontour], status: document.getElementById('status').textContent };
+          })()""")
+        screenshot(out / "emulator-offline-map.png")
+        # icons offline: zoom 15 over Skuleskogen (huts, shelters, parking, viewpoints); missing sprite images counted
+        p.js("""(() => { const m = window.__topo3d.map; window.__missing = [];
+            m.on('styleimagemissing', (e) => window.__missing.push(e.id));
+            m.jumpTo({ center: [18.45, 63.11], zoom: 13, pitch: 0, bearing: 0 }); return true; })()""")
+        time.sleep(6)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        # go to a real place with icons: the first base-map POI (shelter, hut, parking, viewpoint…) or app POI in view
+        r["iconTarget"] = p.js("""(() => {
+            const m = window.__topo3d.map;
+            const want = /shelter|hut|camp|parking|viewpoint|drinking|information|attraction/;
+            const pts = m.queryRenderedFeatures().filter((f) => f.geometry.type === 'Point' && f.layer.type === 'symbol');
+            const f = pts.find((x) => want.test(JSON.stringify(x.properties))) ?? pts[0];
+            if (!f) return null;
+            m.jumpTo({ center: f.geometry.coordinates, zoom: 15 });
+            return { layer: f.layer.id, props: f.properties, at: f.geometry.coordinates, symbolsAtZ13: pts.length };
+          })()""")
+        time.sleep(6)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        time.sleep(6)
+        r["icons"] = p.js("""(() => {
+            const m = window.__topo3d.map, by = {};
+            for (const f of m.queryRenderedFeatures()) {
+              if (f.layer.type !== 'symbol') continue;
+              const icon = f.layer.layout?.['icon-image'] != null;
+              const k = f.layer.id + (icon ? ' (icon)' : ' (text)');
+              by[k] = (by[k] || 0) + 1;
+            }
+            return { zoom: m.getZoom(), symbols: by, missingImages: [...new Set(window.__missing)].slice(0, 20),
+                     osmPois: m.getSource('osm-pois') ? 'source present' : null };
+          })()""")
+        r["servedAtZ15"] = p.js("Capacitor.Plugins.OfflinePacks.list().then((l) => l.served)")
+        screenshot(out / "emulator-offline-z15.png")
+    except Exception as ex:
+        r["error"] = str(ex)
+    finally:
+        adb("shell", "cmd", "connectivity", "airplane-mode", "disable", check=False)
+        adb("shell", "svc", "wifi", "enable", check=False); adb("shell", "svc", "data", "enable", check=False)
+    return r
 
 
 if __name__ == "__main__":

@@ -59,7 +59,7 @@ Capacitor, D-078). Routes still live on each device (IndexedDB) until step A2 (c
    **Install**. (Or: ⋮ menu → *Cast, save and share* / *Apps* → *Install Topo3D*.)
 3. Topo3D opens in its own window and gets an icon in the Start menu / on the desktop. The browser's tab keeps
    working as before.
-- Without network the app still opens (the map content needs network until A3).
+- Without network the app still opens (map content offline: Android app only, see "Offline maps" below).
 - After a new deploy the app uses it at the next start. If the app stays open while a deploy happens, a small
   notice **"גרסה חדשה זמינה – רענן"** appears; one tap loads the new version.
 - Uninstall: in the app window ⋮ → *Uninstall Topo3D*.
@@ -118,6 +118,26 @@ free Sentinel-2 (EOX) imagery is shown.
    second key for the phone without referrers. Copy the key and type it on each device as above.
 4. Back in *API keys*: on the **old** key → **Invalidate API key** → *Yes, invalidate API key*. It stops working
    immediately.
+
+## Offline maps in the Android app (A3, D-088)
+- In the app: **סגנון מפה → מפות אופליין**. Each region pack holds the base map (z0–14), elevation for 3D and
+  contours (z0–12), and the trails, huts and routing data around it. Download on Wi-Fi; the download can be stopped
+  and continues where it stopped. After that the area works in airplane mode (satellite and place search do not).
+- Packs are built by the **Offline packs** workflow (`scripts/offline_packs/packs.json` lists the regions) and stored
+  as assets of the GitHub release `offline-sweden-1`; the workflow writes the catalog `site/offline/packs.json`.
+  To add a region: add a line to packs.json and run the workflow (Actions → Offline packs → Run workflow).
+- The files live in the app's private storage; deleting a pack in the screen frees the space. Uninstalling the app
+  deletes them too.
+
+## Accounts and sync (A2, D-089)
+- The account button (toolbar) signs in with Google; routes, folders and marked points then sync between the user's
+  devices. Without signing in everything stays on the device as before. At most 10 accounts.
+- Firebase project `topo3d-hiking` (Spark plan, no billing). One-time console setup: Authentication → Google enabled,
+  authorized domain `eliagil321hike-ops.github.io`; Firestore (me-west1) with the rules from `firebase/firestore.rules`
+  pasted in Rules, and the document `meta/userCount` with `count` = 0 (int64). After a change to the rules, paste them again.
+- Web config: `site/cloud-config.js` (public). Android: `app/android/app/google-services.json` and the release key's
+  SHA-1 and SHA-256 registered in Project settings → Your apps.
+- Tests: `cd firebase && npm test` (emulator), browser e2e `scripts/cloud_e2e.py`; both run in the Firestore rules workflow.
 
 ## Attribution
 © OpenMapTiles · © OpenStreetMap contributors · OpenFreeMap · Mapterhorn (Israel: isr10, ASTER GDEM courtesy of

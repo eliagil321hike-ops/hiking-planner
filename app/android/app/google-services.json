@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "657137290883",
+    "project_id": "topo3d-hiking",
+    "storage_bucket": "topo3d-hiking.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:657137290883:android:4801f0ab3b772e45ac15b6",
+        "android_client_info": {
+          "package_name": "io.github.eliagil321hikeops.topo3d"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "657137290883-qpd0s6n5jkckgf9mlhmndckocvch3h7k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.eliagil321hikeops.topo3d",
+            "certificate_hash": "6cfe7442f82ae3f1aa4ed8f7eba7e440ce307ff9"
+          }
+        },
+        {
+          "client_id": "657137290883-lrvf955s2brdi9g4v387gcjnd2ffmo5b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCband7h_mxL48LDuvBvOw6ZIHZc2XyKwo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "657137290883-lrvf955s2brdi9g4v387gcjnd2ffmo5b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

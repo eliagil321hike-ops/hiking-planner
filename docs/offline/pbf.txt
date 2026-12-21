@@ -1,0 +1,2 @@
+source: https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf
+-rw-r--r-- 1 runner runner 1218775531 Dec 21 12:28 sweden.osm.pbf

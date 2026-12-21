@@ -1196,3 +1196,78 @@ Only the listed items changed. Route building, routing, day-split logic, library
   Abroad (on-demand trails, no file) the loaded parts of that trail are shown. Strings in English and Hebrew.
 - Touched existing files: fetch_osm_hiking.py, osm-build.js, search.js, app.js, i18n.js, e2e_test.py (data route +
   5 checks), region_check scripts. New: site/trail-select.js, tests/trail-select.test.mjs.
+
+## D-088 Offline region packs for Sweden in the Android app (A3), 2026-12-21
+- Owner (2026-12-21): option A of three (region packs with map, DEM, trails and routing; not "along the route" or
+  "all of Sweden" first); DEM quality as today (z12, ~7 m/px in Lapland) and the pack files in GitHub Releases.
+  Spike (docs/offline/, run 50800329689): Sweden base map z0–14 1.76 GB, DEM z12 3.3 GB; packs 30–600 MB.
+- Packs (scripts/offline_packs/packs.json): Kungsleden + Sarek, Jämtland, Härjedalen, High Coast. Built by
+  `offline-packs.yml`: planetiler (OpenMapTiles schema, the same as OpenFreeMap, so the style draws it unchanged;
+  name:he added to the languages) from the country's OSM extract (OSM France mirror first: Geofabrik refused the
+  runners on 2026-12-21), z0–14, cut per pack with `pmtiles extract`; DEM cut from Mapterhorn's planet.pmtiles
+  (z0–12, terrarium webp; Sweden = Lantmäteriet Markhöjdmodell, CC0). Assets of release `offline-sweden-1`; the
+  catalog site/offline/packs.json (sizes, sha256, URLs) is committed by the workflow.
+- App (native, app/android …/topo3d/): `OfflinePacksPlugin` downloads a pack's two files into the app's private files
+  (resumable, sha256 checked, progress events) and keeps the single files the pack needs offline; `PackWebViewClient`
+  answers OpenFreeMap and Mapterhorn tile URLs inside an installed pack from the pack (always, also online) with a
+  small PMTiles v3 reader (`PMTiles.java`), and the kept single files only without a validated internet connection.
+  Private files rather than the WebView's caches, which Android may clear. Needs ACCESS_NETWORK_STATE.
+- Kept single files per pack (site/offline.js `packUrls`, unit-tested): the base style, TileJSON, sprites, glyph ranges
+  (Latin, Latin Extended, Hebrew, punctuation) of every font stack in the merged style, and from the live site the OSM
+  extract cells, routing index + tiles (same version as the index) and whole-trail files around the pack.
+- The app ships MapLibre GL, maplibre-contour and the RTL plugin in www/vendor/lib (scripts/app_web.sh, same pinned
+  versions from the npm registry); before, they came from unpkg and offline starts depended on the WebView's HTTP cache.
+- Screen: "Offline maps" button in the map-style menu (hidden on the website) → panel with storage, the packs, download /
+  stop / update / delete; Hebrew and English strings.
+- Not offline: satellite, place search (Nominatim), on-demand OSM data outside the extract, openrouteservice. A pack's
+  single files are a snapshot: after a data deploy the update button refreshes them (the pack's files change only when
+  the packs are rebuilt).
+- Touched existing files: site/index.html (button + panel), site/app.js (import offline.js inside the app),
+  site/i18n.js, site/style.css (new section), scripts/app_web.sh (vendor libraries), scripts/apk_smoke.py (offline
+  check), MainActivity.java (register the plugin), AndroidManifest.xml (network state). New: site/offline.js,
+  site/offline/packs.json, tests/offline.test.mjs, app …/PMTiles.java, OfflineStore.java, PackWebViewClient.java,
+  OfflinePacksPlugin.java, scripts/offline_packs/*, .github/workflows/offline-packs.yml.
+
+
+## D-089 Accounts and sync between devices (A2), 2026-12-21
+- Owner (2026-12-21): the owner plus up to 10 friends ("ב"), Google sign-in only ("א"). Firebase project
+  `topo3d-hiking` on the free Spark plan (no billing account), Firestore in me-west1 (Tel Aviv), production rules.
+- Local first: IndexedDB stays the source of truth; the app works the same signed out and offline. Signing in copies
+  the device's own library into the account (re-stamped, not deleted). Sign-out returns to the device's library.
+- Firestore layout (firebase/firestore.rules): `meta/userCount {count}` (created once by the owner, int), `users/{uid}`
+  profile created in the same batch as count + 1 (cap 10, maxUsers() in the rules = CLOUD.maxUsers), and per user
+  `routes/{id}` header + `chunks/{i}` (gzip JSON ≤ 700 kB each, ≤ 12, compare-and-set on `rev`), `folders`, `points`.
+  Each user reads and writes only their own documents. Account deletion removes the cloud data and the profile (count − 1).
+- Conflicts: routes changed on two devices keep both (the device's copy is saved as "… (עותק מהמכשיר)"); folders and
+  points: the last edit wins; an edit wins over a delete. A write refused with nothing in the cloud (no profile yet)
+  is an error kept for the next run, not a conflict.
+- Web: `signInWithPopup` (Google). Android: `@capacitor-firebase/authentication` with skipNativeAuth + the web SDK's
+  `signInWithCredential` (needs google-services.json and the release key's SHA-1/SHA-256 in the Firebase project).
+- Firebase JS SDK 12.19.0 from www.gstatic.com, loaded only when the account button is used or a user is remembered.
+  The web config in site/cloud-config.js is public by design; the rules are the protection. No analytics
+  (measurementId left out). Privacy policy site/privacy.html (required by the Google consent screen in production).
+- Tests: tests/sync.test.mjs (engine, in memory), firebase/tests (rules + engine on the Firestore emulator),
+  scripts/cloud_e2e.py (Chromium, Auth + Firestore emulators: two devices of one account and a stranger), all in
+  `.github/workflows/rules.yml`.
+- New: site/cloud.js, cloud-config.js, cloud-codec.js, cloud-remote.js, sync.js, privacy.html, firebase/*,
+  scripts/cloud_e2e.py. Touched: site/library.js (setStore), index.html (button + menu), menus.js, app.js, i18n.js,
+  style.css.
+
+## D-090 Account button in the top right corner; personal points become a tab of the library, 2026-12-21
+- Owner (2026-12-21): "1א 2א" + long press. Account button at the top right (phone: first column of the top row,
+  search a little shorter; computer: before the logo). The "personal points" toolbar button and its menu are gone:
+  the library ("המסלולים שלי") has two tabs, מסלולים | נקודות (site/lib-tabs.js; menus.js remembers the tab and the
+  library button opens/closes whichever is showing). The points tab holds the map switch, "סמן נקודה" and the list.
+- A long press on the map (touch, 550 ms, no movement) marks a point like a right-click does: a personal point, or a
+  route mark while building a route. The browser's own long-press contextmenu right after it is ignored.
+- Also fixed: the close X of the library windows had no stroke (invisible).
+- Screenshots (no map tiles in the agent's session): docs/d090/.
+
+## D-091 Map buttons in the bottom right corner on the computer, 2026-12-21
+- Owner (2026-12-21): option A + no zoom buttons. On screens wider than 600 px the compass, my-location and 2D/3D
+  buttons sit 24 px above the bottom right corner; the + / − buttons are hidden (wheel and pinch zoom). The toolbar
+  reaches the right edge, so the account button is the top right corner (D-090).
+- No overlap with bottom panels: site/nav-lift.js measures the visible route dock, day split and route view panels
+  in the column's band and sets --nav-lift; the column slides up above them (0.2 s, none with reduced motion).
+  While building a route it sits above the route tool column. The phone layout is unchanged.
+- Screenshots: docs/d090/desktop-idle-nav.png, desktop-building-nav.png.

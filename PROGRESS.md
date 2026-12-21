@@ -1,10 +1,42 @@
 # PROGRESS
 
+## A2 accounts and sync between devices (D-089, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
+- Owner set up the Firebase project topo3d-hiking (Spark): Google sign-in, consent screen in production with the
+  site's domain and privacy page, Firestore me-west1 with the rules and meta/userCount. Web app registered; config in
+  site/cloud-config.js. Android sign-in waits for google-services.json.
+- Checked (CI "Firestore rules tests", run 50831064522): rules + emulator sync 25/25; browser e2e 9/9 (route saved
+  before sign-in moves into the account; device B gets routes, folder and point; rename on B reaches A; a second
+  account sees nothing; sign-out returns to the device library). Unit tests 112/112.
+- Fixed on the way: a refused first write was taken for a conflict and duplicated the route; the signed-in account
+  button had zero width (its initial was hidden as a toolbar label); account button placed in the phone layout.
+
+## A3 offline region packs for Sweden in the Android app (D-088, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
+- Owner chose: region packs, DEM as today (z12), files in GitHub Releases. Packs built by offline-packs.yml (run
+  50805425038) into release offline-sweden-1: Kungsleden+Sarek 544 MB, Jämtland 115 MB, Härjedalen 95 MB, High Coast
+  25 MB. Java PMTiles reader checked against the python reader on the High Coast files (61 base + 53 DEM tiles equal).
+- Unit tests 107/107 (3 new: kept-file list). Emulator (Android 14, release APK, runs 50809087605 + 50810842489): High Coast pack
+  installed in 8 s (150 kept files), then airplane mode + reload over the pack: map 10 base / 42 DEM tiles and 21
+  kept files served from the phone, 3D terrain on, contours and OSM trails drawn, local routing answered (Skuleskogen, 200 points), elevation 192 m from the pack (the sampler
+  falls back to z12). Signed APK: Android run 50810842489. Screenshots docs/a1/emulator-offline-*.png.
+- Next: owner's phone test (download Jämtland or Kungsleden on Wi-Fi, airplane mode, open the area), then a PR.
+
+## A3 spike – offline packs for Sweden (2026-12-21, branch a1-app, nothing on the site)
+- Owner chose option A (offline Sweden: region packs with map, DEM, trails, routing). Spike only: sizes, no app code.
+- Workflow offline-check.yml (run 50800329689), results docs/offline/: base map = planetiler 0.11.2 OpenMapTiles schema
+  (same schema as OpenFreeMap, so the style keeps working), Sweden z0–14 1.76 GB, 937,815 tiles, built in 10 min from
+  the OSM France mirror (Geofabrik refused the runner). DEM = Mapterhorn planet.pmtiles (terrarium webp, ends at z12;
+  Sweden's source Lantmäteriet Markhöjdmodell CC0). Sweden DEM z10 274 MB, z11 799 MB, z12 3.3 GB.
+- Packs (base z14 + DEM z12): Kungsleden+Sarek 121+449 MB, Abisko–Kebnekaise 10+53, Sarek 18+81, Jämtland 48+74,
+  Härjedalen 38+61, High Coast 10+16. Real DEM extract Kebnekaise 51 MB in 7 s.
+- Found: planetiler's default languages have no name:he (Sweden unaffected: names fall back to name).
+- Sketch of the Maps screen: docs/offline/maps-screen-sketch.png. Next: owner chooses DEM quality and hosting.
+
 ## Whole trails: search by name, click to select (D-087, 2026-12-20, branch a1-app – not on the site yet)
 - Owner chose: all long trails, the whole trail is selected, no card. Search lists trails first; click selects;
   shown at every zoom until a click elsewhere. Unit tests 101/101; browser tests 3 of 3 green (run 50671643767)
   after moving the test's click-elsewhere point off a panel. Sweden check: 363 long trails, index 3.9 MB;
-  screenshots docs/sweden/select-kungsleden-*.png. PR #6 opened 2026-12-21 (owner approved), waiting for merge.
+  screenshots docs/sweden/select-kungsleden-*.png. PR #6 merged; LIVE 2026-12-21 (deploy 50770831685: trail index
+  2,338 long trails, 7.6 MB; routing 4 of 4). Signed APK: Android run 50782738621.
 
 ## Sweden region + Kungsleden in teal (D-085, 2026-12-19, branch a1-app – not on the site until the owner approves a PR)
 - Owner chose: all of Sweden as a region; Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (after teal

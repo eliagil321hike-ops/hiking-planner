@@ -1,0 +1,32 @@
+# The site's test job from pages.yml, on the a1-app branch, without deploying (the live site deploys only from main).
+name: Site tests (branch)
+on:
+  push:
+    branches: ["a1-app"]
+    paths: ["site/**", "scripts/e2e_test.py", "scripts/browser_smoke_test.py", "scripts/pwa_test.py", ".github/workflows/site-check.yml"]
+  workflow_dispatch:
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: |
+          (cd packages/geo && node --test "test/**/*.test.ts")
+          (cd packages/editor && node --test "test/**/*.test.ts")
+          node --test "tests/*.test.mjs"
+      - name: Browser tests (headless Chromium)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet playwright pillow
+          .venv/bin/python -m playwright install --with-deps chromium
+          .venv/bin/python scripts/browser_smoke_test.py
+          .venv/bin/python scripts/e2e_test.py
+          .venv/bin/python scripts/pwa_test.py

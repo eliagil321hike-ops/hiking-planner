@@ -19,6 +19,7 @@ import { initMenus } from './menus.js';
 import { createOrsRouter } from './router.js';
 import { createLocalRouter, createHybridRouter } from './local-router.js';
 import { initView3d } from './view3d.js';
+import { initNavLift } from './nav-lift.js';
 import { installThin3d } from './width3d.js';
 import { initSearch } from './search.js';
 import { initTrailSelect } from './trail-select.js';
@@ -26,7 +27,8 @@ import { initLibrary } from './library.js';
 import { initMarkers } from './markers.js';
 import { initDays } from './days.js';
 import { initView } from './view.js';
-import { initRouteTrail } from './route-trail.js';   // item 18: the trail inside the route line
+import { initRouteTrail } from './route-trail.js';
+import { initCloud } from './cloud.js';   // item 18: the trail inside the route line
 
 const BUILD = '__BUILD__'; // replaced by CI (scripts/stamp_build.sh) with the commit id
 const perf = createPerf();
@@ -164,6 +166,8 @@ const menus = initMenus(ctx);
 ctx.menus = menus;
 initLibrary(ctx);   // My Routes (D-056)
 initMarkers(ctx);   // personal points + route marks (D-064)
+initNavLift(ctx);   // D-091: map buttons in the bottom right corner clear the panels under them
+initCloud(ctx);     // A2 (D-089): accounts + sync of My Routes, folders and points (after library and markers)
 initDays(ctx);      // day split (D-065)
 initRouteTrail(ctx);   // item 18 (2026-12-13): the map trail drawn inside the route / day lines
 initView(ctx);      // view mode (D-066), after initDays: it follows the route figures after the days screen
@@ -201,6 +205,8 @@ map.on('load', () => {
 import('./pwa.js').then((m) => m.initPwa(ctx)).catch((e) => log(`pwa: ${e.message}`));
 // D-078 (A1): inside the Android app only – back button, GPX to the share sheet
 if (globalThis.Capacitor?.isNativePlatform?.()) import('./native.js').then((m) => m.initNative(ctx)).catch((e) => log(`native: ${e.message}`));
+// A3 (D-088): offline region packs (Android app only; the button stays hidden on the website)
+if (globalThis.Capacitor?.isNativePlatform?.()) import('./offline.js').then((m) => { ctx.offline = m.initOffline(ctx); }).catch((e) => log(`offline: ${e.message}`));
 
 if (DEV) {
   const { initDevtools } = await import('./devtools.js');

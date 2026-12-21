@@ -2,6 +2,7 @@
 // and the "unsaved route" warning. Data: library-store.js (this browser's IndexedDB). Saving is manual only and
 // a saved route is shown on the map only when the user opens it.
 
+import { libTabs } from './lib-tabs.js';
 import { createLibrary, idbAdapter, memoryAdapter, queryRoutes, LibraryError } from './library-store.js';
 import { captureMapThumb, sketchThumb, routeBBox } from './thumbnail.js';
 import { statIcon } from './stat-icons.js';
@@ -26,6 +27,7 @@ export function initLibrary(ctx) {
   const { $, t, map, notify, fmtNumber } = ctx;
   let adapter;
   try { adapter = typeof indexedDB === 'undefined' ? memoryAdapter() : idbAdapter(); } catch { adapter = memoryAdapter(); }
+  const deviceAdapter = adapter;            // A2 (D-089): the sync wraps this one while someone is signed in
   let lib = createLibrary(adapter);
   const view = { text: '', folder: 'all', sort: 'date' };
   let cache = { routes: [], folders: [] }, loading = false, loadError = null, stripped = false;
@@ -61,7 +63,7 @@ export function initLibrary(ctx) {
     const sel = view.folder !== 'all' && view.folder !== 'none';
     panel.innerHTML = `
       <header class="lib-head">
-        <h2>${t('lib.title')}</h2><span class="lib-count">${t('lib.count', { n: cache.routes.length })}</span>
+        ${libTabs(t, 'routes', cache.routes.length, ctx.markers?.points().length)}
         <button type="button" class="lib-x" data-act="close" aria-label="${t('lib.close')}" title="${t('lib.close')}">${svg('close')}</button>
       </header>
       ${!adapter.persistent ? `<p class="lib-note" role="status">${t('lib.notPersistent')}</p>` : ''}
@@ -351,7 +353,15 @@ export function initLibrary(ctx) {
   new MutationObserver(() => { if (!panel.hidden) reload(); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   // D-064 (owner): the old waypoints are removed for good, also from routes already saved (once per visit)
   if (!stripped) { stripped = true; lib.stripLegacyWaypoints().then((n) => { ctx.results.legacyWaypointsRemoved = n; }).catch(() => {}); }
-  ctx.library = { reload, saveFlow, confirmUnsaved, lib: () => lib,
+  /** A2 (D-089): signed in → the synced adapter and the user's id; signed out → this device's store, "local". */
+  function setStore(next, userId) {
+    adapter = next ?? deviceAdapter;
+    lib = createLibrary(adapter, userId ? { userId } : {});
+    cache = { routes: [], folders: [] };
+    if (!panel.hidden) reload();
+    ctx.markers?.reload?.();
+  }
+  ctx.library = { reload, count: () => cache.routes.length, saveFlow, confirmUnsaved, lib: () => lib, setStore, deviceAdapter: () => deviceAdapter,
     edit: async (id) => { const rec = cache.routes.find((r) => r.id === id) ?? await lib.getRoute(id); if (rec) await editFlow(rec); } };   // D-066
   return ctx.library;
 }

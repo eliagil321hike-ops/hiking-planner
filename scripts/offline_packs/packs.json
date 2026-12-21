@@ -1,0 +1,11 @@
+{
+  "$comment": "A3 (D-088): offline region packs. Built by .github/workflows/offline-packs.yml into the GitHub release <release>. bbox = west,south,east,north. Base map z0-14 (planetiler, OpenMapTiles schema = OpenFreeMap's), DEM z0-12 (Mapterhorn, terrarium webp).",
+  "release": "offline-sweden-1",
+  "country": "sweden",
+  "packs": [
+    {"id": "kungsleden", "name": {"he": "קונגסלדן + סארק", "en": "Kungsleden + Sarek"}, "sub": {"he": "אביסקו עד המבאן", "en": "Abisko to Hemavan"}, "bbox": [14.8, 65.6, 19.2, 68.5]},
+    {"id": "jamtland",   "name": {"he": "ירמטלנד", "en": "Jämtland mountains"}, "sub": {"he": "אורה, סילרנה", "en": "Åre, Sylarna"}, "bbox": [11.9, 62.8, 14.0, 63.8]},
+    {"id": "harjedalen", "name": {"he": "הרייֶדלן", "en": "Härjedalen"}, "sub": {"he": "פונסדלן, גרובלשן", "en": "Funäsdalen, Grövelsjön"}, "bbox": [11.9, 61.8, 13.6, 62.9]},
+    {"id": "hogakusten", "name": {"he": "החוף הגבוה", "en": "High Coast"}, "sub": {"he": "הוגה קוסטן", "en": "Höga kusten"}, "bbox": [17.9, 62.7, 19.1, 63.3]}
+  ]
+}

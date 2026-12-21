@@ -1,0 +1,15 @@
+pmtiles spec version: 3
+tile type: webp
+bounds: (long: -180.000000, lat: -85.051129) (long: 180.000000, lat: 85.051129)
+min zoom: 0
+max zoom: 12
+center: (long: 0.000000, lat: 0.000000)
+center zoom: 6
+addressed tiles count: 13485266
+tile entries count: 9394750
+tile contents count: 9316839
+clustered: true
+internal compression: gzip
+tile compression: none
+attribution <a href="https://mapterhorn.com/attribution">© Mapterhorn</a>
+web viewer: https://pmtiles.io/#url=https%3A%2F%2Fdownload.mapterhorn.com%2Fplanet.pmtiles

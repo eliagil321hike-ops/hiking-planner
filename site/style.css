@@ -505,6 +505,7 @@ body:not(.dock-panel) .route-tools { margin-bottom: calc(var(--top-h) - var(--ed
 .lib-count { font: 500 13px var(--font); color: var(--c-body); }
 .lib-x { margin-inline-start: auto; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--c-dark); cursor: pointer; display: grid; place-items: center; }
 .lib-x:hover { background: var(--c-light); }
+.lib-x .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }   /* the close X had no stroke (invisible) */
 .lib-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--c-page); color: var(--c-dark); font-size: 12.5px; border-inline-start: 3px solid var(--c-gold); }
 .lib-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .lib-search .ic { fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
@@ -872,16 +873,16 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 
   /* top bar: a grid, so the order on screen does not depend on the order in the page (RTL: column 1 is right) */
   .toolbar {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "search fab pts lib" "badge badge badge style";
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "acc search fab lib" "badge badge badge style";   /* D-090: account in the top right corner */
     align-items: center; gap: var(--ph-gap); inset-inline: var(--edge); height: auto;
   }
   .toolbar .brand, .toolbar .tb-spacer { display: none; }
   .toolbar .search { grid-area: search; order: 0; width: auto; min-width: 0; }
   #new-route { grid-area: fab; }
-  #btn-points { grid-area: pts; }
   #btn-library { grid-area: lib; }
   #btn-style { grid-area: style; }
+  #btn-account { grid-area: acc; }
   .plan-badge { grid-area: badge; justify-self: start; }
   .toolbar .panel-btn { width: var(--ph-btn-w); justify-content: center; padding: 0; gap: 4px; }
   .toolbar .fab { width: var(--ph-fab-w); flex-direction: column; justify-content: center; gap: 1px; }
@@ -970,3 +971,72 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 /* D-077 (A1): "גרסה חדשה זמינה – רענן" – the site's own notice (.status.ok.toast) as one tappable button. */
 .app-update { display: block; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-align: center; }
 .app-update[hidden] { display: none; }
+
+/* A3 (D-088): offline maps screen (Android app only) */
+.off-open { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; height: 40px; padding: 0 12px; border: 1px solid var(--c-light);
+  border-radius: 10px; background: var(--c-page); color: var(--c-dark); font: 600 14px var(--font); cursor: pointer; }
+.off-open .ic { width: 20px; height: 20px; fill: none; stroke: var(--c-turq); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.off-net { font: 600 12px var(--font); padding: 2px 8px; border-radius: 10px; }
+.off-net.on { background: #e3f3f3; color: var(--c-turq); }
+.off-net.off { background: #fbeee0; color: #9a5a12; }
+.off-store { margin: 0 0 6px; font: 500 13px var(--font); color: var(--c-body); }
+.off-hint { margin: 0 0 8px; font-size: 12.5px; color: var(--c-sec); }
+.off-hint.small { font-size: 11px; margin-top: 10px; }
+.off-country { margin: 12px 0 6px; font: 600 13px var(--font); color: var(--c-sec); }
+.off-card { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; padding: 12px; margin-bottom: 8px;
+  border: 1px solid var(--c-light); border-radius: 12px; background: #fff; }
+.off-card h3 { margin: 0; font: 700 15px var(--font); color: var(--c-dark); }
+.off-meta { margin: 2px 0 0; font-size: 12.5px; color: var(--c-sec); }
+.off-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.off-chip { font-size: 11px; background: var(--c-light); color: var(--c-deep); border-radius: 10px; padding: 1px 7px; }
+.off-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.off-btn { border: 0; border-radius: 18px; padding: 7px 14px; font: 600 13px var(--font); background: var(--c-turq); color: #fff; cursor: pointer; }
+.off-btn.ghost { background: none; color: var(--c-sec); padding: 4px 6px; font-size: 12px; }
+.off-ok { color: var(--c-turq); font: 600 13px var(--font); }
+.off-err { margin: 6px 0 0; font-size: 12px; color: #b3261e; }
+.off-prog { grid-column: 1 / -1; height: 6px; background: var(--c-light); border-radius: 3px; overflow: hidden; }
+.off-prog i { display: block; height: 100%; background: var(--c-turq); transition: width .3s; }
+
+/* A2 (D-089): account button and menu */
+.acc-btn { padding: 0; display: grid; place-items: center; min-width: 38px; }
+.toolbar .acc-btn > .acc-avatar { display: inline-grid; }   /* the toolbar hides button labels (spans); the initial is not one */
+.acc-btn .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.acc-btn.acc-on { padding: 0; overflow: hidden; }
+.acc-avatar { border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; flex: none; }
+.acc-initial { background: var(--c-turq); color: #fff; font: 700 15px var(--font); }
+.acc-menu { width: min(320px, calc(100vw - 2 * var(--edge))); }
+.acc-text { margin: 10px 0; font-size: 13.5px; color: var(--c-body); line-height: 1.45; }
+.acc-small { margin: 8px 0 0; font-size: 11.5px; color: var(--c-sec); line-height: 1.4; }
+.acc-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 42px; border: 1px solid var(--c-light);
+  border-radius: 21px; background: #fff; color: var(--c-dark); font: 600 14px var(--font); cursor: pointer; }
+.acc-google:disabled { opacity: .6; cursor: default; }
+.acc-user { display: flex; gap: 10px; align-items: center; margin: 10px 0 6px; }
+.acc-user b { display: block; font: 700 14px var(--font); color: var(--c-dark); }
+.acc-user small { display: block; font-size: 12px; color: var(--c-sec); direction: ltr; text-align: end; }
+.acc-status { margin: 4px 0 10px; font: 500 13px var(--font); color: var(--c-turq); }
+.acc-status.acc-error { color: #b3261e; }
+.acc-status.acc-offline { color: #9a5a12; }
+.acc-menu .btn { width: 100%; margin-top: 6px; }
+.acc-menu .btn.danger { color: #b3261e; }
+
+/* D-090 (owner 2026-12-21): the account button sits in the top right corner (RTL start; phone: the grid above) */
+.toolbar #btn-account { order: -1; }
+/* the library's tabs: routes | points (lib-tabs.js) */
+.lib-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--c-light); }
+.lib-tab { border: 0; border-radius: 8px; padding: 6px 14px; background: transparent; color: var(--c-dark); font: 600 15px var(--font); cursor: pointer; }
+.lib-tab span { font: 500 12px var(--font); color: var(--c-body); }
+.lib-tab[aria-selected="true"] { background: var(--c-white); box-shadow: 0 1px 4px rgba(32, 52, 73, 0.18); font-weight: 700; cursor: default; }
+.lib-tab:focus-visible { outline: 3px solid #39ff14; outline-offset: 1px; }
+.mk-controls { display: grid; gap: 2px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--c-light); }
+
+/* D-091 (owner 2026-12-21): on the computer the map buttons sit in the bottom right corner, 24 px up, above any
+   panel under them (--nav-lift, nav-lift.js), sliding with it; no zoom buttons (the wheel zooms). The toolbar then
+   reaches the corner, so the account button is the top right corner. */
+@media (min-width: 601px) {
+  .maplibregl-ctrl-top-right { top: auto; bottom: max(24px, var(--nav-lift, 0px)); transition: bottom 0.2s ease; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in, .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-out { display: none; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-compass { border-top: 0; }
+  .toolbar { inset-inline-start: var(--edge); }
+  .toolbar #btn-library, .toolbar #btn-style { order: 1; }   /* owner: the + (new route) right of the library button */
+}
+@media (min-width: 601px) and (prefers-reduced-motion: reduce) { .maplibregl-ctrl-top-right { transition: none; } }

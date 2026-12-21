@@ -1,0 +1,233 @@
+[
+ {
+  "region": "sweden",
+  "name": "All of Sweden",
+  "maxzoom": 10,
+  "seconds": 3.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:26:45 extract.go:612: Extract transferred 274 MB (overfetch 0.05) ": 274000000.0
+  },
+  "cli": "2026/12/21 12:26:43 extract.go:401: fetching 12 dirs, 12 chunks, 6 requests\n2026/12/21 12:26:45 extract.go:441: Region tiles 4552, result tile entries 3883\n2026/12/21 12:26:45 extract.go:450: fetching 3883 tiles, 138 chunks, 66 requests\n2026/12/21 12:26:45 extract.go:606: Completed in 2.964794592s with 4 download threads (1309.7028437647666 tiles/s).\n2026/12/21 12:26:45 extract.go:611: Extract required 75 total requests.\n2026/12/21 12:26:45 extract.go:612: Extract transferred 274 MB (overfetch 0.05) for an archive size of 261 MB"
+ },
+ {
+  "region": "sweden",
+  "name": "All of Sweden",
+  "maxzoom": 11,
+  "seconds": 4.5,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:26:49 extract.go:612: Extract transferred 799 MB (overfetch 0.05) ": 799000000.0
+  },
+  "cli": "2026/12/21 12:26:45 extract.go:401: fetching 20 dirs, 20 chunks, 9 requests\n2026/12/21 12:26:49 extract.go:441: Region tiles 17700, result tile entries 14159\n2026/12/21 12:26:49 extract.go:450: fetching 14159 tiles, 206 chunks, 81 requests\n2026/12/21 12:26:49 extract.go:606: Completed in 4.447603414s with 4 download threads (3183.5122029015315 tiles/s).\n2026/12/21 12:26:49 extract.go:611: Extract required 93 total requests.\n2026/12/21 12:26:49 extract.go:612: Extract transferred 799 MB (overfetch 0.05) for an archive size of 762 MB"
+ },
+ {
+  "region": "sweden",
+  "name": "All of Sweden",
+  "maxzoom": 12,
+  "seconds": 7.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:26:56 extract.go:612: Extract transferred 3.3 GB (overfetch 0.05) ": 3300000000.0
+  },
+  "cli": "2026/12/21 12:26:50 extract.go:401: fetching 40 dirs, 40 chunks, 14 requests\n2026/12/21 12:26:56 extract.go:441: Region tiles 70140, result tile entries 53723\n2026/12/21 12:26:56 extract.go:450: fetching 53723 tiles, 313 chunks, 85 requests\n2026/12/21 12:26:56 extract.go:606: Completed in 6.948495701s with 4 download threads (7731.601441984095 tiles/s).\n2026/12/21 12:26:56 extract.go:611: Extract required 102 total requests.\n2026/12/21 12:26:56 extract.go:612: Extract transferred 3.3 GB (overfetch 0.05) for an archive size of 3.2 GB"
+ },
+ {
+  "region": "kungsleden",
+  "name": "Kungsleden (Abisko–Hemavan) + Sarek",
+  "maxzoom": 10,
+  "seconds": 3.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:26:59 extract.go:612: Extract transferred 41 MB (overfetch 0.05) f": 41000000.0
+  },
+  "cli": "2026/12/21 12:26:57 extract.go:401: fetching 7 dirs, 7 chunks, 6 requests\n2026/12/21 12:26:59 extract.go:441: Region tiles 414, result tile entries 414\n2026/12/21 12:26:59 extract.go:450: fetching 414 tiles, 46 chunks, 36 requests\n2026/12/21 12:26:59 extract.go:606: Completed in 2.965606424s with 4 download threads (139.60044869256717 tiles/s).\n2026/12/21 12:26:59 extract.go:611: Extract required 45 total requests.\n2026/12/21 12:26:59 extract.go:612: Extract transferred 41 MB (overfetch 0.05) for an archive size of 39 MB"
+ },
+ {
+  "region": "kungsleden",
+  "name": "Kungsleden (Abisko–Hemavan) + Sarek",
+  "maxzoom": 11,
+  "seconds": 3.6,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:03 extract.go:612: Extract transferred 112 MB (overfetch 0.05) ": 112000000.0
+  },
+  "cli": "2026/12/21 12:27:00 extract.go:401: fetching 10 dirs, 10 chunks, 8 requests\n2026/12/21 12:27:03 extract.go:441: Region tiles 1532, result tile entries 1530\n2026/12/21 12:27:03 extract.go:450: fetching 1530 tiles, 74 chunks, 48 requests\n2026/12/21 12:27:03 extract.go:606: Completed in 3.621236894s with 4 download threads (422.50755820042855 tiles/s).\n2026/12/21 12:27:03 extract.go:611: Extract required 59 total requests.\n2026/12/21 12:27:03 extract.go:612: Extract transferred 112 MB (overfetch 0.05) for an archive size of 106 MB"
+ },
+ {
+  "region": "kungsleden",
+  "name": "Kungsleden (Abisko–Hemavan) + Sarek",
+  "maxzoom": 12,
+  "seconds": 4.7,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:07 extract.go:612: Extract transferred 449 MB (overfetch 0.05) ": 449000000.0
+  },
+  "cli": "2026/12/21 12:27:04 extract.go:401: fetching 15 dirs, 15 chunks, 11 requests\n2026/12/21 12:27:07 extract.go:441: Region tiles 5918, result tile entries 5871\n2026/12/21 12:27:07 extract.go:450: fetching 5871 tiles, 122 chunks, 54 requests\n2026/12/21 12:27:07 extract.go:606: Completed in 4.633043942s with 4 download threads (1267.2013810855528 tiles/s).\n2026/12/21 12:27:07 extract.go:611: Extract required 68 total requests.\n2026/12/21 12:27:07 extract.go:612: Extract transferred 449 MB (overfetch 0.05) for an archive size of 428 MB"
+ },
+ {
+  "region": "kebnekaise",
+  "name": "Abisko–Kebnekaise",
+  "maxzoom": 10,
+  "seconds": 3.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:10 extract.go:612: Extract transferred 6.5 MB (overfetch 0.05) ": 6500000.0
+  },
+  "cli": "2026/12/21 12:27:08 extract.go:401: fetching 5 dirs, 5 chunks, 5 requests\n2026/12/21 12:27:10 extract.go:441: Region tiles 59, result tile entries 59\n2026/12/21 12:27:10 extract.go:450: fetching 59 tiles, 18 chunks, 17 requests\n2026/12/21 12:27:10 extract.go:606: Completed in 3.016885212s with 4 download threads (19.556593605106855 tiles/s).\n2026/12/21 12:27:10 extract.go:611: Extract required 25 total requests.\n2026/12/21 12:27:10 extract.go:612: Extract transferred 6.5 MB (overfetch 0.05) for an archive size of 6.3 MB"
+ },
+ {
+  "region": "kebnekaise",
+  "name": "Abisko–Kebnekaise",
+  "maxzoom": 11,
+  "seconds": 3.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:13 extract.go:612: Extract transferred 15 MB (overfetch 0.05) f": 15000000.0
+  },
+  "cli": "2026/12/21 12:27:11 extract.go:401: fetching 6 dirs, 6 chunks, 6 requests\n2026/12/21 12:27:13 extract.go:441: Region tiles 176, result tile entries 176\n2026/12/21 12:27:13 extract.go:450: fetching 176 tiles, 29 chunks, 26 requests\n2026/12/21 12:27:13 extract.go:606: Completed in 2.953590974s with 4 download threads (59.58847950925572 tiles/s).\n2026/12/21 12:27:13 extract.go:611: Extract required 35 total requests.\n2026/12/21 12:27:13 extract.go:612: Extract transferred 15 MB (overfetch 0.05) for an archive size of 14 MB"
+ },
+ {
+  "region": "kebnekaise",
+  "name": "Abisko–Kebnekaise",
+  "maxzoom": 12,
+  "seconds": 3.5,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:17 extract.go:612: Extract transferred 53 MB (overfetch 0.05) f": 53000000.0
+  },
+  "cli": "2026/12/21 12:27:14 extract.go:401: fetching 7 dirs, 7 chunks, 7 requests\n2026/12/21 12:27:17 extract.go:441: Region tiles 618, result tile entries 618\n2026/12/21 12:27:17 extract.go:450: fetching 618 tiles, 47 chunks, 34 requests\n2026/12/21 12:27:17 extract.go:606: Completed in 3.498154142s with 4 download threads (176.6645948159555 tiles/s).\n2026/12/21 12:27:17 extract.go:611: Extract required 44 total requests.\n2026/12/21 12:27:17 extract.go:612: Extract transferred 53 MB (overfetch 0.05) for an archive size of 51 MB"
+ },
+ {
+  "region": "sarek",
+  "name": "Sarek + Padjelanta",
+  "maxzoom": 10,
+  "seconds": 2.9,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:20 extract.go:612: Extract transferred 8.6 MB (overfetch 0.05) ": 8600000.0
+  },
+  "cli": "2026/12/21 12:27:18 extract.go:401: fetching 5 dirs, 5 chunks, 5 requests\n2026/12/21 12:27:20 extract.go:441: Region tiles 79, result tile entries 79\n2026/12/21 12:27:20 extract.go:450: fetching 79 tiles, 20 chunks, 18 requests\n2026/12/21 12:27:20 extract.go:606: Completed in 2.858071417s with 4 download threads (27.64101542752241 tiles/s).\n2026/12/21 12:27:20 extract.go:611: Extract required 26 total requests.\n2026/12/21 12:27:20 extract.go:612: Extract transferred 8.6 MB (overfetch 0.05) for an archive size of 8.3 MB"
+ },
+ {
+  "region": "sarek",
+  "name": "Sarek + Padjelanta",
+  "maxzoom": 11,
+  "seconds": 2.8,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:23 extract.go:612: Extract transferred 21 MB (overfetch 0.05) f": 21000000.0
+  },
+  "cli": "2026/12/21 12:27:21 extract.go:401: fetching 6 dirs, 6 chunks, 6 requests\n2026/12/21 12:27:23 extract.go:441: Region tiles 259, result tile entries 259\n2026/12/21 12:27:23 extract.go:450: fetching 259 tiles, 28 chunks, 23 requests\n2026/12/21 12:27:23 extract.go:606: Completed in 2.808821844s with 4 download threads (92.20947678703749 tiles/s).\n2026/12/21 12:27:23 extract.go:611: Extract required 32 total requests.\n2026/12/21 12:27:23 extract.go:612: Extract transferred 21 MB (overfetch 0.05) for an archive size of 20 MB"
+ },
+ {
+  "region": "sarek",
+  "name": "Sarek + Padjelanta",
+  "maxzoom": 12,
+  "seconds": 3.7,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:26 extract.go:612: Extract transferred 81 MB (overfetch 0.05) f": 81000000.0
+  },
+  "cli": "2026/12/21 12:27:23 extract.go:401: fetching 8 dirs, 8 chunks, 8 requests\n2026/12/21 12:27:26 extract.go:441: Region tiles 979, result tile entries 979\n2026/12/21 12:27:26 extract.go:450: fetching 979 tiles, 36 chunks, 25 requests\n2026/12/21 12:27:26 extract.go:606: Completed in 3.661483612s with 4 download threads (267.377947576679 tiles/s).\n2026/12/21 12:27:26 extract.go:611: Extract required 36 total requests.\n2026/12/21 12:27:26 extract.go:612: Extract transferred 81 MB (overfetch 0.05) for an archive size of 78 MB"
+ },
+ {
+  "region": "jamtland",
+  "name": "Jämtland mountains (Åre, Sylarna)",
+  "maxzoom": 10,
+  "seconds": 2.5,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:29 extract.go:612: Extract transferred 8.9 MB (overfetch 0.05) ": 8900000.0
+  },
+  "cli": "2026/12/21 12:27:27 extract.go:401: fetching 5 dirs, 5 chunks, 5 requests\n2026/12/21 12:27:29 extract.go:441: Region tiles 80, result tile entries 80\n2026/12/21 12:27:29 extract.go:450: fetching 80 tiles, 19 chunks, 17 requests\n2026/12/21 12:27:29 extract.go:606: Completed in 2.48083996s with 4 download threads (32.24714157709257 tiles/s).\n2026/12/21 12:27:29 extract.go:611: Extract required 25 total requests.\n2026/12/21 12:27:29 extract.go:612: Extract transferred 8.9 MB (overfetch 0.05) for an archive size of 8.5 MB"
+ },
+ {
+  "region": "jamtland",
+  "name": "Jämtland mountains (Åre, Sylarna)",
+  "maxzoom": 11,
+  "seconds": 2.8,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:32 extract.go:612: Extract transferred 21 MB (overfetch 0.05) f": 21000000.0
+  },
+  "cli": "2026/12/21 12:27:30 extract.go:401: fetching 7 dirs, 7 chunks, 6 requests\n2026/12/21 12:27:32 extract.go:441: Region tiles 262, result tile entries 262\n2026/12/21 12:27:32 extract.go:450: fetching 262 tiles, 29 chunks, 23 requests\n2026/12/21 12:27:32 extract.go:606: Completed in 2.782470112s with 4 download threads (94.16093683709083 tiles/s).\n2026/12/21 12:27:32 extract.go:611: Extract required 32 total requests.\n2026/12/21 12:27:32 extract.go:612: Extract transferred 21 MB (overfetch 0.05) for an archive size of 20 MB"
+ },
+ {
+  "region": "jamtland",
+  "name": "Jämtland mountains (Åre, Sylarna)",
+  "maxzoom": 12,
+  "seconds": 3.4,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:35 extract.go:612: Extract transferred 74 MB (overfetch 0.05) f": 74000000.0
+  },
+  "cli": "2026/12/21 12:27:33 extract.go:401: fetching 8 dirs, 8 chunks, 7 requests\n2026/12/21 12:27:35 extract.go:441: Region tiles 912, result tile entries 912\n2026/12/21 12:27:35 extract.go:450: fetching 912 tiles, 60 chunks, 39 requests\n2026/12/21 12:27:35 extract.go:606: Completed in 3.390818444s with 4 download threads (268.96160721811606 tiles/s).\n2026/12/21 12:27:35 extract.go:611: Extract required 49 total requests.\n2026/12/21 12:27:35 extract.go:612: Extract transferred 74 MB (overfetch 0.05) for an archive size of 70 MB"
+ },
+ {
+  "region": "harjedalen",
+  "name": "Härjedalen (Funäsdalen, Grövelsjön)",
+  "maxzoom": 10,
+  "seconds": 2.7,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:38 extract.go:612: Extract transferred 7.3 MB (overfetch 0.05) ": 7300000.0
+  },
+  "cli": "2026/12/21 12:27:36 extract.go:401: fetching 5 dirs, 5 chunks, 5 requests\n2026/12/21 12:27:38 extract.go:441: Region tiles 70, result tile entries 70\n2026/12/21 12:27:38 extract.go:450: fetching 70 tiles, 17 chunks, 15 requests\n2026/12/21 12:27:38 extract.go:606: Completed in 2.636281676s with 4 download threads (26.55254870810346 tiles/s).\n2026/12/21 12:27:38 extract.go:611: Extract required 23 total requests.\n2026/12/21 12:27:38 extract.go:612: Extract transferred 7.3 MB (overfetch 0.05) for an archive size of 6.9 MB"
+ },
+ {
+  "region": "harjedalen",
+  "name": "Härjedalen (Funäsdalen, Grövelsjön)",
+  "maxzoom": 11,
+  "seconds": 2.9,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:41 extract.go:612: Extract transferred 17 MB (overfetch 0.05) f": 17000000.0
+  },
+  "cli": "2026/12/21 12:27:39 extract.go:401: fetching 6 dirs, 6 chunks, 6 requests\n2026/12/21 12:27:41 extract.go:441: Region tiles 224, result tile entries 224\n2026/12/21 12:27:41 extract.go:450: fetching 224 tiles, 28 chunks, 22 requests\n2026/12/21 12:27:41 extract.go:606: Completed in 2.843872131s with 4 download threads (78.76584522970435 tiles/s).\n2026/12/21 12:27:41 extract.go:611: Extract required 31 total requests.\n2026/12/21 12:27:41 extract.go:612: Extract transferred 17 MB (overfetch 0.05) for an archive size of 16 MB"
+ },
+ {
+  "region": "harjedalen",
+  "name": "Härjedalen (Funäsdalen, Grövelsjön)",
+  "maxzoom": 12,
+  "seconds": 3.4,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:44 extract.go:612: Extract transferred 61 MB (overfetch 0.05) f": 61000000.0
+  },
+  "cli": "2026/12/21 12:27:41 extract.go:401: fetching 7 dirs, 7 chunks, 7 requests\n2026/12/21 12:27:44 extract.go:441: Region tiles 784, result tile entries 784\n2026/12/21 12:27:44 extract.go:450: fetching 784 tiles, 52 chunks, 33 requests\n2026/12/21 12:27:44 extract.go:606: Completed in 3.419000226s with 4 download threads (229.30679366453734 tiles/s).\n2026/12/21 12:27:44 extract.go:611: Extract required 43 total requests.\n2026/12/21 12:27:44 extract.go:612: Extract transferred 61 MB (overfetch 0.05) for an archive size of 58 MB"
+ },
+ {
+  "region": "hogakusten",
+  "name": "High Coast trail",
+  "maxzoom": 10,
+  "seconds": 2.5,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:47 extract.go:612: Extract transferred 3.4 MB (overfetch 0.05) ": 3400000.0
+  },
+  "cli": "2026/12/21 12:27:45 extract.go:401: fetching 5 dirs, 5 chunks, 5 requests\n2026/12/21 12:27:47 extract.go:441: Region tiles 47, result tile entries 44\n2026/12/21 12:27:47 extract.go:450: fetching 44 tiles, 19 chunks, 18 requests\n2026/12/21 12:27:47 extract.go:606: Completed in 2.497885463s with 4 download threads (17.614898371019997 tiles/s).\n2026/12/21 12:27:47 extract.go:611: Extract required 26 total requests.\n2026/12/21 12:27:47 extract.go:612: Extract transferred 3.4 MB (overfetch 0.05) for an archive size of 3.4 MB"
+ },
+ {
+  "region": "hogakusten",
+  "name": "High Coast trail",
+  "maxzoom": 11,
+  "seconds": 3.0,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:50 extract.go:612: Extract transferred 5.8 MB (overfetch 0.05) ": 5800000.0
+  },
+  "cli": "2026/12/21 12:27:47 extract.go:401: fetching 6 dirs, 6 chunks, 6 requests\n2026/12/21 12:27:50 extract.go:441: Region tiles 111, result tile entries 98\n2026/12/21 12:27:50 extract.go:450: fetching 98 tiles, 28 chunks, 25 requests\n2026/12/21 12:27:50 extract.go:606: Completed in 2.991514619s with 4 download threads (32.75932413274322 tiles/s).\n2026/12/21 12:27:50 extract.go:611: Extract required 34 total requests.\n2026/12/21 12:27:50 extract.go:612: Extract transferred 5.8 MB (overfetch 0.05) for an archive size of 5.6 MB"
+ },
+ {
+  "region": "hogakusten",
+  "name": "High Coast trail",
+  "maxzoom": 12,
+  "seconds": 3.3,
+  "exit": 0,
+  "bytes": {
+   "2026/12/21 12:27:53 extract.go:612: Extract transferred 16 MB (overfetch 0.05) f": 16000000.0
+  },
+  "cli": "2026/12/21 12:27:50 extract.go:401: fetching 7 dirs, 7 chunks, 7 requests\n2026/12/21 12:27:53 extract.go:441: Region tiles 351, result tile entries 269\n2026/12/21 12:27:53 extract.go:450: fetching 269 tiles, 38 chunks, 32 requests\n2026/12/21 12:27:53 extract.go:606: Completed in 3.31706518s with 4 download threads (81.0957813678789 tiles/s).\n2026/12/21 12:27:53 extract.go:611: Extract required 42 total requests.\n2026/12/21 12:27:53 extract.go:612: Extract transferred 16 MB (overfetch 0.05) for an archive size of 15 MB"
+ }
+]
