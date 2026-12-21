@@ -124,7 +124,12 @@ export function createSync({ inner, remote, meta, uid, toIso = (x) => new Date(x
         }
         if (L && (!M || M.dirty)) {                         // new or changed here
           if (s === 'routes') {
-            if ((await pushRoute(L, C ?? null)) === 'conflict') await keepBoth(L, C ?? (await remote.header(s, id)));
+            if ((await pushRoute(L, C ?? null)) === 'conflict') {
+              const H = C ?? (await remote.header(s, id));
+              // Refused with nothing in the cloud: not a conflict (e.g. no profile yet). Keep it here, retry later.
+              if (!H) throw Object.assign(new Error('write refused'), { code: 'permission-denied' });
+              await keepBoth(L, H);
+            }
           } else {
             await pushSimple(s, L, C ?? null);              // folders and points: the last edit wins
           }

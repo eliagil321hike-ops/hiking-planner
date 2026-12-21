@@ -3,7 +3,7 @@
 name: Firestore rules tests
 on:
   push:
-    paths: ["firebase/**", ".github/workflows/rules.yml", "site/sync.js", "site/cloud-remote.js", "site/cloud-codec.js", "site/library-store.js"]
+    paths: ["firebase/**", ".github/workflows/rules.yml", "site/sync.js", "site/cloud-remote.js", "site/cloud-codec.js", "site/library-store.js", "site/cloud.js", "scripts/cloud_e2e.py"]
   workflow_dispatch:
 jobs:
   rules:
@@ -24,3 +24,29 @@ jobs:
           npm ls --depth=0
       - name: Rules tests (emulator)
         run: cd firebase && npx firebase --version && npm test
+  e2e:
+    # Accounts end to end in Chromium: two devices of one account plus a stranger, on the Auth + Firestore emulators.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          cd firebase && npm install --no-audit --no-fund
+          pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
+      - name: Accounts e2e (emulators)
+        run: cd firebase && npx firebase emulators:exec --only auth,firestore --project demo-topo3d "python3 ../scripts/cloud_e2e.py ../docs/a2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloud-e2e
+          path: docs/a2
