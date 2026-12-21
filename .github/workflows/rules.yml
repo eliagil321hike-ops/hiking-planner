@@ -26,7 +26,7 @@ jobs:
         run: cd firebase && npx firebase --version && npm test
   e2e:
     # Accounts end to end in Chromium: two devices of one account plus a stranger, on the Auth + Firestore emulators.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # Playwright has no Chromium build for ubuntu-latest (26.04) yet
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -42,7 +42,7 @@ jobs:
       - name: Install
         run: |
           cd firebase && npm install --no-audit --no-fund
-          pip install playwright==1.57.0 && python -m playwright install --with-deps chromium
+          pip install playwright==1.66.1 && python -m playwright install --with-deps chromium
       - name: Accounts e2e (emulators)
         run: cd firebase && npx firebase emulators:exec --only auth,firestore --project demo-topo3d "python3 ../scripts/cloud_e2e.py ../docs/a2"
       - uses: actions/upload-artifact@v4
