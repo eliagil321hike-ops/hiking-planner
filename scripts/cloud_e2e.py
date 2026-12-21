@@ -11,6 +11,7 @@ Writes OUT_DIR/cloud-e2e.json and screenshots.
 import functools
 import http.server
 import json
+import re
 import shutil
 import socketserver
 import sys
@@ -44,8 +45,10 @@ def seed_counter():
 def serve_site():
     tmp = Path(tempfile.mkdtemp()) / "site"
     shutil.copytree(ROOT / "site", tmp)
-    (tmp / "cloud-config.js").write_text((ROOT / "site/cloud-config.js").read_text().replace(
-        "firebase: null,", f"firebase: {{ apiKey: 'demo-key', authDomain: '{PROJECT}.firebaseapp.com', projectId: '{PROJECT}', appId: 'demo-app' }},"))
+    cfg, n = re.subn(r"^  firebase: .*,$", f"  firebase: {{ apiKey: 'demo-key', authDomain: '{PROJECT}.firebaseapp.com', projectId: '{PROJECT}', appId: 'demo-app' }},",
+                     (ROOT / "site/cloud-config.js").read_text(), flags=re.M)
+    assert n == 1, "site/cloud-config.js: expected one `firebase:` line"
+    (tmp / "cloud-config.js").write_text(cfg)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
     handler.log_message = lambda *a: None
     srv = socketserver.ThreadingTCPServer(("127.0.0.1", 8765), handler)
