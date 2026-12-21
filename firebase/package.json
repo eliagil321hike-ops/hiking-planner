@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Firestore security rules and their tests (Firebase emulator). Not part of the site.",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-topo3d \"node --test tests/*.test.mjs\""
+    "test": "firebase emulators:exec --only firestore --project demo-topo3d \"node --test --test-concurrency=1 tests/*.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",

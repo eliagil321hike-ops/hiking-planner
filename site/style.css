@@ -995,3 +995,24 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 .off-err { margin: 6px 0 0; font-size: 12px; color: #b3261e; }
 .off-prog { grid-column: 1 / -1; height: 6px; background: var(--c-light); border-radius: 3px; overflow: hidden; }
 .off-prog i { display: block; height: 100%; background: var(--c-turq); transition: width .3s; }
+
+/* A2 (D-089): account button and menu */
+.acc-btn { padding: 0; display: grid; place-items: center; }
+.acc-btn .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.acc-btn.acc-on { padding: 0; overflow: hidden; }
+.acc-avatar { border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; flex: none; }
+.acc-initial { background: var(--c-turq); color: #fff; font: 700 15px var(--font); }
+.acc-menu { width: min(320px, calc(100vw - 2 * var(--edge))); }
+.acc-text { margin: 10px 0; font-size: 13.5px; color: var(--c-body); line-height: 1.45; }
+.acc-small { margin: 8px 0 0; font-size: 11.5px; color: var(--c-sec); line-height: 1.4; }
+.acc-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 42px; border: 1px solid var(--c-light);
+  border-radius: 21px; background: #fff; color: var(--c-dark); font: 600 14px var(--font); cursor: pointer; }
+.acc-google:disabled { opacity: .6; cursor: default; }
+.acc-user { display: flex; gap: 10px; align-items: center; margin: 10px 0 6px; }
+.acc-user b { display: block; font: 700 14px var(--font); color: var(--c-dark); }
+.acc-user small { display: block; font-size: 12px; color: var(--c-sec); direction: ltr; text-align: end; }
+.acc-status { margin: 4px 0 10px; font: 500 13px var(--font); color: var(--c-turq); }
+.acc-status.acc-error { color: #b3261e; }
+.acc-status.acc-offline { color: #9a5a12; }
+.acc-menu .btn { width: 100%; margin-top: 6px; }
+.acc-menu .btn.danger { color: #b3261e; }

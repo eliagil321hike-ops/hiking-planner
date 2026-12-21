@@ -26,7 +26,8 @@ import { initLibrary } from './library.js';
 import { initMarkers } from './markers.js';
 import { initDays } from './days.js';
 import { initView } from './view.js';
-import { initRouteTrail } from './route-trail.js';   // item 18: the trail inside the route line
+import { initRouteTrail } from './route-trail.js';
+import { initCloud } from './cloud.js';   // item 18: the trail inside the route line
 
 const BUILD = '__BUILD__'; // replaced by CI (scripts/stamp_build.sh) with the commit id
 const perf = createPerf();
@@ -164,6 +165,7 @@ const menus = initMenus(ctx);
 ctx.menus = menus;
 initLibrary(ctx);   // My Routes (D-056)
 initMarkers(ctx);   // personal points + route marks (D-064)
+initCloud(ctx);     // A2 (D-089): accounts + sync of My Routes, folders and points (after library and markers)
 initDays(ctx);      // day split (D-065)
 initRouteTrail(ctx);   // item 18 (2026-12-13): the map trail drawn inside the route / day lines
 initView(ctx);      // view mode (D-066), after initDays: it follows the route figures after the days screen
