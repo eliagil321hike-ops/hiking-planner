@@ -1,0 +1,128 @@
+[
+ {
+  "region": "sweden",
+  "name": "All of Sweden",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "sweden",
+  "name": "All of Sweden",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "kungsleden",
+  "name": "Kungsleden (Abisko–Hemavan) + Sarek",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "kungsleden",
+  "name": "Kungsleden (Abisko–Hemavan) + Sarek",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "kebnekaise",
+  "name": "Abisko–Kebnekaise",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "kebnekaise",
+  "name": "Abisko–Kebnekaise",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "sarek",
+  "name": "Sarek + Padjelanta",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "sarek",
+  "name": "Sarek + Padjelanta",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "jamtland",
+  "name": "Jämtland mountains (Åre, Sylarna)",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "jamtland",
+  "name": "Jämtland mountains (Åre, Sylarna)",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "harjedalen",
+  "name": "Härjedalen (Funäsdalen, Grövelsjön)",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "harjedalen",
+  "name": "Härjedalen (Funäsdalen, Grövelsjön)",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "hogakusten",
+  "name": "High Coast trail",
+  "maxzoom": 13,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ },
+ {
+  "region": "hogakusten",
+  "name": "High Coast trail",
+  "maxzoom": 14,
+  "seconds": 0.0,
+  "exit": 1,
+  "bytes": {},
+  "cli": "2026/12/21 12:05:47 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+ }
+]
