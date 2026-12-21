@@ -161,6 +161,9 @@ def main(apk, out):
         adb("shell", "input", "keyevent", "4")   # closes the share sheet
         time.sleep(2)
         res["gpxShare"]["appStillRunning"] = bool(adb("shell", "pidof", PKG, check=False).strip())
+        # A2 (D-089): the native Google sign-in plugin is there and the account button shows (no Google account on the emulator)
+        res["account"] = p.js("""({ plugin: !!Capacitor.Plugins.FirebaseAuthentication && Capacitor.isPluginAvailable('FirebaseAuthentication'),
+            button: !document.getElementById('btn-account').hidden, configured: window.__topo3d.ctx.results.cloud.configured })""")
         res["offline"] = offline_check(p, out)
     except Exception as e:  # keep what we have
         res["error"] = str(e)
