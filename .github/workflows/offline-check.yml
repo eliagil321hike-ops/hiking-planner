@@ -1,0 +1,64 @@
+# A3 spike on branch a1-app (nothing is deployed): how big are offline packs for Sweden?
+# Base map = our own OpenMapTiles-schema vector tiles (planetiler, the same schema as OpenFreeMap, so the site's style
+# keeps working), DEM = Mapterhorn (terrarium, the site's current DEM). Sizes per region pack, build times, and the
+# DEM's attribution entries. Results to docs/offline/ on the branch.
+name: Offline packs check
+on:
+  workflow_dispatch:
+  push:
+    branches: ["a1-app"]
+    paths: [".github/workflows/offline-check.yml", "scripts/offline_check/**"]
+jobs:
+  sizes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tools (pmtiles CLI, planetiler)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" docs/offline
+          URL=$(gh api repos/protomaps/go-pmtiles/releases/latest --jq '.assets[]|select(.name|test("Linux_x86_64.tar.gz$")).browser_download_url')
+          curl -sSL "$URL" | tar -xz -C "$RUNNER_TEMP/bin" pmtiles
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          PT=$(gh api repos/onthegomap/planetiler/releases/latest --jq '.assets[]|select(.name=="planetiler.jar").browser_download_url')
+          curl -sSL -o "$RUNNER_TEMP/planetiler.jar" "$PT"
+          { echo "pmtiles: $URL"; echo "planetiler: $PT"; } | tee docs/offline/tools.txt
+      - name: DEM (Mapterhorn) – header, attribution, sizes per region (dry run, nothing downloaded in full)
+        run: |
+          curl -sS https://download.mapterhorn.com/attribution.json -o docs/offline/mapterhorn-attribution.json || echo "attribution.json failed"
+          "$RUNNER_TEMP/bin/pmtiles" show https://download.mapterhorn.com/planet.pmtiles 2>&1 | tee docs/offline/dem-header.txt
+          python3 scripts/offline_check/extract_sizes.py https://download.mapterhorn.com/planet.pmtiles scripts/offline_check/regions.json docs/offline/dem-sizes.json 12,13,14
+      - name: Base map – planetiler, Sweden, z0–14 (OpenMapTiles schema)
+        run: |
+          cd "$RUNNER_TEMP"
+          /usr/bin/time -f "planetiler sweden: %e s, max %M KB" java -Xmx12g -jar planetiler.jar --area=sweden --download \
+            --output=sweden.pmtiles --maxzoom=14 --nodemap-type=array --storage=mmap 2>&1 | tail -25 | tee "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
+          ls -l sweden.pmtiles | tee -a "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
+      - name: Base map sizes per region + a real extract of one pack
+        run: |
+          python3 scripts/offline_check/extract_sizes.py "$RUNNER_TEMP/sweden.pmtiles" scripts/offline_check/regions.json docs/offline/base-sizes.json 13,14
+          /usr/bin/time -f "real DEM extract kebnekaise z0-12: %e s" pmtiles extract https://download.mapterhorn.com/planet.pmtiles "$RUNNER_TEMP/keb-dem.pmtiles" --bbox=17.8,67.7,19.2,68.5 --maxzoom=12 2>&1 | tail -3 | tee docs/offline/real-extract.txt
+          ls -l "$RUNNER_TEMP/keb-dem.pmtiles" | tee -a docs/offline/real-extract.txt
+          pmtiles show "$RUNNER_TEMP/sweden.pmtiles" | head -30 > docs/offline/base-header.txt
+          pmtiles show "$RUNNER_TEMP/sweden.pmtiles" --metadata | head -c 4000 > docs/offline/base-metadata.json || true
+      - name: Summary
+        if: always()
+        run: python3 scripts/offline_check/summary.py docs/offline | tee docs/offline/summary.md
+      - name: Keep the results on the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/offline && git diff --cached --quiet && exit 0
+          git stash
+          git pull --rebase origin ${GITHUB_REF_NAME}
+          git checkout stash@{0} -- docs/offline
+          git commit -m "Offline packs check results (run ${{ github.run_number }})" && git push origin HEAD:${GITHUB_REF_NAME}
