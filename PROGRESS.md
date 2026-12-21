@@ -1,5 +1,15 @@
 # PROGRESS
 
+## A2 accounts and sync between devices (D-089, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
+- Owner set up the Firebase project topo3d-hiking (Spark): Google sign-in, consent screen in production with the
+  site's domain and privacy page, Firestore me-west1 with the rules and meta/userCount. Web app registered; config in
+  site/cloud-config.js. Android sign-in waits for google-services.json.
+- Checked (CI "Firestore rules tests", run 50831064522): rules + emulator sync 25/25; browser e2e 9/9 (route saved
+  before sign-in moves into the account; device B gets routes, folder and point; rename on B reaches A; a second
+  account sees nothing; sign-out returns to the device library). Unit tests 112/112.
+- Fixed on the way: a refused first write was taken for a conflict and duplicated the route; the signed-in account
+  button had zero width (its initial was hidden as a toolbar label); account button placed in the phone layout.
+
 ## A3 offline region packs for Sweden in the Android app (D-088, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
 - Owner chose: region packs, DEM as today (z12), files in GitHub Releases. Packs built by offline-packs.yml (run
   50805425038) into release offline-sweden-1: Kungsleden+Sarek 544 MB, Jämtland 115 MB, Härjedalen 95 MB, High Coast

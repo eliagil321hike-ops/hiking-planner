@@ -1228,3 +1228,27 @@ Only the listed items changed. Route building, routing, day-split logic, library
   site/offline/packs.json, tests/offline.test.mjs, app …/PMTiles.java, OfflineStore.java, PackWebViewClient.java,
   OfflinePacksPlugin.java, scripts/offline_packs/*, .github/workflows/offline-packs.yml.
 
+
+## D-089 Accounts and sync between devices (A2), 2026-12-21
+- Owner (2026-12-21): the owner plus up to 10 friends ("ב"), Google sign-in only ("א"). Firebase project
+  `topo3d-hiking` on the free Spark plan (no billing account), Firestore in me-west1 (Tel Aviv), production rules.
+- Local first: IndexedDB stays the source of truth; the app works the same signed out and offline. Signing in copies
+  the device's own library into the account (re-stamped, not deleted). Sign-out returns to the device's library.
+- Firestore layout (firebase/firestore.rules): `meta/userCount {count}` (created once by the owner, int), `users/{uid}`
+  profile created in the same batch as count + 1 (cap 10, maxUsers() in the rules = CLOUD.maxUsers), and per user
+  `routes/{id}` header + `chunks/{i}` (gzip JSON ≤ 700 kB each, ≤ 12, compare-and-set on `rev`), `folders`, `points`.
+  Each user reads and writes only their own documents. Account deletion removes the cloud data and the profile (count − 1).
+- Conflicts: routes changed on two devices keep both (the device's copy is saved as "… (עותק מהמכשיר)"); folders and
+  points: the last edit wins; an edit wins over a delete. A write refused with nothing in the cloud (no profile yet)
+  is an error kept for the next run, not a conflict.
+- Web: `signInWithPopup` (Google). Android: `@capacitor-firebase/authentication` with skipNativeAuth + the web SDK's
+  `signInWithCredential` (needs google-services.json and the release key's SHA-1/SHA-256 in the Firebase project).
+- Firebase JS SDK 12.19.0 from www.gstatic.com, loaded only when the account button is used or a user is remembered.
+  The web config in site/cloud-config.js is public by design; the rules are the protection. No analytics
+  (measurementId left out). Privacy policy site/privacy.html (required by the Google consent screen in production).
+- Tests: tests/sync.test.mjs (engine, in memory), firebase/tests (rules + engine on the Firestore emulator),
+  scripts/cloud_e2e.py (Chromium, Auth + Firestore emulators: two devices of one account and a stranger), all in
+  `.github/workflows/rules.yml`.
+- New: site/cloud.js, cloud-config.js, cloud-codec.js, cloud-remote.js, sync.js, privacy.html, firebase/*,
+  scripts/cloud_e2e.py. Touched: site/library.js (setStore), index.html (button + menu), menus.js, app.js, i18n.js,
+  style.css.

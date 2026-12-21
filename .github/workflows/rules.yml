@@ -3,7 +3,7 @@
 name: Firestore rules tests
 on:
   push:
-    paths: ["firebase/**", ".github/workflows/rules.yml", "site/sync.js", "site/cloud-remote.js", "site/cloud-codec.js", "site/library-store.js", "site/cloud.js", "scripts/cloud_e2e.py"]
+    paths: ["firebase/**", ".github/workflows/rules.yml", "site/sync.js", "site/cloud-remote.js", "site/cloud-codec.js", "site/library-store.js", "site/cloud.js", "site/cloud-config.js", "site/index.html", "site/style.css", "scripts/cloud_e2e.py"]
   workflow_dispatch:
 jobs:
   rules:

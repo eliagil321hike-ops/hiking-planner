@@ -129,6 +129,16 @@ free Sentinel-2 (EOX) imagery is shown.
 - The files live in the app's private storage; deleting a pack in the screen frees the space. Uninstalling the app
   deletes them too.
 
+## Accounts and sync (A2, D-089)
+- The account button (toolbar) signs in with Google; routes, folders and marked points then sync between the user's
+  devices. Without signing in everything stays on the device as before. At most 10 accounts.
+- Firebase project `topo3d-hiking` (Spark plan, no billing). One-time console setup: Authentication → Google enabled,
+  authorized domain `eliagil321hike-ops.github.io`; Firestore (me-west1) with the rules from `firebase/firestore.rules`
+  pasted in Rules, and the document `meta/userCount` with `count` = 0 (int64). After a change to the rules, paste them again.
+- Web config: `site/cloud-config.js` (public). Android: `app/android/app/google-services.json` and the release key's
+  SHA-1 and SHA-256 registered in Project settings → Your apps.
+- Tests: `cd firebase && npm test` (emulator), browser e2e `scripts/cloud_e2e.py`; both run in the Firestore rules workflow.
+
 ## Attribution
 © OpenMapTiles · © OpenStreetMap contributors · OpenFreeMap · Mapterhorn (Israel: isr10, ASTER GDEM courtesy of
 METI and NASA processed by 4cast LTD; global: Copernicus GLO-30) · satellite: Esri and its partners /
