@@ -73,13 +73,18 @@ def sign_in(page, email, name, existing=False):
         page.click("#menu-account [data-act=signin]")
     p = pop.value
     p.wait_for_load_state()
-    if existing:
-        p.get_by_text(email).first.click()
-    else:
-        p.get_by_text("Add new account").click()
-        p.fill("#email-input", email)
-        p.fill("#display-name-input", name)
-        p.get_by_text("Sign in with Google.com").click()
+    try:
+        if existing:
+            p.get_by_text(email).first.click()
+        else:
+            p.click("#add-account-button")
+            p.fill("#email-input", email)
+            p.fill("#display-name-input", name)
+            p.click("#sign-in")
+    except Exception:
+        print("sign-in window:", p.url, p.title(), p.inner_text("body")[:600], flush=True)
+        p.screenshot(path=str(OUT / f"signin-window-{name}.png"))
+        raise
     page.wait_for_function("window.__topo3d.ctx.results.cloud.signedIn", timeout=30_000)
 
 
