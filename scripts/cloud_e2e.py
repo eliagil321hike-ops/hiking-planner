@@ -68,6 +68,11 @@ def open_app(ctx, url):
 
 
 def sign_in(page, email, name, existing=False):
+    if not page.is_visible("#btn-account"):
+        print("account button:", page.evaluate("""(() => { const e = document.getElementById('btn-account'), r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+          return { hidden: e.hidden, box: [r.x, r.y, r.width, r.height], display: cs.display, html: e.innerHTML.length,
+                   parent: getComputedStyle(e.parentElement).display, cols: getComputedStyle(e.parentElement).gridTemplateAreas }; })()"""), flush=True)
+        page.screenshot(path=str(OUT / f"no-account-button-{name}.png"))
     page.click("#btn-account")
     with page.expect_popup() as pop:
         page.click("#menu-account [data-act=signin]")
