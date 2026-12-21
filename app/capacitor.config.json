@@ -16,6 +16,12 @@
       "insetsHandling": "native",
       "style": "LIGHT",
       "hidden": false
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
     }
   },
   "backgroundColor": "#F3F6F8"
