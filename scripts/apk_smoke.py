@@ -182,6 +182,14 @@ def offline_check(p, out):
     the map, DEM and kept files are served from the phone. Writes <out>/emulator-offline*.png."""
     r = {}
     try:
+        # an earlier step (location dialog, share sheet) can leave the app closed: start it again for this check
+        if not adb("shell", "pidof", PKG, check=False).strip():
+            r["restarted"] = True
+            adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+            time.sleep(25)
+            p.connect()
+            p.wait("!!window.__topo3d?.map?.loaded?.()", 150)
+            time.sleep(5)
         r["opened"] = p.js("window.__topo3d.ctx.offline?.open?.().then(() => window.__topo3d.results.offline.catalog)")
         p.js("document.getElementById('status').hidden = true")
         time.sleep(3)
