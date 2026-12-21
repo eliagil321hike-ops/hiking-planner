@@ -1,19 +1,26 @@
-Planetiler 0.11.2, OpenMapTiles profile
-Building sweden.pmtiles
-[33m0:00:01 WAR Bounds not found in header for sweden.osm.pbf and --bounds not provided, parsing bounds from nodes[0m
-0:00:01 [osm_bounds] Starting...
-WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::invokeCleaner has been called by com.onthegomap.planetiler.util.ByteBufferUtil (file:/home/runner/work/_temp/planetiler.jar)
-WARNING: Please consider reporting this to the maintainers of class com.onthegomap.planetiler.util.ByteBufferUtil
-WARNING: sun.misc.Unsafe::invokeCleaner will be removed in a future release
-0:00:02 [natural_earth] Downloading 22 files (40MB) from naciscdn.org then processing
-0:00:11 [osm_bounds]  nodes: [32m[ 143M  14M/s ][0m ways: [    0    0/s ] rels: [    0    0/s ]
-    cpus: [34m3.3[0m gc:  2% heap: 644M/12G postGC: [34m79M[0m
-    read( 4%) ->    (7/10) -> process(87% 87% 87%)
-0:00:17 [osm_bounds] Finished in 17s cpu:53s avg:3.2
-0:00:17 Downloading pre-computed tile weights from https://raw.githubusercontent.com/onthegomap/planetiler/main/layerstats/top_osm_tiles.tsv.gz to data/tile_weights.tsv.gz
-[31mERROR Not enough disk space on / (/dev/mapper/cow-root) for temporary files while reading the sources: needs about 116GB, 94GB free. Free up space on that disk, or:
-  - write temporary files to another disk with --tmpdir=<dir>
-  - use --compress-temp for smaller temporary files[0m
-Command exited with non-zero status 1
-planetiler sweden: 20.56 s, max 1952832 KB
+
+Finished in 10m13s cpu:38m24s gc:14s avg:3.8
+	stage        time    cpu   avg cores
+	sources       48s  2m59s   3.7
+	osm_pass1     24s  1m23s   3.5
+	osm_pass2   5m48s  22m4s   3.8
+	ne_lakes       0s     0s
+	boundaries   0.1s   0.2s   2.9
+	agg_stop       0s     0s
+	sort          16s    51s   3.2
+	archive     2m53s    11m   3.8
+
+Acknowledgments
+Generated vector tiles are produced work of OpenStreetMap data.
+Such tiles are reusable under CC-BY license granted by OpenMapTiles team:
+- https://github.com/openmaptiles/openmaptiles/#license
+Maps made with these vector tiles must display a visible credit:
+- © OpenMapTiles © OpenStreetMap contributors
+Thanks to all free, open source software developers and Open Data Contributors!
+Questions or issues: https://github.com/onthegomap/planetiler
+Support planetiler development: https://github.com/sponsors/onthegomap
+
+Wrote sweden.pmtiles (1.7GB, 937,815 tiles). View it on https://pmtiles.io
+
+planetiler sweden: 615.20 s, max 8881276 KB
+-rw-r--r-- 1 runner runner 1763525865 Dec 21 12:39 sweden.pmtiles

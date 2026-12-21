@@ -1,1 +1,25 @@
-2026/12/21 12:24:31 main.go:140: Failed to show archive, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory
+pmtiles spec version: 3
+tile type: mvt
+bounds: (long: 10.500000, lat: 55.000000) (long: 24.500000, lat: 69.200000)
+min zoom: 0
+max zoom: 14
+center: (long: 17.500000, lat: 62.100000)
+center zoom: 4
+addressed tiles count: 937815
+tile entries count: 635576
+tile contents count: 604473
+clustered: true
+internal compression: gzip
+tile compression: gzip
+planetiler:buildtime 2026-12-08T00:39:02.023Z
+planetiler:version 0.11.2
+type baselayer
+version 3.16.0
+vector_layers <object, use --metadata to view full JSON metadata>
+attribution <a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>
+planetiler:githash 2c7abb8a27b17b0e6e37c3a5437d3edb304c50bb
+planetiler:osm:osmosisreplicationseq 7424127
+planetiler:osm:osmosisreplicationtime 2026-12-21T03:09:45Z
+planetiler:osm:osmosisreplicationurl http://download.openstreetmap.fr/replication/./europe/sweden/minute
+description A tileset showcasing all layers in OpenMapTiles. https://openmaptiles.org
+name OpenMapTiles

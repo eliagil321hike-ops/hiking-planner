@@ -1,19 +1,19 @@
 | Pack | Layer | Max zoom | Size |
 | --- | --- | --- | --- |
-| All of Sweden | base map | 13 | ? (exit 1) |
-| All of Sweden | base map | 14 | ? (exit 1) |
-| Kungsleden (Abisko–Hemavan) + Sarek | base map | 13 | ? (exit 1) |
-| Kungsleden (Abisko–Hemavan) + Sarek | base map | 14 | ? (exit 1) |
-| Abisko–Kebnekaise | base map | 13 | ? (exit 1) |
-| Abisko–Kebnekaise | base map | 14 | ? (exit 1) |
-| Sarek + Padjelanta | base map | 13 | ? (exit 1) |
-| Sarek + Padjelanta | base map | 14 | ? (exit 1) |
-| Jämtland mountains (Åre, Sylarna) | base map | 13 | ? (exit 1) |
-| Jämtland mountains (Åre, Sylarna) | base map | 14 | ? (exit 1) |
-| Härjedalen (Funäsdalen, Grövelsjön) | base map | 13 | ? (exit 1) |
-| Härjedalen (Funäsdalen, Grövelsjön) | base map | 14 | ? (exit 1) |
-| High Coast trail | base map | 13 | ? (exit 1) |
-| High Coast trail | base map | 14 | ? (exit 1) |
+| All of Sweden | base map | 13 | 882 MB |
+| All of Sweden | base map | 14 | 1,800 MB |
+| Kungsleden (Abisko–Hemavan) + Sarek | base map | 13 | 70 MB |
+| Kungsleden (Abisko–Hemavan) + Sarek | base map | 14 | 121 MB |
+| Abisko–Kebnekaise | base map | 13 | 6 MB |
+| Abisko–Kebnekaise | base map | 14 | 10 MB |
+| Sarek + Padjelanta | base map | 13 | 10 MB |
+| Sarek + Padjelanta | base map | 14 | 18 MB |
+| Jämtland mountains (Åre, Sylarna) | base map | 13 | 27 MB |
+| Jämtland mountains (Åre, Sylarna) | base map | 14 | 48 MB |
+| Härjedalen (Funäsdalen, Grövelsjön) | base map | 13 | 21 MB |
+| Härjedalen (Funäsdalen, Grövelsjön) | base map | 14 | 38 MB |
+| High Coast trail | base map | 13 | 6 MB |
+| High Coast trail | base map | 14 | 10 MB |
 | All of Sweden | DEM | 10 | 274 MB |
 | All of Sweden | DEM | 11 | 799 MB |
 | All of Sweden | DEM | 12 | 3,300 MB |
