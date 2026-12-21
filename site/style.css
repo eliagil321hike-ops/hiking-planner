@@ -873,7 +873,7 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
   /* top bar: a grid, so the order on screen does not depend on the order in the page (RTL: column 1 is right) */
   .toolbar {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "search fab pts lib" "badge badge badge style";
+    grid-template-areas: "search fab pts lib" "badge badge acc style";
     align-items: center; gap: var(--ph-gap); inset-inline: var(--edge); height: auto;
   }
   .toolbar .brand, .toolbar .tb-spacer { display: none; }
@@ -882,6 +882,7 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
   #btn-points { grid-area: pts; }
   #btn-library { grid-area: lib; }
   #btn-style { grid-area: style; }
+  #btn-account { grid-area: acc; }   /* A2: second row, beside map style */
   .plan-badge { grid-area: badge; justify-self: start; }
   .toolbar .panel-btn { width: var(--ph-btn-w); justify-content: center; padding: 0; gap: 4px; }
   .toolbar .fab { width: var(--ph-fab-w); flex-direction: column; justify-content: center; gap: 1px; }
