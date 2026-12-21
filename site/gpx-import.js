@@ -1,11 +1,11 @@
-// GPX import (D-092, owner 2026-12-21: "1א 2א"). The "+" menu → "ייבוא GPX": a file's track keeps its exact shape.
-// It is thinned to edit points that stay within a few metres of the line and joined by straight ("free")
-// segments, so the route can be edited, split into days and saved like a drawn one. Waypoints become route marks;
+// GPX import (D-092, D-093). The "+" menu → "ייבוא GPX": a file's track keeps its exact shape and shows as a clean
+// line with only a start and an end point (D-093, like Komoot); it can be split into days, extended and saved. Waypoints become route marks;
 // lodgings written by our own export (type "lodging") become the day split again.
 // Pure functions (no DOM): a small tolerant reader is enough for GPX 1.0 / 1.1 from apps and devices.
 
 import { isMarkIcon } from './marker-icons.js';
 import { SPLIT_VERSION, cleanSplit } from './days-core.js';
+import { segmentKey } from './vendor/editor/editor.js';
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const unesc = (s) => String(s ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -84,14 +84,6 @@ export function simplifyIdx(pts, tol) {
   keep.forEach((k, i) => { if (k) out.push(i); });
   return out;
 }
-export const TOL_START = 5, TOL_MAX = 40, MAX_VERTICES = 150;
-/** Thin a track: 5 m first; a long track gets a wider tolerance (up to 40 m) until it has at most 150 edit points. */
-export function thin(pts) {
-  let tol = TOL_START, idx = simplifyIdx(pts, tol);
-  while (idx.length > MAX_VERTICES && tol < TOL_MAX) { tol = Math.min(TOL_MAX, tol * 1.5); idx = simplifyIdx(pts, tol); }
-  return { idx, tol };
-}
-
 /** Tracks one after another (each starting where the previous ended, as in our day-by-day export) → one line. */
 export function joinTracks(tracks) {
   const out = [];
@@ -108,13 +100,19 @@ const SYM = { lodging: 'lodging', campsite: 'tent', camp: 'tent', tent: 'tent', 
 const iconOf = (sym) => { const k = SYM[sym] ?? sym; return isMarkIcon(k) ? k : 'general'; };
 
 /**
- * A track (points) + the file's waypoints → what the route editor loads:
- * { vertices, waypoints (route marks near the line), daySplits|null, kept, tol }.
+ * A track (points) + the file's waypoints → what the route editor loads (D-093, owner: "no points at all, only a
+ * start and an end"): two vertices, start and end, joined by ONE segment whose geometry is the file's line exactly
+ * (stored like a routed segment, marked imported). { vertices, cache, waypoints (marks near the line), daySplits|null, kept }.
  */
-export function importTrack(pts, waypoints = [], { newId = () => Math.random().toString(36).slice(2, 10), near = 300 } = {}) {
+export const MAX_LINE_POINTS = 5000;
+export function importTrack(pts, waypoints = [], { newId = () => Math.random().toString(36).slice(2, 10), near = 300, profile = 'foot-hiking' } = {}) {
   if (!Array.isArray(pts) || pts.length < 2) throw new Error('no-track');
-  const { idx, tol } = thin(pts);
-  const vertices = idx.map((i, k) => ({ lon: pts[i][0], lat: pts[i][1], mode: k === 0 ? null : 'free' }));
+  let line = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]).map((p) => [p[0], p[1]]);
+  if (line.length > MAX_LINE_POINTS) line = simplifyIdx(line, 1).map((i) => line[i]);   // within 1 m: keeps the size sane
+  if (line.length < 2) throw new Error('no-track');
+  const a = line[0], b = line.at(-1);
+  const vertices = [{ lon: a[0], lat: a[1], mode: null }, { lon: b[0], lat: b[1], mode: 'snap' }];
+  const cache = { [segmentKey(a, b, 'snap', profile)]: { geometry: line, imported: true } };
   const closeToLine = (w) => { for (let i = 1; i < pts.length; i++) if (segDist([w.lon, w.lat], pts[i - 1], pts[i]) <= near) return true; return false; };
   const lodgings = [], marks = [];
   for (const w of waypoints) {
@@ -123,5 +121,5 @@ export function importTrack(pts, waypoints = [], { newId = () => Math.random().t
     else marks.push({ id: newId(), lon: w.lon, lat: w.lat, name: w.name, note: '', icon: iconOf(w.sym), ele: w.ele, source: null });
   }
   const daySplits = lodgings.length ? cleanSplit({ version: SPLIT_VERSION, lodgings }) : null;
-  return { vertices, waypoints: marks, daySplits, kept: idx.length, tol };
+  return { vertices, cache, waypoints: marks, daySplits, kept: line.length };
 }

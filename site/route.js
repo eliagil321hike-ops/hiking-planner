@@ -97,6 +97,7 @@ export function initRoute(ctx) {
     const handles = s.vertices.map((v, i) => pt([v.lon, v.lat], { kind: 'vertex', index: i, first: i === 0, selected: i === selected }));
     if (planning) {
       for (const g of segs) {
+        if (g.imported) continue;              // D-093: a track from a file has no handle in the middle
         const a = g.geometry[0], b = g.geometry.at(-1);
         handles.push(pt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { kind: 'mid', index: g.index }));
       }
@@ -271,17 +272,17 @@ export function initRoute(ctx) {
     ctx.viewMode?.exit?.();
     selected = null;
     const r = importTrack(pts, waypoints);
-    editor.load({ vertices: r.vertices, waypoints: r.waypoints }, {});
+    editor.load({ vertices: r.vertices, waypoints: r.waypoints }, r.cache);
     setMeta({ name, savedId: null, savedSig: null, daySplits: r.daySplits });
     setPlanning(false);
     if (!expanded) setExpanded(true);
     let w = 180, s = 90, e = -180, n = -90;
     for (const [lon, lat] of pts) { w = Math.min(w, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat); }
     map.fitBounds([[w, s], [e, n]], { padding: { top: 90, bottom: 240, left: 80, right: 90 }, maxZoom: 15, duration: 900 });
-    const msg = t('gpx.done', { name, n: r.kept });
+    const msg = t('gpx.done', { name });
     notify(msg);
     setTimeout(() => { if ($('status').textContent === msg) notify(null); }, 6000);
-    ctx.results.gpxImport = { name, points: pts.length, kept: r.kept, tol: r.tol, marks: r.waypoints.length, days: r.daySplits ? r.daySplits.lodgings.length + 1 : 1 };
+    ctx.results.gpxImport = { name, points: pts.length, kept: r.kept, vertices: r.vertices.length, marks: r.waypoints.length, days: r.daySplits ? r.daySplits.lodgings.length + 1 : 1 };
   }
   ctx.isPlanning = () => planning;
   $('r-undo').addEventListener('click', () => editor.undo());
@@ -309,12 +310,15 @@ export function initRoute(ctx) {
   });
 
   // ---------------------------------------------------------------- map input
+  /** Vertex i is an end of a track read from a file (moving it would re-route the whole track). */
+  const touchesImported = (i) => editor.segments().some((g) => g.imported && (g.index === i || g.index - 1 === i));
   const hit = (e, layers) => map.queryRenderedFeatures(e.point, { layers: layers.filter((l) => map.getLayer(l)) })[0];
 
   map.on('mousedown', (e) => {
     if (!planning || e.originalEvent.button !== 0) return;
     const f = hit(e, ['route-points', 'route-mid']);
     if (!f) return;
+    if (f.properties.kind === 'vertex' && touchesImported(f.properties.index)) return;   // D-093: an imported track's ends stay put
     e.preventDefault();                        // stop map panning while dragging a handle
     drag = { kind: f.properties.kind, index: f.properties.index, start: e.lngLat, moved: false };
     map.getCanvas().style.cursor = 'grabbing';

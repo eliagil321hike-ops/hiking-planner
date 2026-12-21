@@ -1017,7 +1017,7 @@ def main():
     real_errors = [e for e in errors if "RTL Text Plugin" not in e]
     GI = r.get("gpxImport") or [None] * 5
     expect(r.get("gpxMenu") == [True, "true"], f"the + opens the new-route menu (D-092) {r.get('gpxMenu')}")
-    expect(GI[0] and GI[0]["points"] == 500 and 2 <= GI[0]["kept"] <= 150 and 2500 < GI[1] < 2800 and GI[2] == [["מעיין", "spring"]] and GI[3] == ["לינה"] and GI[4] is None,
+    expect(GI[0] and GI[0]["points"] == 500 and GI[0]["vertices"] == 2 and 2500 < GI[1] < 2800 and GI[2] == [["מעיין", "spring"]] and GI[3] == ["לינה"] and GI[4] is None,
            f"GPX import: day tracks joined, thinned, mark + day split kept, unsaved (D-092) {GI}")
     expect(not real_errors and r["fatal"] is None, f"boots without page errors {real_errors} {r['fatal']}")
     expect(set(r["topo"]["hidden"]) == {"road_path_pedestrian", "mountain_peak", "waterway_stream", "poi_r1"}, f"base trail/peak/waterway/poi layers hidden by schema (not road_major) {r['topo']['hidden']}")

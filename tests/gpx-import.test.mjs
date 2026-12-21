@@ -1,7 +1,8 @@
 // D-092: GPX import (site/gpx-import.js): reading files, thinning, joining day tracks, marks and lodgings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseGpx, importTrack, joinTracks, simplifyIdx, thin, distM, MAX_VERTICES } from '../site/gpx-import.js';
+import { parseGpx, importTrack, joinTracks, simplifyIdx, distM } from '../site/gpx-import.js';
+import { RouteEditor } from '../site/vendor/editor/editor.js';
 import { routeToGpx, pointsToGpx } from '../site/gpx.js';
 
 // a wiggly line ~6 km long, 1200 points
@@ -24,21 +25,29 @@ test('not a GPX file is refused; a track of one point is skipped', () => {
   assert.equal(parseGpx('<gpx><trk><trkseg><trkpt lat="1" lon="1"/></trkseg></trk></gpx>').tracks.length, 0);
 });
 
-test('thinning keeps the shape: no original point more than the tolerance off the edit line', () => {
-  const { idx, tol } = thin(line);
-  assert.ok(idx.length >= 2 && idx.length <= MAX_VERTICES, `${idx.length}`);
-  assert.equal(idx[0], 0); assert.equal(idx.at(-1), line.length - 1);
-  const again = simplifyIdx(line, tol);
-  assert.deepEqual(again, idx);
-  // every dropped point lies near the kept polyline
-  const kept = idx.map((i) => line[i]);
-  for (let i = 0; i < line.length; i += 37) {
-    const d = Math.min(...kept.map((k) => distM(k, line[i])), ...kept.slice(1).map((k, j) => {
-      const a = kept[j], b = k, t = Math.max(0, Math.min(1, ((line[i][0] - a[0]) * (b[0] - a[0]) + (line[i][1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1)));
-      return distM(line[i], [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
-    }));
-    assert.ok(d <= tol + 0.5, `point ${i}: ${d.toFixed(1)} m > ${tol} m`);
-  }
+test('D-093: only a start and an end; the line is the file line exactly, kept through a save', () => {
+  const r = importTrack(line, []);
+  assert.deepEqual(r.vertices.map((v) => v.mode), [null, 'snap']);
+  const ed = new RouteEditor('foot-hiking');
+  ed.load({ vertices: r.vertices, waypoints: [] }, r.cache);
+  const segs = ed.segments();
+  assert.equal(segs.length, 1); assert.equal(segs[0].status, 'ok'); assert.equal(segs[0].imported, true);
+  assert.deepEqual(ed.geometry(), line.map((p) => [p[0], p[1]]));
+  assert.equal(ed.pendingRequests().length, 0);                       // nothing to route
+  const d = JSON.parse(JSON.stringify(ed.toDraft()));                  // saved with the route
+  const ed2 = new RouteEditor('foot-hiking');
+  ed2.load(d.state, d.cache);
+  assert.equal(ed2.segments()[0].imported, true);
+  assert.equal(ed2.geometry().length, line.length);
+});
+
+test('a very long track is reduced within 1 m; repeated points dropped', () => {
+  const long = Array.from({ length: 12000 }, (_, i) => [10 + i * 0.00002, 60 + Math.sin(i / 50) * 0.001]);
+  const r = importTrack([long[0], ...long], []);
+  const g = Object.values(r.cache)[0].geometry;
+  assert.ok(g.length <= 12000 && g.length >= 2);
+  const idx = simplifyIdx(long, 1);
+  assert.ok(idx.length < long.length);
 });
 
 test('our own export comes back: edit points free, marks with their symbol, day split from the lodgings', () => {
@@ -51,8 +60,7 @@ test('our own export comes back: edit points free, marks with their symbol, day 
   const pts = joinTracks(g.tracks);
   assert.equal(pts.length, line.length);                              // the shared boundary point counted once
   const r = importTrack(pts, g.waypoints, { newId: () => 'x' });
-  assert.equal(r.vertices[0].mode, null);
-  assert.ok(r.vertices.slice(1).every((v) => v.mode === 'free'));
+  assert.equal(r.vertices.length, 2);
   assert.deepEqual(r.waypoints.map((w) => [w.name, w.icon]), [['מעיין', 'spring']]);
   assert.deepEqual(r.daySplits.lodgings.map((l) => l.name), ['חניון לילה']);
 });
