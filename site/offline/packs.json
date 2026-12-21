@@ -1,0 +1,147 @@
+{
+ "format": 1,
+ "release": "offline-sweden-1",
+ "built": "2026-12-21",
+ "packs": [
+  {
+   "id": "kungsleden",
+   "name": {
+    "he": "קונגסלדן + סארק",
+    "en": "Kungsleden + Sarek"
+   },
+   "sub": {
+    "he": "אביסקו עד המבאן",
+    "en": "Abisko to Hemavan"
+   },
+   "bbox": [
+    14.8,
+    65.6,
+    19.2,
+    68.5
+   ],
+   "country": "sweden",
+   "files": [
+    {
+     "kind": "base",
+     "name": "kungsleden-base.pmtiles",
+     "bytes": 115560257,
+     "sha256": "db5df96b869ea542a43f56276b53659fc500ea22dae364c2e8b46d3edec72ab5",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/kungsleden-base.pmtiles"
+    },
+    {
+     "kind": "dem",
+     "name": "kungsleden-dem.pmtiles",
+     "bytes": 428046938,
+     "sha256": "e864cd9da08d300e308d630e33fffe5841b8ec1b406ec0e6c0421eeaf3bfa85b",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/kungsleden-dem.pmtiles"
+    }
+   ],
+   "bytes": 543607195
+  },
+  {
+   "id": "jamtland",
+   "name": {
+    "he": "ירמטלנד",
+    "en": "Jämtland mountains"
+   },
+   "sub": {
+    "he": "אורה, סילרנה",
+    "en": "Åre, Sylarna"
+   },
+   "bbox": [
+    11.9,
+    62.8,
+    14.0,
+    63.8
+   ],
+   "country": "sweden",
+   "files": [
+    {
+     "kind": "base",
+     "name": "jamtland-base.pmtiles",
+     "bytes": 45237710,
+     "sha256": "1ea49d310bafbd895e9a6cca6a2ed5291f200a06945cadc6637793821e72befc",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/jamtland-base.pmtiles"
+    },
+    {
+     "kind": "dem",
+     "name": "jamtland-dem.pmtiles",
+     "bytes": 70207571,
+     "sha256": "c5742ac81305b77a725a9f7d4d3529db6779eb5637c00b3ef3dce58032b99150",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/jamtland-dem.pmtiles"
+    }
+   ],
+   "bytes": 115445281
+  },
+  {
+   "id": "harjedalen",
+   "name": {
+    "he": "הרייֶדלן",
+    "en": "Härjedalen"
+   },
+   "sub": {
+    "he": "פונסדלן, גרובלשן",
+    "en": "Funäsdalen, Grövelsjön"
+   },
+   "bbox": [
+    11.9,
+    61.8,
+    13.6,
+    62.9
+   ],
+   "country": "sweden",
+   "files": [
+    {
+     "kind": "base",
+     "name": "harjedalen-base.pmtiles",
+     "bytes": 36564018,
+     "sha256": "a35a41b2c128965f44261a81116296e74d8ebb22ba7bd2a05c7064458d2cf00f",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/harjedalen-base.pmtiles"
+    },
+    {
+     "kind": "dem",
+     "name": "harjedalen-dem.pmtiles",
+     "bytes": 57954170,
+     "sha256": "73259b587e9cc539f7c804df922d59f34e22025a75818f984db6376c1efb0a28",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/harjedalen-dem.pmtiles"
+    }
+   ],
+   "bytes": 94518188
+  },
+  {
+   "id": "hogakusten",
+   "name": {
+    "he": "החוף הגבוה",
+    "en": "High Coast"
+   },
+   "sub": {
+    "he": "הוגה קוסטן",
+    "en": "Höga kusten"
+   },
+   "bbox": [
+    17.9,
+    62.7,
+    19.1,
+    63.3
+   ],
+   "country": "sweden",
+   "files": [
+    {
+     "kind": "base",
+     "name": "hogakusten-base.pmtiles",
+     "bytes": 9875913,
+     "sha256": "8d98a6545848ea4061e1e302d2224f66a8c43b6a149a595aa9c8f907f54f12a2",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/hogakusten-base.pmtiles"
+    },
+    {
+     "kind": "dem",
+     "name": "hogakusten-dem.pmtiles",
+     "bytes": 15053978,
+     "sha256": "ef3a2f6e01842de86fc6c888580f65b096183a47905331dd54f32ae7d866a17d",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/hogakusten-dem.pmtiles"
+    }
+   ],
+   "bytes": 24929891
+  }
+ ]
+}
