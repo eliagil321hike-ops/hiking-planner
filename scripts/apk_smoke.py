@@ -250,7 +250,19 @@ def offline_check(p, out):
         # icons offline: zoom 15 over Skuleskogen (huts, shelters, parking, viewpoints); missing sprite images counted
         p.js("""(() => { const m = window.__topo3d.map; window.__missing = [];
             m.on('styleimagemissing', (e) => window.__missing.push(e.id));
-            m.jumpTo({ center: [18.45, 63.11], zoom: 15, pitch: 0, bearing: 0 }); return true; })()""")
+            m.jumpTo({ center: [18.45, 63.11], zoom: 13, pitch: 0, bearing: 0 }); return true; })()""")
+        time.sleep(6)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        # go to a real place with icons: the first base-map POI (shelter, hut, parking, viewpoint…) or app POI in view
+        r["iconTarget"] = p.js("""(() => {
+            const m = window.__topo3d.map;
+            const want = /shelter|hut|camp|parking|viewpoint|drinking|information|attraction/;
+            const pts = m.queryRenderedFeatures().filter((f) => f.geometry.type === 'Point' && f.layer.type === 'symbol');
+            const f = pts.find((x) => want.test(JSON.stringify(x.properties))) ?? pts[0];
+            if (!f) return null;
+            m.jumpTo({ center: f.geometry.coordinates, zoom: 15 });
+            return { layer: f.layer.id, props: f.properties, at: f.geometry.coordinates, symbolsAtZ13: pts.length };
+          })()""")
         time.sleep(6)
         p.wait("window.__topo3d.map.areTilesLoaded()", 60)
         time.sleep(6)
