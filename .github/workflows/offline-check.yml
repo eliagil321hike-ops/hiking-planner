@@ -40,9 +40,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           # Geofabrik refuses connections at times (D-083 follow-up): wait for it like osm_source_geofabrik.sh does.
-          curl -fsSL --retry 10 --retry-delay 30 --retry-connrefused --retry-all-errors -m 1800 -o sweden.osm.pbf \
-            https://download.geofabrik.de/europe/sweden-latest.osm.pbf
-          ls -l sweden.osm.pbf | tee "$GITHUB_WORKSPACE/docs/offline/pbf.txt"
+          # 2026-12-21: Geofabrik refused every connection from the runner, so OSM France's mirror of the same extract is tried first.
+          for U in https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf https://download.geofabrik.de/europe/sweden-latest.osm.pbf; do
+            curl -fsSL --retry 5 --retry-delay 30 --retry-connrefused --retry-all-errors -m 1800 -o sweden.osm.pbf "$U" && { echo "source: $U" > "$GITHUB_WORKSPACE/docs/offline/pbf.txt"; break; }
+          done
+          ls -l sweden.osm.pbf | tee -a "$GITHUB_WORKSPACE/docs/offline/pbf.txt"
           /usr/bin/time -f "planetiler sweden: %e s, max %M KB" java -Xmx12g -jar planetiler.jar --osm-path=sweden.osm.pbf --download \
             --output=sweden.pmtiles --maxzoom=14 --nodemap-type=array --storage=mmap 2>&1 | tail -25 | tee "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
           ls -l sweden.pmtiles | tee -a "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
