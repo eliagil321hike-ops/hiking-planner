@@ -285,7 +285,7 @@ export function initMarkers(ctx) {
     sw.checked = showLayer;
     $('mk-mode').setAttribute('aria-pressed', String(mode === 'personal'));
   }
-  panel.addEventListener('change', (e) => { if (e.target.id === 'mk-show') setLayer(e.target.checked); });
+  panel.addEventListener('change', (e) => { if (e.target.id === 'mk-show') setLayer(e.target.checked); }, true);   // capture: also a change event that does not bubble
 
   // ---------------------------------------------------------------- the "נקודות" tab of the library
   function openPanel() { if (ctx.menus?.showLibTab) ctx.menus.showLibTab('points'); else panel.hidden = false; renderPanel(); }
