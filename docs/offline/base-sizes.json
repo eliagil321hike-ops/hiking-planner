@@ -6,7 +6,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "sweden",
@@ -15,7 +15,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "kungsleden",
@@ -24,7 +24,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "kungsleden",
@@ -33,7 +33,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "kebnekaise",
@@ -42,7 +42,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "kebnekaise",
@@ -51,7 +51,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "sarek",
@@ -60,7 +60,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "sarek",
@@ -69,7 +69,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "jamtland",
@@ -78,7 +78,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "jamtland",
@@ -87,7 +87,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "harjedalen",
@@ -96,7 +96,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "harjedalen",
@@ -105,7 +105,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "hogakusten",
@@ -114,7 +114,7 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  },
  {
   "region": "hogakusten",
@@ -123,6 +123,6 @@
   "seconds": 0.0,
   "exit": 1,
   "bytes": {},
-  "cli": "2026/12/21 12:09:28 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
+  "cli": "2026/12/21 12:24:25 main.go:185: Failed to extract, Failed to create range reader for sweden.pmtiles, open /home/runner/work/_temp/sweden.pmtiles: no such file or directory"
  }
 ]
