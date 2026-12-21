@@ -49,7 +49,7 @@
   <!-- A2 (D-089): account and sync (cloud.js); hidden until the Firebase project is configured -->
   <button id="btn-account" class="tool-btn panel-btn acc-btn" type="button" hidden aria-expanded="false" aria-controls="menu-account" data-i18n-attr="aria-label:acc.title;title:acc.title" aria-label="חשבון"></button>
   <button id="btn-library" class="tool-btn panel-btn" type="button" aria-expanded="false" aria-controls="library" data-i18n-attr="aria-label:lib.title;title:lib.title" aria-label="המסלולים שלי"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6l2 2h10v10.5H3z"/><path d="M8 15c2-3 4 1 6-2s2.5-1 3-1.5"/></svg><span data-i18n="lib.title">המסלולים שלי</span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-  <button id="new-route" class="fab" type="button" data-i18n-attr="aria-label:route.new;title:route.new" aria-label="מסלול חדש" title="מסלול חדש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span data-i18n="route.new">מסלול חדש</span></button>
+  <button id="new-route" class="fab" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-new" data-i18n-attr="aria-label:route.new;title:route.new" aria-label="מסלול חדש" title="מסלול חדש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><span data-i18n="route.new">מסלול חדש</span></button>
   <button id="btn-style" class="tool-btn panel-btn" type="button" aria-expanded="false" aria-controls="menu-style" data-i18n-attr="aria-label:menu.style;title:menu.style" aria-label="סגנון מפה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 3 8.25 12 13l9-4.75-9-4.75Z M3 12.25 12 17l9-4.75 M3 16.25 12 21l9-4.75"/></svg><span data-i18n="menu.style">סגנון מפה</span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
 
@@ -66,6 +66,15 @@
 <dialog id="lib-dialog" class="lib-dialog"></dialog>
 <div id="cat-chip" class="cat-chip" role="status" aria-live="polite" hidden><span></span><button type="button" data-i18n-attr="aria-label:search.catClear;title:search.catClear" aria-label="נקה">✕</button></div>
 
+<!-- D-092: the "+" opens a small menu: draw a new route / import a GPX file (route.js) -->
+<section id="menu-new" class="popover mk-menu" hidden data-i18n-attr="aria-label:route.new" aria-label="מסלול חדש">
+  <button id="new-route-draw" type="button" class="mk-mi"><span class="mk-mi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>
+    <span class="mk-mi-txt"><span data-i18n="route.newDraw">מסלול חדש</span><small data-i18n="route.newDrawHint">ציור מסלול על המפה</small></span></button>
+  <button id="new-route-gpx" type="button" class="mk-mi"><span class="mk-mi-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-5 5 5-5 5 5M5 20h14"/></svg></span>
+    <span class="mk-mi-txt"><span data-i18n="route.importGpx">ייבוא GPX</span><small data-i18n="route.importGpxHint">פתיחת מסלול מקובץ</small></span></button>
+  <input id="gpx-file" type="file" hidden>
+</section>
+<dialog id="gpx-dialog" class="lib-dialog"></dialog>
 <section id="menu-account" class="popover acc-menu" hidden data-i18n-attr="aria-label:acc.title" aria-label="חשבון"></section>
 
 <section id="menu-style" class="popover" hidden>

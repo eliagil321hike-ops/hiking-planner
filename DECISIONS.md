@@ -1271,3 +1271,15 @@ Only the listed items changed. Route building, routing, day-split logic, library
   in the column's band and sets --nav-lift; the column slides up above them (0.2 s, none with reduced motion).
   While building a route it sits above the route tool column. The phone layout is unchanged.
 - Screenshots: docs/d090/desktop-idle-nav.png, desktop-building-nav.png.
+
+## D-092 GPX import from the "+" button, 2026-12-21
+- Owner (2026-12-21): "1א 2א". The "+" opens a small menu: "מסלול חדש" (draw, as before) / "ייבוא GPX".
+- The file's track keeps its exact shape: thinned with Douglas–Peucker (5 m; a long track up to 40 m so it has at
+  most 150 edit points) and joined with straight (free) segments, no trail snapping. It opens as a new, unsaved
+  route: stats, profile, editing, day split and "save" as usual. Tracks and routes (trk / rte) are read; a file with
+  several asks which one, or all one after another (our own day-by-day export joins back into one line).
+- Waypoints within 300 m of the line become route marks (symbol from <type>/<sym> when it is one of ours, otherwise
+  "general"); "lodging" waypoints (our export) become the day split again.
+- In the Android app the file chooser has no type filter (Android greys out .gpx otherwise).
+- New: site/gpx-import.js (pure; tests/gpx-import.test.mjs, 5 tests). Touched: index.html (menu + file input +
+  dialog), route.js, menus.js, i18n.js, style.css, scripts/e2e_test.py (+ menu clicks, import check).

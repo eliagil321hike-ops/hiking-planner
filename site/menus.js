@@ -4,7 +4,7 @@
 
 export function initMenus(ctx) {
   const { $, map } = ctx;
-  const menus = { 'btn-style': 'menu-style', 'btn-library': 'library', 'btn-account': 'menu-account' };   // D-090: points are a tab of the library   // + account (A2, D-089)   // + marked points (D-064)   // no layers menu (D-052); the route dock is opened by route.js
+  const menus = { 'btn-style': 'menu-style', 'btn-library': 'library', 'btn-account': 'menu-account', 'new-route': 'menu-new' };   // D-092: the + menu   // D-090: points are a tab of the library   // + account (A2, D-089)   // + marked points (D-064)   // no layers menu (D-052); the route dock is opened by route.js
 
   // The library has two tabs (D-090): routes (#library) and personal points (#points-panel); one shows at a time.
   let libTab = 'routes';

@@ -16,7 +16,8 @@ import {
 } from './vendor/editor/editor.js';
 import { store } from './satellite.js';
 import { loadPrefs, savePrefs } from './prefs.js';
-import { cleanSplit, splitSignature } from './days-core.js';   // D-065 day split (kept with the route)
+import { cleanSplit, splitSignature } from './days-core.js';
+import { parseGpx, importTrack, joinTracks } from './gpx-import.js';   // D-092   // D-065 day split (kept with the route)
 import { ROUTE_COLOR, ROUTE_COLORS, routeColorOf, migrateRouteMeta } from './route-colors.js';
 
 const DRAFT_KEY = 'topo3d.draft';
@@ -227,7 +228,61 @@ export function initRoute(ctx) {
     setPlanning(true);
     return true;
   }
-  $('new-route').addEventListener('click', async () => { if (await newRoute() && !expanded) setExpanded(true); });
+  // D-092: the "+" opens a menu (menus.js): draw a new route, or import a GPX file
+  $('new-route-draw').addEventListener('click', async () => { ctx.menus?.closeAll(); if (await newRoute() && !expanded) setExpanded(true); });
+  const escHtml = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const gpxInput = $('gpx-file');
+  if (!globalThis.Capacitor?.isNativePlatform?.()) gpxInput.accept = '.gpx,application/gpx+xml';   // Android greys out unknown types: no filter in the app
+  $('new-route-gpx').addEventListener('click', () => { ctx.menus?.closeAll(); gpxInput.value = ''; gpxInput.click(); });
+  gpxInput.addEventListener('change', async () => {
+    const f = gpxInput.files?.[0];
+    if (!f) return;
+    let g;
+    try { g = parseGpx(await f.text()); } catch (e) {
+      notify(t(e?.message === 'not-gpx' ? 'gpx.notGpx' : 'gpx.readError'));
+      return;
+    }
+    if (!g.tracks.length) { notify(t('gpx.noTrack')); return; }
+    const pick = g.tracks.length === 1 ? { pts: g.tracks[0].points, name: g.tracks[0].name } : await chooseTrack(g.tracks);
+    if (!pick) return;
+    await openImported({ name: (pick.name || g.name || f.name.replace(/\.gpx$/i, '')).slice(0, 80), pts: pick.pts, waypoints: g.waypoints });
+  });
+  /** A file with several tracks: pick one, or all of them one after another (our own day-by-day export). */
+  function chooseTrack(tracks) {
+    const dlg = $('gpx-dialog');
+    const row = (v, label, n) => `<label class="gpx-opt"><input type="radio" name="trk" value="${v}" ${v === 'all' ? 'checked' : ''}><b>${escHtml(label)}</b><small>${t('gpx.points', { n })}</small></label>`;
+    const total = tracks.reduce((a, x) => a + x.points.length, 0);
+    dlg.innerHTML = `<form method="dialog" class="lib-form"><h2>${t('gpx.choose')}</h2><div class="gpx-list">
+        ${row('all', t('gpx.all', { n: tracks.length }), total)}${tracks.map((x, i) => row(String(i), x.name || `${i + 1}`, x.points.length)).join('')}</div>
+      <div class="lib-dlg-actions"><button type="submit" value="cancel" class="lib-btn">${t('lib.cancel')}</button>
+        <button type="submit" value="ok" class="lib-btn primary">${t('gpx.open')}</button></div></form>`;
+    return new Promise((resolve) => {
+      dlg.addEventListener('close', () => {
+        if (dlg.returnValue !== 'ok') return resolve(null);
+        const v = dlg.querySelector('input[name=trk]:checked')?.value ?? 'all';
+        resolve(v === 'all' ? { pts: joinTracks(tracks), name: '' } : { pts: tracks[+v].points, name: tracks[+v].name });
+      }, { once: true });
+      dlg.showModal();
+    });
+  }
+  /** Open an imported track like a new, unsaved route (exact shape, free segments, marks, day split). */
+  async function openImported({ name, pts, waypoints }) {
+    if (!(await guardUnsaved())) return;
+    ctx.viewMode?.exit?.();
+    selected = null;
+    const r = importTrack(pts, waypoints);
+    editor.load({ vertices: r.vertices, waypoints: r.waypoints }, {});
+    setMeta({ name, savedId: null, savedSig: null, daySplits: r.daySplits });
+    setPlanning(false);
+    if (!expanded) setExpanded(true);
+    let w = 180, s = 90, e = -180, n = -90;
+    for (const [lon, lat] of pts) { w = Math.min(w, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat); }
+    map.fitBounds([[w, s], [e, n]], { padding: { top: 90, bottom: 240, left: 80, right: 90 }, maxZoom: 15, duration: 900 });
+    const msg = t('gpx.done', { name, n: r.kept });
+    notify(msg);
+    setTimeout(() => { if ($('status').textContent === msg) notify(null); }, 6000);
+    ctx.results.gpxImport = { name, points: pts.length, kept: r.kept, tol: r.tol, marks: r.waypoints.length, days: r.daySplits ? r.daySplits.lodgings.length + 1 : 1 };
+  }
   ctx.isPlanning = () => planning;
   $('r-undo').addEventListener('click', () => editor.undo());
   $('r-redo').addEventListener('click', () => editor.redo());
