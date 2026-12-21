@@ -19,19 +19,19 @@ import java.util.zip.GZIPInputStream;
  * Tiles are returned decompressed (a WebResourceResponse body is not decoded by the WebView).
  */
 final class PMTiles {
-    static final class Entry {
+    static final class DirEntry {
         final long tileId, offset; final int length, runLength;
-        Entry(long tileId, long offset, int length, int runLength) { this.tileId = tileId; this.offset = offset; this.length = length; this.runLength = runLength; }
+        DirEntry(long tileId, long offset, int length, int runLength) { this.tileId = tileId; this.offset = offset; this.length = length; this.runLength = runLength; }
     }
 
     final File file;
     final int minZoom, maxZoom, tileType, tileCompression, internalCompression;
     final double minLon, minLat, maxLon, maxLat;
     private final long leafOffset, dataOffset;
-    private final Entry[] root;
+    private final DirEntry[] root;
     private final FileChannel ch;
-    private final Map<Long, Entry[]> leaves = new LinkedHashMap<Long, Entry[]>(64, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Entry[]> e) { return size() > 64; }
+    private final Map<Long, DirEntry[]> leaves = new LinkedHashMap<Long, DirEntry[]>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Long, DirEntry[]> e) { return size() > 64; }
     };
 
     PMTiles(File file) throws IOException {
@@ -77,7 +77,7 @@ final class PMTiles {
         }
     }
 
-    private Entry[] directory(long off, int len) throws IOException {
+    private DirEntry[] directory(long off, int len) throws IOException {
         byte[] raw = new byte[len];
         read(off, len).get(raw);
         ByteBuffer b = ByteBuffer.wrap(decompress(raw, internalCompression));
@@ -91,8 +91,8 @@ final class PMTiles {
             long v = varint(b);
             offs[i] = (v == 0 && i > 0) ? offs[i - 1] + lens[i - 1] : v - 1;
         }
-        Entry[] out = new Entry[n];
-        for (int i = 0; i < n; i++) out[i] = new Entry(ids[i], offs[i], lens[i], runs[i]);
+        DirEntry[] out = new DirEntry[n];
+        for (int i = 0; i < n; i++) out[i] = new DirEntry(ids[i], offs[i], lens[i], runs[i]);
         return out;
     }
 
@@ -121,7 +121,7 @@ final class PMTiles {
         return acc + d;
     }
 
-    private static Entry find(Entry[] es, long id) {
+    private static DirEntry find(DirEntry[] es, long id) {
         int lo = 0, hi = es.length - 1;
         while (lo <= hi) {
             int m = (lo + hi) >>> 1;
@@ -129,7 +129,7 @@ final class PMTiles {
             if (c < id) lo = m + 1; else if (c > id) hi = m - 1; else return es[m];
         }
         if (hi >= 0) {
-            Entry e = es[hi];
+            DirEntry e = es[hi];
             if (e.runLength == 0 || id - e.tileId < e.runLength) return e;
         }
         return null;
@@ -149,9 +149,9 @@ final class PMTiles {
     byte[] tile(int z, long x, long y) throws IOException {
         if (z < minZoom || z > maxZoom) return null;
         long id = tileId(z, x, y);
-        Entry[] dir = root;
+        DirEntry[] dir = root;
         for (int depth = 0; depth < 4; depth++) {
-            Entry e = find(dir, id);
+            DirEntry e = find(dir, id);
             if (e == null) return null;
             if (e.runLength > 0) {
                 byte[] raw = new byte[e.length];
@@ -159,7 +159,7 @@ final class PMTiles {
                 return decompress(raw, tileCompression);
             }
             long key = leafOffset + e.offset;
-            Entry[] leaf;
+            DirEntry[] leaf;
             synchronized (leaves) { leaf = leaves.get(key); }
             if (leaf == null) {
                 leaf = directory(key, e.length);
