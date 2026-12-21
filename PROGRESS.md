@@ -4,7 +4,8 @@
 - Owner chose: all long trails, the whole trail is selected, no card. Search lists trails first; click selects;
   shown at every zoom until a click elsewhere. Unit tests 101/101; browser tests 3 of 3 green (run 50671643767)
   after moving the test's click-elsewhere point off a panel. Sweden check: 363 long trails, index 3.9 MB;
-  screenshots docs/sweden/select-kungsleden-*.png. PR #6 opened 2026-12-21 (owner approved), waiting for merge.
+  screenshots docs/sweden/select-kungsleden-*.png. PR #6 merged; LIVE 2026-12-21 (deploy 50770831685: trail index
+  2,338 long trails, 7.6 MB; routing 4 of 4). Signed APK: Android run 50782738621.
 
 ## Sweden region + Kungsleden in teal (D-085, 2026-12-19, branch a1-app – not on the site until the owner approves a PR)
 - Owner chose: all of Sweden as a region; Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (after teal
