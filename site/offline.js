@@ -71,7 +71,8 @@ export function packUrls({ bbox, styleUrl, style, osm, routing, trails }) {
   return [...urls];
 }
 
-const fmtBytes = (b, t) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`);
+// sizes are isolated left-to-right (U+2066 … U+2069), so "544 MB" keeps its order inside Hebrew text
+const fmtBytes = (b) => `\u2066${b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`}\u2069`;
 
 export function initOffline(ctx) {
   const plugin = globalThis.Capacitor?.Plugins?.OfflinePacks;

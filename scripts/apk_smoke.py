@@ -183,6 +183,8 @@ def offline_check(p, out):
     r = {}
     try:
         r["opened"] = p.js("window.__topo3d.ctx.offline?.open?.().then(() => window.__topo3d.results.offline.catalog)")
+        p.js("document.getElementById('status').hidden = true")
+        time.sleep(3)
         packs = p.js("window.__topo3d.ctx.offline ? [...document.querySelectorAll('#offline-panel [data-pack]')].map((e) => e.dataset.pack) : null")
         r["packsShown"] = packs
         screenshot(out / "emulator-offline-list.png")
@@ -198,6 +200,9 @@ def offline_check(p, out):
         r["install"] = p.js("window.__topo3d.results.offline.installs")
         r["installSeconds"] = round(time.time() - t0)
         r["listOnline"] = p.js("Capacitor.Plugins.OfflinePacks.list()")
+        time.sleep(3)
+        p.js("document.getElementById('status').hidden = true; document.querySelector(`#offline-panel [data-pack='%s']`)?.scrollIntoView()" % pick["id"])
+        time.sleep(1)
         screenshot(out / "emulator-offline-saved.png")
         # airplane mode, then reopen the app over the pack (centre, zoom 12, tilted)
         adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
