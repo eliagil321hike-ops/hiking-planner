@@ -90,6 +90,8 @@ def sign_in(page, email, name, existing=False):
 
 
 def synced(page, timeout=40):
+    page.evaluate("window.__topo3d.ctx.cloud.syncNow()")   # don't rely on the change timer
+    time.sleep(1)
     end = time.time() + timeout
     while time.time() < end:
         s = page.evaluate("window.__topo3d.ctx.results.cloud.sync")
