@@ -846,7 +846,8 @@ def main():
         jsclick("#r-save"); wait_js(page, "() => document.getElementById('lib-dialog').open", 60)
         page.fill("#lib-dialog input[name=name]", "מסלול עם נקודות"); page.evaluate("() => window.__topo3d.results.lastSaved = null")
         jsclick("#lib-dialog button[value=save]"); wait_js(page, "() => !!window.__topo3d.results.lastSaved", 120)
-        jsclick("#btn-library"); wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'מסלול עם נקודות')", 60)
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
+        wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'מסלול עם נקודות')", 60)
         page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3').textContent === 'מסלול עם נקודות').querySelector('[data-act=menu]').click()")
         wait_js(page, "() => !!document.querySelector('.lib-menu button[data-m=gpx]')", 60)
         with page.expect_download(timeout=60_000) as dl2:
@@ -930,12 +931,14 @@ def main():
         jsclick("#r-save"); wait_js(page, "() => document.getElementById('lib-dialog').open", 60)
         page.fill("#lib-dialog input[name=name]", "טרק ימים"); page.evaluate(f"() => {RS}.lastSaved = null")
         jsclick("#lib-dialog button[value=save]"); wait_js(page, f"() => !!{RS}.lastSaved", 120)
-        jsclick("#btn-library"); wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'טרק ימים')", 60)
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
+        wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'טרק ימים')", 60)
         r["dsBadge"] = page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].map((c) => [c.querySelector('h3').textContent, c.querySelector('.lib-days')?.textContent ?? null])")
         jsclick("#library .lib-x")
         fresh_route([(500, 500), (700, 420), (900, 380)])
         r["dsNewRoute"] = page.evaluate("() => window.__topo3d.ctx.routeLib.daySplits()")
-        jsclick("#btn-library"); wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
+        wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
         page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3').textContent === 'טרק ימים').querySelector('[data-act=view]').click()")
         page.wait_for_timeout(800)
         if dialog_open(): jsclick("#lib-dialog button[value=discard]")
@@ -952,7 +955,8 @@ def main():
         r["vmLodgeFixed"] = page.evaluate("() => [document.getElementById('days-dialog').open, window.__topo3d.ctx.routeLib.isDirty()]")
         jsclick("#vb-close"); wait_js(page, f"() => !document.body.classList.contains('view-mode') && {ed}.state.vertices.length === 0", 60)
         r["vmClosed"] = page.evaluate(f"() => [{RS}.daysOpen, window.__topo3d.ctx.routeLib.linkedId(), document.getElementById('view-bar').hidden]")
-        jsclick("#btn-library"); wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
+        wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
         page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3').textContent === 'טרק ימים').querySelector('.lib-thumb').click()")
         wait_js(page, f"() => {RS}.view?.on && {RS}.daysOpen", 120)
         jsclick("#vb-edit"); wait_js(page, "() => document.getElementById('lib-dialog').open", 30); jsclick("#lib-dialog button[value=go]")
