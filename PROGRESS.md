@@ -1,5 +1,16 @@
 # PROGRESS
 
+## A3 spike – offline packs for Sweden (2026-12-21, branch a1-app, nothing on the site)
+- Owner chose option A (offline Sweden: region packs with map, DEM, trails, routing). Spike only: sizes, no app code.
+- Workflow offline-check.yml (run 50800329689), results docs/offline/: base map = planetiler 0.11.2 OpenMapTiles schema
+  (same schema as OpenFreeMap, so the style keeps working), Sweden z0–14 1.76 GB, 937,815 tiles, built in 10 min from
+  the OSM France mirror (Geofabrik refused the runner). DEM = Mapterhorn planet.pmtiles (terrarium webp, ends at z12;
+  Sweden's source Lantmäteriet Markhöjdmodell CC0). Sweden DEM z10 274 MB, z11 799 MB, z12 3.3 GB.
+- Packs (base z14 + DEM z12): Kungsleden+Sarek 121+449 MB, Abisko–Kebnekaise 10+53, Sarek 18+81, Jämtland 48+74,
+  Härjedalen 38+61, High Coast 10+16. Real DEM extract Kebnekaise 51 MB in 7 s.
+- Found: planetiler's default languages have no name:he (Sweden unaffected: names fall back to name).
+- Sketch of the Maps screen: docs/offline/maps-screen-sketch.png. Next: owner chooses DEM quality and hosting.
+
 ## Whole trails: search by name, click to select (D-087, 2026-12-20, branch a1-app – not on the site yet)
 - Owner chose: all long trails, the whole trail is selected, no card. Search lists trails first; click selects;
   shown at every zoom until a click elsewhere. Unit tests 101/101; browser tests 3 of 3 green (run 50671643767)
