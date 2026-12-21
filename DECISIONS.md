@@ -1262,3 +1262,12 @@ Only the listed items changed. Route building, routing, day-split logic, library
   route mark while building a route. The browser's own long-press contextmenu right after it is ignored.
 - Also fixed: the close X of the library windows had no stroke (invisible).
 - Screenshots (no map tiles in the agent's session): docs/d090/.
+
+## D-091 Map buttons in the bottom right corner on the computer, 2026-12-21
+- Owner (2026-12-21): option A + no zoom buttons. On screens wider than 600 px the compass, my-location and 2D/3D
+  buttons sit 24 px above the bottom right corner; the + / − buttons are hidden (wheel and pinch zoom). The toolbar
+  reaches the right edge, so the account button is the top right corner (D-090).
+- No overlap with bottom panels: site/nav-lift.js measures the visible route dock, day split and route view panels
+  in the column's band and sets --nav-lift; the column slides up above them (0.2 s, none with reduced motion).
+  While building a route it sits above the route tool column. The phone layout is unchanged.
+- Screenshots: docs/d090/desktop-idle-nav.png, desktop-building-nav.png.

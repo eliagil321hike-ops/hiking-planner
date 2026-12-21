@@ -19,6 +19,7 @@ import { initMenus } from './menus.js';
 import { createOrsRouter } from './router.js';
 import { createLocalRouter, createHybridRouter } from './local-router.js';
 import { initView3d } from './view3d.js';
+import { initNavLift } from './nav-lift.js';
 import { installThin3d } from './width3d.js';
 import { initSearch } from './search.js';
 import { initTrailSelect } from './trail-select.js';
@@ -165,6 +166,7 @@ const menus = initMenus(ctx);
 ctx.menus = menus;
 initLibrary(ctx);   // My Routes (D-056)
 initMarkers(ctx);   // personal points + route marks (D-064)
+initNavLift(ctx);   // D-091: map buttons in the bottom right corner clear the panels under them
 initCloud(ctx);     // A2 (D-089): accounts + sync of My Routes, folders and points (after library and markers)
 initDays(ctx);      // day split (D-065)
 initRouteTrail(ctx);   // item 18 (2026-12-13): the map trail drawn inside the route / day lines

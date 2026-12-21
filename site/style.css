@@ -1028,3 +1028,14 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 .lib-tab[aria-selected="true"] { background: var(--c-white); box-shadow: 0 1px 4px rgba(32, 52, 73, 0.18); font-weight: 700; cursor: default; }
 .lib-tab:focus-visible { outline: 3px solid #39ff14; outline-offset: 1px; }
 .mk-controls { display: grid; gap: 2px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--c-light); }
+
+/* D-091 (owner 2026-12-21): on the computer the map buttons sit in the bottom right corner, 24 px up, above any
+   panel under them (--nav-lift, nav-lift.js), sliding with it; no zoom buttons (the wheel zooms). The toolbar then
+   reaches the corner, so the account button is the top right corner. */
+@media (min-width: 601px) {
+  .maplibregl-ctrl-top-right { top: auto; bottom: max(24px, var(--nav-lift, 0px)); transition: bottom 0.2s ease; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in, .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-out { display: none; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-compass { border-top: 0; }
+  .toolbar { inset-inline-start: var(--edge); }
+}
+@media (min-width: 601px) and (prefers-reduced-motion: reduce) { .maplibregl-ctrl-top-right { transition: none; } }
