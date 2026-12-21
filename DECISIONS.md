@@ -1292,3 +1292,12 @@ Only the listed items changed. Route building, routing, day-split logic, library
   its two ends cannot be dragged (that would re-route the whole track); the route can still be extended, split into
   days, reversed and saved. Very long files are reduced to within 1 m above 5000 points.
 - packages/editor + site/vendor/editor: RouteResult/Segment `imported` flag (editor tests 18/18).
+
+## D-094 Drag the route line anywhere to add a point; no mid-segment handles, 2026-12-21
+- Owner (2026-12-21): "drag any place on the route I long-press, also where there are no points; dragging adds a
+  point". Choices 1א 2א 3א: only in edit mode (the pencil); the small handles in the middle of segments are removed;
+  on an imported track only the dragged point shows.
+- Mouse: press on the line and drag. Touch: a point drags at once; the line after a 450 ms long press (a long press
+  away from the route still marks a point, D-090; markers.js asks `routeLib.grabsPress`). A quick swipe pans.
+- On an imported track (D-093) only about 1 km on each side of the grab is re-routed (`cutImported`); the head and
+  tail keep the file's exact shape as imported segments, and the two cut joints stay hidden. One command: one undo.

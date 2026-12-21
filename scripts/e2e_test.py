@@ -585,6 +585,17 @@ def main():
         page.wait_for_timeout(400)
         after = page.evaluate(f"() => [{ed}.state.vertices[1].lon, {ed}.state.vertices[1].lat]")
         r["dragMoved"] = before != after and nverts() == 3
+        # D-094: no handles in the middle of segments; dragging the line itself inserts a point there (one command)
+        def line_mid(seg):
+            return page.evaluate(f"""() => {{ const g = {ed}.segments().find((s) => s.index === {seg}).geometry, c = g[Math.floor(g.length / 2)];
+                const m = window.__topo3d.map, p = m.project(g.length === 2 ? [(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2] : c), b = m.getCanvas().getBoundingClientRect();
+                return [p.x + b.left, p.y + b.top]; }}""")
+        page.wait_for_timeout(600)
+        lx, ly = line_mid(1)
+        page.mouse.move(lx, ly); page.mouse.down(); page.mouse.move(lx + 20, ly + 30, steps=6); page.mouse.up(); page.wait_for_timeout(400)
+        r["lineDrag"] = [nverts(), page.evaluate("async () => (await window.__topo3d.map.getSource('route-handles').getData()).features.filter((f) => f.properties.kind !== 'vertex').length")]
+        page.keyboard.press("Control+z"); page.wait_for_timeout(300)
+        r["lineDragUndo"] = nverts()
         # Select vertex 2 by clicking it, then Delete
         x2, y2 = screen_of(2)
         page.mouse.click(x2, y2); page.wait_for_timeout(200)
@@ -986,6 +997,16 @@ def main():
         r["gpxImport"] = page.evaluate(f"""() => {{ const f = window.__topo3d.ctx.routeLib.figures();
             return [{RS}.gpxImport, Math.round(f.distance), window.__topo3d.ctx.routeLib.routeMarks().map((w) => [w.name, w.icon]),
                     window.__topo3d.ctx.routeLib.daySplits()?.lodgings?.map((l) => l.name), window.__topo3d.ctx.routeLib.linkedId()]; }}""")
+        # D-094: in edit mode a drag on the imported line re-routes only about 1 km each side; the rest keeps the
+        # file's shape, and only start, end and the dragged point show
+        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(true)"); page.wait_for_timeout(1500)
+        gx, gy = page.evaluate("""() => { const m = window.__topo3d.map, g = window.__topo3d.editor.geometry(), p = m.project(g[Math.floor(g.length / 2)]),
+            b = m.getCanvas().getBoundingClientRect(); return [p.x + b.left, p.y + b.top]; }""")
+        page.mouse.move(gx, gy); page.mouse.down(); page.mouse.move(gx + 25, gy + 25, steps=6); page.mouse.up(); page.wait_for_timeout(800)
+        r["gpxDrag"] = page.evaluate("""async () => { const e = window.__topo3d.editor;
+            return [e.state.vertices.length, e.segments().filter((g) => g.imported).length,
+                    (await window.__topo3d.map.getSource('route-handles').getData()).features.length]; }""")
+        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(false)")
 
         # Developer mode: test panel visible and the devtools module loaded
         page.goto(f"http://127.0.0.1:{port}/?demz=12&dev=1#12/33.0/35.4167/0/0", wait_until="domcontentloaded", timeout=60_000)
@@ -1019,6 +1040,7 @@ def main():
     expect(r.get("gpxMenu") == [True, "true"], f"the + opens the new-route menu (D-092) {r.get('gpxMenu')}")
     expect(GI[0] and GI[0]["points"] == 500 and GI[0]["vertices"] == 2 and 2500 < GI[1] < 2800 and GI[2] == [["מעיין", "spring"]] and GI[3] == ["לינה"] and GI[4] is None,
            f"GPX import: day tracks joined, thinned, mark + day split kept, unsaved (D-092) {GI}")
+    expect(r.get("gpxDrag") == [5, 2, 3], f"dragging an imported line re-routes about 1 km each side; start, end, dragged point shown (D-094) {r.get('gpxDrag')}")
     expect(not real_errors and r["fatal"] is None, f"boots without page errors {real_errors} {r['fatal']}")
     expect(set(r["topo"]["hidden"]) == {"road_path_pedestrian", "mountain_peak", "waterway_stream", "poi_r1"}, f"base trail/peak/waterway/poi layers hidden by schema (not road_major) {r['topo']['hidden']}")
     expect(r["topo"]["renamed"] == 2, "Hebrew-first names on name labels only (water_name, place_label; not the ref shield)")
@@ -1210,6 +1232,7 @@ def main():
     expect(r["reversedLast"], "reverse puts the first point last")
     expect((r["afterLoop"], r["afterLoop2"], r["afterCtrlZ"]) == (4, 4, 3), f"close loop once, no duplicate, Ctrl+Z {r['afterLoop']},{r['afterLoop2']},{r['afterCtrlZ']}")
     expect(r["dragMoved"], "dragging a point moves it (one command, no new point)")
+    expect(r.get("lineDrag") == [4, 0] and r.get("lineDragUndo") == 3, f"dragging the line inserts a point; no mid handles; undo (D-094) {r.get('lineDrag')} {r.get('lineDragUndo')}")
     expect(r["afterDelete"] == 2, f"click + Delete removes the selected point ({r['afterDelete']})")
     D = r["routeMarkDialog"]
     expect(D["title"] == "נקודה במסלול" and D["icons"] == 12 and D["checked"] == "general" and D["pending"] == 1,

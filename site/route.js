@@ -2,8 +2,8 @@
 // commands with exact inverses, undo/redo, segment cache and the stale-response guard. This module only maps
 // user input to commands, renders the editor state, keeps the draft, and shows stats + profile.
 //
-// Map interaction while planning: click = add point · drag a point = move · drag a small mid-segment handle =
-// insert · click a point then Delete = remove · Ctrl+Z / Ctrl+Y = undo / redo. Marked points (route marks, D-064)
+// Map interaction while planning: click = add point · drag a point = move · drag anywhere on the line (a long
+// press on a touch screen) = insert a point there (D-094) · click a point then Delete = remove · Ctrl+Z / Ctrl+Y = undo / redo. Marked points (route marks, D-064)
 // are the editor's waypoints with a symbol; they are created through markers.js.
 
 import { renderProfile } from './profile.js';
@@ -12,12 +12,12 @@ import { pinImageId, isMarkIcon, PIN } from './marker-icons.js';
 import { resampleLine, computeElevationStats, naismithSeconds } from './vendor/geo/index.js';
 import {
   RouteEditor, addPoint, movePoint, insertPoint, deletePoint, setSegmentMode, reverseRoute, closeLoop,
-  addWaypoint, editWaypoint, deleteWaypoint, clearRoute,
+  addWaypoint, editWaypoint, deleteWaypoint, clearRoute, segmentKey,
 } from './vendor/editor/editor.js';
 import { store } from './satellite.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { cleanSplit, splitSignature } from './days-core.js';
-import { parseGpx, importTrack, joinTracks } from './gpx-import.js';   // D-092   // D-065 day split (kept with the route)
+import { parseGpx, importTrack, joinTracks, cutImported } from './gpx-import.js';   // D-092   // D-065 day split (kept with the route)
 import { ROUTE_COLOR, ROUTE_COLORS, routeColorOf, migrateRouteMeta } from './route-colors.js';
 
 const DRAFT_KEY = 'topo3d.draft';
@@ -36,7 +36,7 @@ export function initRoute(ctx) {
   const editor = new RouteEditor('foot-hiking');
   let planning = false;
   let selected = null;           // selected vertex index
-  let drag = null;               // { kind: 'vertex'|'mid', index, lngLat }
+  let drag = null;               // { kind: 'vertex'|'line', index, start, lngLat, touch }
   let statsSeq = 0;
   let samples = [];
   let drawProfile = null, lastSize = '';   // redraw of the elevation graph at its current size (D-054)
@@ -68,8 +68,6 @@ export function initRoute(ctx) {
     map.addLayer({ id: 'route-provisional', type: 'line', source: 'route', filter: ['!=', ['get', 'status'], 'ok'],
       layout: { 'line-cap': 'round' },
       paint: { 'line-color': ['case', ['==', ['get', 'status'], 'error'], '#ff2d55', '#e8e8e8'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 8, 16, 11], 'line-dasharray': [0.1, 1.6] } }, underIcons);
-    map.addLayer({ id: 'route-mid', type: 'circle', source: 'route-handles', filter: ['==', ['get', 'kind'], 'mid'],
-      paint: { 'circle-radius': 4.5, 'circle-color': '#ffffff', 'circle-opacity': 0.9, 'circle-stroke-color': '#0a1f0a', 'circle-stroke-width': 1.5 } });
     map.addLayer({ id: 'route-points', type: 'circle', source: 'route-handles', filter: ['==', ['get', 'kind'], 'vertex'],
       paint: {
         'circle-radius': ['case', ['get', 'selected'], 9, 6.5],
@@ -94,20 +92,24 @@ export function initRoute(ctx) {
       type: 'Feature', geometry: { type: 'LineString', coordinates: g.geometry }, properties: { status: g.status, mode: g.mode, index: g.index },
     }))));
     ctx.routeTrail?.setRoute(segs);   // item 18: the trail inside the route line follows
-    const handles = s.vertices.map((v, i) => pt([v.lon, v.lat], { kind: 'vertex', index: i, first: i === 0, selected: i === selected }));
-    if (planning) {
-      for (const g of segs) {
-        if (g.imported) continue;              // D-093: a track from a file has no handle in the middle
-        const a = g.geometry[0], b = g.geometry.at(-1);
-        handles.push(pt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { kind: 'mid', index: g.index }));
-      }
-    }
-    map.getSource('route-handles').setData(FC(handles));
+    map.getSource('route-handles').setData(FC(handleFeatures(segs)));
     const c = routeColor();
     map.getSource('route-waypoints').setData(FC(s.waypoints.filter((w) => w.icon).map((w, i) => pt([w.lon, w.lat],
       { id: w.id, name: w.name, icon: w.icon, image: pinImageId(isMarkIcon(w.icon) ? w.icon : 'general', c), order: i }))));
     renderErrors(segs);
     updateButtons();
+  }
+
+  // D-094: no handles in the middle of segments (the line itself is dragged). The joints where an imported track
+  // was cut for a re-route stay hidden (D-093: only start and end, and the points the user placed).
+  function handleFeatures(segs, movedIndex = null, movedTo = null) {
+    const vs = editor.state.vertices, last = vs.length - 1;
+    const out = [];
+    vs.forEach((v, i) => {
+      if (i !== 0 && i !== last && touchesImported(i, segs)) return;
+      out.push(pt(i === movedIndex ? movedTo : [v.lon, v.lat], { kind: 'vertex', index: i, first: i === 0, selected: i === selected }));
+    });
+    return out;
   }
 
   function renderErrors(segs) {
@@ -310,57 +312,124 @@ export function initRoute(ctx) {
   });
 
   // ---------------------------------------------------------------- map input
-  /** Vertex i is an end of a track read from a file (moving it would re-route the whole track). */
-  const touchesImported = (i) => editor.segments().some((g) => g.imported && (g.index === i || g.index - 1 === i));
+  /** Vertex i is a joint of a track read from a file (moving it would re-route the whole track). */
+  function touchesImported(i, segs = editor.segments()) {
+    return segs.some((g) => g.imported && (g.index === i || g.index - 1 === i));
+  }
   const hit = (e, layers) => map.queryRenderedFeatures(e.point, { layers: layers.filter((l) => map.getLayer(l)) })[0];
+  /** What a press at `point` grabs while planning (D-094): a movable point, else the line; null for the map. */
+  function grabAt(point, tol) {
+    const box = [[point.x - tol, point.y - tol], [point.x + tol, point.y + tol]];
+    const q = (id) => (map.getLayer(id) ? map.queryRenderedFeatures(box, { layers: [id] }) : []);
+    const v = q('route-points')[0];
+    if (v) return touchesImported(v.properties.index) ? null : { kind: 'vertex', index: v.properties.index };
+    const l = q('route-casing').find((f) => Number.isInteger(f.properties.index));
+    return l ? { kind: 'line', index: l.properties.index } : null;
+  }
+  /** A drag on segment `index` grabbed at `grab` and let go at `p`. */
+  function lineDrag(index, grab, p) {
+    const seg = editor.segments().find((g) => g.index === index);
+    if (!seg?.imported) return insertPoint(index, p, editor.state);
+    // D-094 (owner): on a track from a file only about a kilometre each side is re-routed; the rest keeps its shape.
+    const { head, tail } = cutImported(seg.geometry, grab);
+    const V = (c) => ({ lon: c[0], lat: c[1], mode: 'snap' });
+    const ins = [...(head ? [V(head.at(-1))] : []), V(p), ...(tail ? [V(tail[0])] : [])];
+    const prof = editor.profile;
+    if (head) editor.applyRouteResult(segmentKey(head[0], head.at(-1), 'snap', prof), { geometry: head, imported: true });
+    if (tail) editor.applyRouteResult(segmentKey(tail[0], tail.at(-1), 'snap', prof), { geometry: tail, imported: true });
+    return {
+      label: 'insert point',
+      apply: (s) => ({ ...s, vertices: [...s.vertices.slice(0, index), ...ins, ...s.vertices.slice(index)] }),
+      invert: (s) => ({ ...s, vertices: [...s.vertices.slice(0, index), ...s.vertices.slice(index + ins.length)] }),
+    };
+  }
+  function startDrag(g, lngLat, touch) {
+    drag = { ...g, start: lngLat, lngLat, moved: false, touch };
+    map.getCanvas().style.cursor = 'grabbing';
+  }
+  function previewDrag(lngLat) {
+    drag.moved = true;
+    drag.lngLat = lngLat;
+    const c = [lngLat.lng, lngLat.lat];
+    const data = handleFeatures(editor.segments(), drag.kind === 'vertex' ? drag.index : null, c);
+    if (drag.kind === 'line') data.push(pt(c, { kind: 'vertex', index: -1, first: false, selected: true }));
+    map.getSource('route-handles').setData(FC(data));
+  }
+  function endDrag() {
+    const d = drag;
+    drag = null;
+    map.getCanvas().style.cursor = 'crosshair';
+    if (!d.moved) {                            // a click on a point: select it
+      if (d.kind === 'vertex' && !d.touch) { selected = selected === d.index ? null : d.index; render(); }
+      else render();
+      return;
+    }
+    const p = [d.lngLat.lng, d.lngLat.lat];   // [lon, lat]
+    if (d.kind === 'vertex') editor.run(movePoint(d.index, p, editor.state));
+    else editor.run(lineDrag(d.index, [d.start.lng, d.start.lat], p));
+    swallowClick = true;
+  }
 
   map.on('mousedown', (e) => {
     if (!planning || e.originalEvent.button !== 0) return;
-    const f = hit(e, ['route-points', 'route-mid']);
-    if (!f) return;
-    if (f.properties.kind === 'vertex' && touchesImported(f.properties.index)) return;   // D-093: an imported track's ends stay put
-    e.preventDefault();                        // stop map panning while dragging a handle
-    drag = { kind: f.properties.kind, index: f.properties.index, start: e.lngLat, moved: false };
-    map.getCanvas().style.cursor = 'grabbing';
+    const g = grabAt(e.point, 5);
+    if (!g) return;
+    e.preventDefault();                        // stop map panning while dragging
+    startDrag(g, e.lngLat, false);
   });
-  // Hover: the handle hit-test (a feature query on the GPU frame) runs at most every 50 ms, not on every mouse
+  // Hover: the hit-test (a feature query on the GPU frame) runs at most every 50 ms, not on every mouse
   // event (perf review 2026-11-03); dragging always follows the mouse.
   let lastHover = 0;
   map.on('mousemove', (e) => {
     if (planning && !drag) {
       const now = performance.now();
-      if (now - lastHover > 50) { lastHover = now; map.getCanvas().style.cursor = hit(e, ['route-points', 'route-mid']) ? 'grab' : 'crosshair'; }
+      if (now - lastHover > 50) { lastHover = now; map.getCanvas().style.cursor = grabAt(e.point, 5) ? 'grab' : 'crosshair'; }
     }
-    if (!drag) return;
-    drag.moved = true;
-    drag.lngLat = e.lngLat;
-    // live preview without creating commands
-    const src = map.getSource('route-handles');
-    const data = editor.state.vertices.map((v, i) => pt(
-      drag.kind === 'vertex' && i === drag.index ? [e.lngLat.lng, e.lngLat.lat] : [v.lon, v.lat],
-      { kind: 'vertex', index: i, first: i === 0, selected: i === selected }));
-    if (drag.kind === 'mid') data.push(pt([e.lngLat.lng, e.lngLat.lat], { kind: 'vertex', index: -1, first: false, selected: true }));
-    src.setData(FC(data));
+    if (drag && !drag.touch) previewDrag(e.lngLat);
   });
-  map.on('mouseup', () => {
-    if (!drag) return;
-    const d = drag;
-    drag = null;
-    map.getCanvas().style.cursor = 'crosshair';
-    if (!d.moved) {                            // a click on a handle: select the vertex
-      if (d.kind === 'vertex') { selected = selected === d.index ? null : d.index; render(); }
-      return;
-    }
-    const p = [d.lngLat.lng, d.lngLat.lat];   // [lon, lat]
-    if (d.kind === 'vertex') editor.run(movePoint(d.index, p, editor.state));
-    else editor.run(insertPoint(d.index, p, editor.state));
-    swallowClick = true;
+  map.on('mouseup', () => { if (drag && !drag.touch) endDrag(); });
+
+  // Touch (D-094): a point is dragged at once; the line after a long press (a long press elsewhere marks a point).
+  const LINE_PRESS_MS = 450, SLOP_PX = 10;
+  let press = null, lastLinePress = 0;
+  const cancelPress = () => { if (press) clearTimeout(press.timer); press = null; };
+  map.on('touchstart', (e) => {
+    cancelPress();
+    if (!planning || e.originalEvent.touches.length !== 1) return;
+    const g = grabAt(e.point, 16);
+    if (!g) return;
+    if (g.kind === 'vertex') { e.preventDefault(); startDrag(g, e.lngLat, true); return; }
+    const start = e.point, lngLat = e.lngLat;
+    press = { start, timer: setTimeout(() => {
+      press = null;
+      lastLinePress = Date.now();
+      map.dragPan.disable();
+      navigator.vibrate?.(15);
+      startDrag(g, lngLat, true);
+      previewDrag(lngLat);
+      drag.moved = false;
+    }, LINE_PRESS_MS) };
   });
+  map.on('touchmove', (e) => {
+    if (press && (e.originalEvent.touches.length !== 1 || press.start.dist(e.point) > SLOP_PX)) cancelPress();
+    if (drag?.touch) previewDrag(e.lngLat);
+  });
+  const touchEnd = () => {
+    cancelPress();
+    if (!drag?.touch) return;
+    if (!map.dragPan.isEnabled()) map.dragPan.enable();
+    endDrag();
+  };
+  map.on('touchend', touchEnd);
+  map.on('touchcancel', touchEnd);
+  /** For markers.js: a long press here belongs to the route (a drag), not to marking a point. */
+  const grabsPress = (point) => planning && !!grabAt(point, 16);
+
   let swallowClick = false;
   map.on('click', (e) => {
     if (swallowClick) { swallowClick = false; return; }
     if (!planning) return;
-    if (hit(e, ['route-points', 'route-mid', 'route-marks'])) return;
+    if (hit(e, ['route-points', 'route-marks'])) return;
     selected = null;
     editor.run(addPoint([e.lngLat.lng, e.lngLat.lat], newMode()));
   });
@@ -554,7 +623,7 @@ export function initRoute(ctx) {
   }
   ctx.routeLib = { hasRoute, isDirty, snapshot, markSaved, openSaved, guardUnsaved, closeRoute, drawProfileInto: (el, hover) => profileInto?.(el, hover), linkedId: () => getMeta().savedId ?? null,
     unlink: () => setMeta({ savedId: null, savedSig: null }),
-    color: routeColor, setPlanning, isPlanning: () => planning, dockOpen: () => !$('route-dock').hidden,
+    color: routeColor, setPlanning, isPlanning: () => planning, grabsPress, linePressAt: () => lastLinePress, dockOpen: () => !$('route-dock').hidden,
     routeMarks: () => editor.state.waypoints.filter((w) => w.icon),
     addRouteMark: (w) => editor.run(addWaypoint({ note: '', ...w })),
     editRouteMark: (id, patch) => editor.run(editWaypoint(id, patch, editor.state)),

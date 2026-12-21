@@ -73,3 +73,22 @@ test('waypoints far from the track are left out; unknown symbols become "general
   assert.equal(r.daySplits, null);
   assert.ok(pointsToGpx([]).includes('<gpx'));
 });
+
+test('D-094: a drag on an imported track keeps the file shape beyond about 1 km each side', async () => {
+  const { cutImported, distM } = await import('../site/gpx-import.js');
+  const line = Array.from({ length: 401 }, (_, i) => [18 + i * 0.0005, 67]);   // ~8.7 km east, ~21.7 m a step
+  const grab = line[200];
+  const { head, tail } = cutImported(line, grab, 1000);
+  assert.ok(head && tail);
+  assert.deepEqual(head[0], line[0]);
+  assert.deepEqual(tail.at(-1), line.at(-1));
+  const before = distM(head.at(-1), grab), after = distM(grab, tail[0]);
+  assert.ok(before >= 1000 && before < 1030, `head cut ${before}`);
+  assert.ok(after >= 1000 && after < 1030, `tail cut ${after}`);
+  const nearStart = cutImported(line, line[10], 1000);
+  assert.equal(nearStart.head, null);
+  assert.ok(nearStart.tail);
+  const nearEnd = cutImported(line, line[395], 1000);
+  assert.equal(nearEnd.tail, null);
+  assert.ok(nearEnd.head);
+});

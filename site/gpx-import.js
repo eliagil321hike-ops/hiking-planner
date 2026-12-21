@@ -123,3 +123,23 @@ export function importTrack(pts, waypoints = [], { newId = () => Math.random().t
   const daySplits = lodgings.length ? cleanSplit({ version: SPLIT_VERSION, lodgings }) : null;
   return { vertices, cache, waypoints: marks, daySplits, kept: line.length };
 }
+
+/**
+ * D-094: dragging an imported track at `grab` re-routes only about `span` metres on each side; the rest keeps the
+ * file's exact shape. Returns the kept head (start … A) and tail (B … end) of `line`, each null when the grab is
+ * within `span` of that end (then that side is re-routed up to the route's own end).
+ */
+export function cutImported(line, grab, span = 1000) {
+  let k = 0, best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const d = segDist(grab, line[i], line[i + 1]);
+    if (d < best) { best = d; k = i; }
+  }
+  let i0 = k, acc = distM(grab, line[k]);
+  while (i0 > 0 && acc < span) { acc += distM(line[i0 - 1], line[i0]); i0--; }
+  let i1 = k + 1, acc1 = distM(grab, line[k + 1]);
+  while (i1 < line.length - 1 && acc1 < span) { acc1 += distM(line[i1], line[i1 + 1]); i1++; }
+  const head = i0 > 0 && acc >= span ? line.slice(0, i0 + 1) : null;
+  const tail = i1 < line.length - 1 && acc1 >= span ? line.slice(i1) : null;
+  return { head, tail };
+}
