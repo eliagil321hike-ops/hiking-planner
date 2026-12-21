@@ -39,7 +39,11 @@ jobs:
       - name: Base map – planetiler, Sweden, z0–14 (OpenMapTiles schema)
         run: |
           cd "$RUNNER_TEMP"
-          /usr/bin/time -f "planetiler sweden: %e s, max %M KB" java -Xmx12g -jar planetiler.jar --area=sweden --download \
+          # Geofabrik refuses connections at times (D-083 follow-up): wait for it like osm_source_geofabrik.sh does.
+          curl -fsSL --retry 10 --retry-delay 30 --retry-connrefused --retry-all-errors -m 1800 -o sweden.osm.pbf \
+            https://download.geofabrik.de/europe/sweden-latest.osm.pbf
+          ls -l sweden.osm.pbf | tee "$GITHUB_WORKSPACE/docs/offline/pbf.txt"
+          /usr/bin/time -f "planetiler sweden: %e s, max %M KB" java -Xmx12g -jar planetiler.jar --osm-path=sweden.osm.pbf --download \
             --output=sweden.pmtiles --maxzoom=14 --nodemap-type=array --storage=mmap 2>&1 | tail -25 | tee "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
           ls -l sweden.pmtiles | tee -a "$GITHUB_WORKSPACE/docs/offline/planetiler.txt"
       - name: Base map sizes per region + a real extract of one pack
