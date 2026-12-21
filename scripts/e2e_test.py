@@ -938,8 +938,8 @@ def main():
         fresh_route([(500, 500), (700, 420), (900, 380)])
         r["dsNewRoute"] = page.evaluate("() => window.__topo3d.ctx.routeLib.daySplits()")
         page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
-        wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
-        page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3').textContent === 'טרק ימים').querySelector('[data-act=view]').click()")
+        wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'טרק ימים')", 60)   # not the loading skeleton
+        page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3')?.textContent === 'טרק ימים').querySelector('[data-act=view]').click()")
         page.wait_for_timeout(800)
         if dialog_open(): jsclick("#lib-dialog button[value=discard]")
         wait_js(page, "() => window.__topo3d.ctx.routeLib.daySplits()?.lodgings?.[0]?.name === 'לינה אצל חברים' && !!window.__topo3d.ctx.routeLib.figures()", 120)
@@ -956,8 +956,8 @@ def main():
         jsclick("#vb-close"); wait_js(page, f"() => !document.body.classList.contains('view-mode') && {ed}.state.vertices.length === 0", 60)
         r["vmClosed"] = page.evaluate(f"() => [{RS}.daysOpen, window.__topo3d.ctx.routeLib.linkedId(), document.getElementById('view-bar').hidden]")
         page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('routes')");   # D-090: the button reopens the last tab
-        wait_js(page, "() => !!document.querySelector('#library .lib-card')", 60)
-        page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3').textContent === 'טרק ימים').querySelector('.lib-thumb').click()")
+        wait_js(page, "() => [...document.querySelectorAll('#library .lib-card h3')].some((e) => e.textContent === 'טרק ימים')", 60)   # not the loading skeleton
+        page.evaluate("() => [...document.querySelectorAll('#library .lib-card')].find((c) => c.querySelector('h3')?.textContent === 'טרק ימים').querySelector('.lib-thumb').click()")
         wait_js(page, f"() => {RS}.view?.on && {RS}.daysOpen", 120)
         jsclick("#vb-edit"); wait_js(page, "() => document.getElementById('lib-dialog').open", 30); jsclick("#lib-dialog button[value=go]")
         wait_js(page, "() => !document.body.classList.contains('view-mode') && window.__topo3d.ctx.routeLib.isPlanning()", 60)
