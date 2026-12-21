@@ -72,6 +72,7 @@ def sign_in(page, email, name, existing=False):
     with page.expect_popup() as pop:
         page.click("#menu-account [data-act=signin]")
     p = pop.value
+    p.on("requestfailed", lambda r: print("sign-in window request failed:", r.url[:200], r.failure, flush=True))
     p.wait_for_load_state()
     try:
         if existing:
