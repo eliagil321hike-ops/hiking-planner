@@ -1,4 +1,4 @@
-2026/12/21 12:05:54 extract.go:611: Extract required 44 total requests.
-2026/12/21 12:05:54 extract.go:612: Extract transferred 53 MB (overfetch 0.05) for an archive size of 51 MB
-real DEM extract kebnekaise z0-12: 7.26 s
--rw-r--r-- 1 runner runner 50938499 Dec 21 12:05 /home/runner/work/_temp/keb-dem.pmtiles
+2026/12/21 12:09:36 extract.go:611: Extract required 44 total requests.
+2026/12/21 12:09:36 extract.go:612: Extract transferred 53 MB (overfetch 0.05) for an archive size of 51 MB
+real DEM extract kebnekaise z0-12: 7.61 s
+-rw-r--r-- 1 runner runner 50938499 Dec 21 12:09 /home/runner/work/_temp/keb-dem.pmtiles
