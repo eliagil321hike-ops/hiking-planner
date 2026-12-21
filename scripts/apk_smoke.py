@@ -227,9 +227,10 @@ def offline_check(p, out):
               const c = m.getCenter(), hk = Math.abs(c.lng - 18.5) < 0.01 && Math.abs(c.lat - 63) < 0.01;
               const a = hk ? [18.40, 63.10] : [c.lng - 0.03, c.lat - 0.01], b = hk ? [18.47, 63.12] : [c.lng + 0.03, c.lat + 0.01];
               const g = await ctx.router.route(a, b);
-              route = { engine: ctx.router.last, points: (g.coordinates ?? g.geometry?.coordinates ?? []).length };
+              const pts = Array.isArray(g) ? g : (g.coordinates ?? g.geometry?.coordinates ?? []);
+              route = { engine: ctx.router.last, points: pts.length, first: pts[0] ?? null, last: pts[pts.length - 1] ?? null };
             } catch (e) { route = { error: String(e.message || e) }; }
-            const ele = await Promise.resolve(ctx.sampler.elevationAt([m.getCenter().lng, m.getCenter().lat])).catch((e) => "error " + e.message);
+            const ele = await Promise.resolve(ctx.sampler.elevationAt([18.40, 63.10])).catch((e) => "error " + e.message);
             const kept = await Promise.all(['https://eliagil321hike-ops.github.io/hiking-planner/data/routing/index.json',
               'https://eliagil321hike-ops.github.io/hiking-planner/data/trails/index.json'].map((u) => fetch(u).then((x) => x.status).catch((e) => String(e.message))));
             const l2 = await Capacitor.Plugins.OfflinePacks.list();
