@@ -239,6 +239,26 @@ def offline_check(p, out):
                      libs: [typeof maplibregl, typeof mlcontour], status: document.getElementById('status').textContent };
           })()""")
         screenshot(out / "emulator-offline-map.png")
+        # icons offline: zoom 15 over Skuleskogen (huts, shelters, parking, viewpoints); missing sprite images counted
+        p.js("""(() => { const m = window.__topo3d.map; window.__missing = [];
+            m.on('styleimagemissing', (e) => window.__missing.push(e.id));
+            m.jumpTo({ center: [18.45, 63.11], zoom: 15, pitch: 0, bearing: 0 }); return true; })()""")
+        time.sleep(6)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        time.sleep(6)
+        r["icons"] = p.js("""(() => {
+            const m = window.__topo3d.map, by = {};
+            for (const f of m.queryRenderedFeatures()) {
+              if (f.layer.type !== 'symbol') continue;
+              const icon = f.layer.layout?.['icon-image'] != null;
+              const k = f.layer.id + (icon ? ' (icon)' : ' (text)');
+              by[k] = (by[k] || 0) + 1;
+            }
+            return { zoom: m.getZoom(), symbols: by, missingImages: [...new Set(window.__missing)].slice(0, 20),
+                     osmPois: m.getSource('osm-pois') ? 'source present' : null };
+          })()""")
+        r["servedAtZ15"] = p.js("Capacitor.Plugins.OfflinePacks.list().then((l) => l.served)")
+        screenshot(out / "emulator-offline-z15.png")
     except Exception as ex:
         r["error"] = str(ex)
     finally:
