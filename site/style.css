@@ -1037,5 +1037,6 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
   .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in, .maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-out { display: none; }
   .maplibregl-ctrl-top-right .maplibregl-ctrl-compass { border-top: 0; }
   .toolbar { inset-inline-start: var(--edge); }
+  .toolbar #btn-library, .toolbar #btn-style { order: 1; }   /* owner: the + (new route) right of the library button */
 }
 @media (min-width: 601px) and (prefers-reduced-motion: reduce) { .maplibregl-ctrl-top-right { transition: none; } }
