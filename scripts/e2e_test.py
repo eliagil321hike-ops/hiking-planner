@@ -64,6 +64,7 @@ osmx.split_cells({"type": "FeatureCollection", "osm_base": "fixture", "features"
                  {"type": "FeatureCollection", "osm_base": "fixture", "features": _p + _pn}, str(OSM_DIR),
                  [{"name": "israel", "osm_base": "fixture", "rings": None},
                   {"name": "norway", "osm_base": "fixture", "rings": [[(9.0, 61.5), (11.0, 61.5), (11.0, 62.5), (9.0, 62.5)]]}])
+osmx.write_trail_index(_t + _tn, str(OSM_DIR))   # D-087: whole-trail index + lines
 # Abroad (outside the Israel extract): an on-demand Overpass answer near Antalya, Turkey (D-042)
 ABROAD = (30.62, 36.88)
 OVERPASS_ABROAD = {"osm3s": {"timestamp_osm_base": "fixture"}, "elements": [
@@ -242,6 +243,11 @@ def main():
             route.fulfill(body=json.dumps(OVERPASS_ABROAD), headers={"content-type": "application/json", "access-control-allow-origin": "*"})
 
         page.route("**/data/osm/*.json", osm_data)
+
+        def trails_data(route):
+            f = OSM_DIR / "trails" / route.request.url.split("?")[0].rsplit("/", 1)[-1]
+            route.fulfill(status=200 if f.exists() else 404, body=f.read_bytes() if f.exists() else b"", headers={"content-type": "application/json"})
+        page.route("**/data/trails/*.json", trails_data)
         page.route("https://overpass-api.de/**", overpass)
         def nominatim(route):
             seen.setdefault("nominatim", []).append(route.request.url)
@@ -374,6 +380,32 @@ def main():
         page.wait_for_timeout(500)
         settle(page, "() => document.getElementById('cat-chip').hidden && window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length === 0")
         r["catCleared"] = page.evaluate("() => [document.getElementById('cat-chip').hidden, window.__topo3d.map.queryRenderedFeatures({ layers: ['poi-search', 'poi-search-cluster'] }).length]")
+        # ---------------------------------------------------------------- whole trails (D-087)
+        page.evaluate("() => { const i = document.getElementById('search-q'); i.value = 'שביל אזורי'; document.getElementById('search').requestSubmit(); }")
+        settle(page, "() => !!document.querySelector('#search-results .trail-hit')", 30)
+        r["trailHit"] = page.evaluate("() => [...document.querySelectorAll('#search-results .trail-hit strong')].map((e) => e.textContent)")
+        page.evaluate("() => document.querySelector('#search-results .trail-hit')?.click()")
+        settle(page, "() => window.__topo3d.results.trailSelected?.id === 3", 30)
+        r["trailFromSearch"] = page.evaluate("() => window.__topo3d.results.trailSelected")
+        page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.41, 33.0], zoom: 5 })")
+        settle(page, "() => window.__topo3d.map.queryRenderedFeatures({ layers: ['trail-selected'] }).length > 0")
+        r["trailZoomedOut"] = page.evaluate("() => [window.__topo3d.map.getZoom(), window.__topo3d.map.queryRenderedFeatures({ layers: ['trail-selected'] }).length]")
+        page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.42, 33.0], zoom: 13 })")
+        page.wait_for_timeout(800)
+        settle(page, "() => window.__topo3d.map.queryRenderedFeatures({ layers: ['topo-hike-line'] }).length > 0")
+        box = page.locator("#map").bounding_box()
+        def click_lonlat(p):
+            xy = page.evaluate("(p) => { const q = window.__topo3d.map.project(p); return [q.x, q.y]; }", p)
+            page.mouse.click(box["x"] + xy[0], box["y"] + xy[1])
+        EMPTY = [35.395, 32.985]   # between the two fixture trails, near the centre (not under a panel)
+        r["trailClearTarget"] = page.evaluate("""(p) => { const m = window.__topo3d.map, q = m.project(p), r = m.getCanvas().getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + q.x, r.top + q.y);
+            return [el?.tagName, el?.className?.baseVal ?? el?.className, m.queryRenderedFeatures([[q.x - 6, q.y - 6], [q.x + 6, q.y + 6]]).map((f) => f.layer.id).slice(0, 6)]; }""", EMPTY)
+        click_lonlat(EMPTY); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
+        r["trailCleared"] = page.evaluate("() => window.__topo3d.results.trailSelected")
+        click_lonlat([35.435, 33.015]); settle(page, "() => window.__topo3d.results.trailSelected?.id === 1", 15)
+        r["trailClicked"] = page.evaluate("() => window.__topo3d.results.trailSelected")
+        click_lonlat(EMPTY); settle(page, "() => window.__topo3d.results.trailSelected === null", 10)
         r["campMinzoom"] = page.evaluate("() => [window.__topo3d.map.getLayer('poi-camp').minzoom, window.__topo3d.map.getLayer('poi-water').minzoom, window.__topo3d.map.getLayer('poi-parking').minzoom]")
         page.evaluate("() => window.__topo3d.map.jumpTo({ center: [35.4167, 33.0], zoom: 12 })")
         page.wait_for_timeout(500)
@@ -1059,6 +1091,11 @@ def main():
     expect(r["campHiddenFar"] == 0 and cs["res"] and cs["res"]["kind"] == "camp" and cs["res"]["count"] == 1 and cs["icon"] == "topo-tent" and "חניוני לילה" in cs["chip"],
            f"category search shows campsites in view at a far zoom (D-045) {cs} hiddenBefore={r['campHiddenFar']}")
     expect(r["catList"][:1] == ["cat-line"] and "הר מירון" in r["catList"], f"category first in the list, then places by name (D-046) {r['catList']}")
+    expect(r.get("trailHit") == ["שביל אזורי"], f"search finds a whole trail by name, first in the list (D-087) {r.get('trailHit')}")
+    expect((r.get("trailFromSearch") or {}).get("whole") is True, f"choosing it selects the whole trail {r.get('trailFromSearch')}")
+    expect(r.get("trailZoomedOut", [0, 0])[1] > 0, f"the selected trail shows zoomed far out (z5) {r.get('trailZoomedOut')}")
+    expect(r.get("trailCleared") is None, f"a click elsewhere clears the selection {r.get('trailCleared')} (under the click: {r.get('trailClearTarget')})")
+    expect((r.get("trailClicked") or {}).get("id") == 1, f"a click on a section selects its whole trail (the Israel Trail) {r.get('trailClicked')}")
     expect(r["catCleared"] == [True, 0], f"emptying the search box clears the category display (D-046) {r['catCleared']}")
     a = r["abroad"]
     expect(r["overpassInIsrael"] == 0, "inside Israel the pre-built extract is used (no Overpass requests)")

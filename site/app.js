@@ -21,6 +21,7 @@ import { createLocalRouter, createHybridRouter } from './local-router.js';
 import { initView3d } from './view3d.js';
 import { installThin3d } from './width3d.js';
 import { initSearch } from './search.js';
+import { initTrailSelect } from './trail-select.js';
 import { initLibrary } from './library.js';
 import { initMarkers } from './markers.js';
 import { initDays } from './days.js';
@@ -166,6 +167,8 @@ initMarkers(ctx);   // personal points + route marks (D-064)
 initDays(ctx);      // day split (D-065)
 initRouteTrail(ctx);   // item 18 (2026-12-13): the map trail drawn inside the route / day lines
 initView(ctx);      // view mode (D-066), after initDays: it follows the route figures after the days screen
+// D-087: whole trails – search by name, click to select (data from the OSM extract; the live site inside the app)
+initTrailSelect(ctx, { base: (globalThis.Capacitor?.isNativePlatform?.() ? 'https://eliagil321hike-ops.github.io/hiking-planner/' : '') + 'data/trails/' });
 initSearch(ctx);
 
 // Test/debug handle (used by scripts/e2e_test.py).
@@ -179,6 +182,7 @@ map.on('load', () => {
     log(`Topo3D overlay failed: ${e.message}`, 'fail');
     throw e;
   }
+  ctx.trailSelect.addLayers();   // D-087: a selected whole trail, above the trails and under the route
   route.addRouteLayers();
   ctx.markers.addLayers();   // marked points above everything (D-064)
   ctx.days.addLayers();      // day split layers, shown only on the days screen (D-065)

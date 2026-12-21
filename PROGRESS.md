@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Whole trails: search by name, click to select (D-087, 2026-12-20, branch a1-app – not on the site yet)
+- Owner chose: all long trails, the whole trail is selected, no card. Search lists trails first; click selects;
+  shown at every zoom until a click elsewhere. Unit tests 101/101; browser tests 3 of 3 green (run 50671643767)
+  after moving the test's click-elsewhere point off a panel. Sweden check: 363 long trails, index 3.9 MB;
+  screenshots docs/sweden/select-kungsleden-*.png. PR #6 opened 2026-12-21 (owner approved), waiting for merge.
+
 ## Sweden region + Kungsleden in teal (D-085, 2026-12-19, branch a1-app – not on the site until the owner approves a PR)
 - Owner chose: all of Sweden as a region; Kungsleden dark red #8b1e2b, 1.6× the Israel Trail width (after teal
   screenshots blended with rivers).
@@ -11,7 +17,9 @@
 - D-086 (owner: "fix"): same version passed on other runs → timing; three checks now wait for the state; deploy test
   job limited to 150 min. Fixed 6 checks in all (4 fixed pauses → waits, route-save race, width lookup by kind).
   Final: 4 of 4 full browser-test runs green on a1-app (run 50540789757). Temporary branches tmp/a1-tests, tmp/main-tests could not be deleted from here (like tmp/ors-check).
-  PR #5 opened 2026-12-20 (owner approved), waiting for the owner to merge.
+  PR #5 merged by the owner; LIVE 2026-12-20: deploy 50548341867 (2nd attempt; 1st failed on GitHub artifact
+  metadata) – 4 of 4 routing regions, 15,483 tiles, 177.5 MB; Sweden 2,785 trails; Kungsleden 31 stages. Signed APK:
+  Android run 50619257169.
 
 ## Local routing in the site (D-083, A6 stage 1, 2026-12-13 – LIVE 2026-12-13: PR #3 merged by the owner, main 9020d1d, Pages CI 49144141702 test + deploy success; routing tiles built fresh for 3 of 3 regions, 7,835 tiles, 94.7 MB)
 - Owner chose "both": own router in the site now, BRouter on the phone later if needed.

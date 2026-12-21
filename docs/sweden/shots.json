@@ -1,50 +1,22 @@
 [
  {
-  "id": "final-abisko",
+  "id": "select-kungsleden-fit",
+  "view": "12/68.33/18.78",
+  "counts": {},
+  "kungsleden_names": []
+ },
+ {
+  "id": "select-kungsleden-z5",
+  "view": "12/68.33/18.78",
+  "counts": {},
+  "kungsleden_names": []
+ },
+ {
+  "id": "select-kungsleden-abisko",
   "view": "12/68.33/18.78",
   "counts": {
-   "kungsleden": 3,
-   "national": 3,
-   "regional": 3
+   "national": 4
   },
-  "kungsleden_names": [
-   "Kungsleden Etapp 1: Abisko - Abiskojaure"
-  ]
- },
- {
-  "id": "final-kebnekaise",
-  "view": "11/67.93/18.45",
-  "counts": {
-   "kungsleden": 5,
-   "national": 3,
-   "regional": 7
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 4: Tjäktja - Sälka",
-   "Kungsleden Etapp 5: Sälka - Singi"
-  ]
- },
- {
-  "id": "final-overview",
-  "view": "8/67.7/18.2",
-  "counts": {
-   "national": 41,
-   "regional": 34,
-   "kungsleden": 24
-  },
-  "kungsleden_names": [
-   "Kungsleden Etapp 3: Alesjaure - Tjäktja",
-   "Kungsleden Etapp 4: Tjäktja - Sälka",
-   "Kungsleden Etapp 11: Kaitumjaure - Teusajaure",
-   "Kungsleden Etapp 12: Teusajaure - Vakkotavare",
-   "Kungsleden Etapp 6: Singi - Kebnekaise",
-   "Kungsleden Etapp 9: Kebnekaise - Singi"
-  ]
- },
- {
-  "id": "final-label",
-  "view": "14.5/68.3415/18.787",
-  "counts": {},
   "kungsleden_names": []
  },
  {

@@ -1,6 +1,5 @@
 [
- {"id": "final-abisko", "view": "12/68.33/18.78"},
- {"id": "final-kebnekaise", "view": "11/67.93/18.45"},
- {"id": "final-overview", "view": "8/67.7/18.2"},
- {"id": "final-label", "view": "14.5/68.3415/18.787"}
+ {"id": "select-kungsleden-fit", "view": "12/68.33/18.78", "select": "Kungsleden"},
+ {"id": "select-kungsleden-z5", "view": "12/68.33/18.78", "select": "Kungsleden", "zoom": 5},
+ {"id": "select-kungsleden-abisko", "view": "12/68.33/18.78", "select": "Kungsleden", "zoom": 11}
 ]

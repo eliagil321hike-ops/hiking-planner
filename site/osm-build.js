@@ -3,6 +3,7 @@
 // tests/osm-build.test.mjs runs both implementations on the same fixture and requires identical output.
 
 export const RANK = { marked: 0, regional: 1, national: 2, int: 3, kungsleden: 3 };
+export const LONG = ['int', 'kungsleden', 'national', 'regional'];   // searchable / selectable as whole trails (D-087)
 export const MARK_COLOURS = { red: '#d32f2f', blue: '#1e63c4', green: '#2e9b3e', black: '#2b2b2b', orange: '#f57c00',
   purple: '#7b1fa2', yellow: '#e0b000', brown: '#8a5a2b', white: '#9e9e9e' };
 const SKIP_ROLES = new Set(['alternative', 'excursion', 'approach', 'connection']);
@@ -142,6 +143,11 @@ export function build(data) {
     if (rels.has(p) && isInt(rels.get(p).tags ?? {}) && !isInt(t)) return labelOf(p);
     return t['name:he'] || t.name || t['name:en'] || '';
   };
+  const rootOf = (rid) => { let d = 0; while (rels.has(parent.get(rid)) && d < 5) { rid = parent.get(rid); d++; } return rid; };
+  const namesOf = (rid) => {
+    const t = rels.get(rid).tags ?? {};
+    return [...new Set(['name:he', 'name', 'name:en', 'name:sv'].map((k) => t[k]).filter(Boolean))].join('|');
+  };
   const trails = [];
   for (const [rid, r] of rels) {
     const k = kindOf(rid);
@@ -157,6 +163,7 @@ export function build(data) {
     trails.push({ type: 'Feature', id: rid,
       properties: { kind: k, rank: RANK[k], name: labelOf(rid), ref: t.ref ?? '', network: t.network ?? '', color: markColour(t) },
       geometry: { type: 'MultiLineString', coordinates: lines } });
+    if (LONG.includes(k)) Object.assign(trails.at(-1).properties, { trail: rootOf(rid), tn: namesOf(rootOf(rid)) });   // D-087
   }
   const near = trailIndex(trails);
   const pois = [];

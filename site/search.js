@@ -16,12 +16,22 @@ export function initSearch(ctx, { fetchImpl = (...a) => fetch(...a) } = {}) {
 
   const close = () => { list.hidden = true; list.innerHTML = ''; };
 
-  function show(results, catLine = null) {
+  function show(results, catLine = null, trails = []) {
     list.innerHTML = '';
     if (catLine) {
       const li = document.createElement('li'); li.className = 'cat-line'; li.textContent = catLine; list.append(li);
     }
-    if (!results.length && !catLine) {
+    // D-087: whole trails from our own data first (Kungsleden, the Israel Trail, national and regional trails)
+    for (const tr of trails) {
+      const li = document.createElement('li');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'trail-hit';
+      const strong = document.createElement('strong'); strong.textContent = tr.name;
+      const small = document.createElement('small'); small.textContent = t('search.trail', { km: fmtNumber(Math.round(tr.km)) });
+      b.append(strong, small);
+      b.addEventListener('click', () => { close(); ctx.trailSelect?.select(tr.id, { fit: true }); });
+      li.append(b); list.append(li);
+    }
+    if (!results.length && !catLine && !trails.length) {
       const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('search.none'); list.append(li);
     }
     for (const r of results) {
@@ -86,6 +96,8 @@ export function initSearch(ctx, { fetchImpl = (...a) => fetch(...a) } = {}) {
     const cat = categoryFor(q);
     // a category word: its points first (on the map and as the first line of the list), then places by name
     const catLine = cat ? await showCategory(cat) : (clearCategory(), null);
+    const trails = cat ? [] : await (ctx.trailSelect?.search(q) ?? []);
+    ctx.results.trailHits = trails.map((x) => x.name);
     const wait = last + MIN_GAP_MS - Date.now();
     if (wait > 0) await new Promise((res) => setTimeout(res, wait));
     last = Date.now();
@@ -96,8 +108,9 @@ export function initSearch(ctx, { fetchImpl = (...a) => fetch(...a) } = {}) {
       const res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (my === seq) show(data, catLine);
+      if (my === seq) show(data, catLine, trails);
     } catch (err) {
+      if (trails.length && my === seq) show([], catLine, trails);   // our trails still show without the place search
       notify(t('search.error', { message: err.message }));
     } finally {
       form.classList.remove('busy');

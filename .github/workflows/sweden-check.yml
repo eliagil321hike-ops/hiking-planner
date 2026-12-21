@@ -31,7 +31,9 @@ jobs:
           OSM_BUDGET_MIN=0 python3 scripts/fetch_osm_hiking.py site/data --region sweden --no-split $OSM_ARGS 2>&1 | tee docs/sweden/extract.txt
           python3 scripts/fetch_osm_hiking.py site/data --split-only --poly-dir "$RUNNER_TEMP/osm" | tee -a docs/sweden/extract.txt
           { echo "osm-trails-sweden: $(du -h site/data/osm-trails-sweden.geojson | cut -f1)"; echo "osm-pois-sweden: $(du -h site/data/osm-pois-sweden.geojson | cut -f1)";
-            echo "cells: $(du -sh site/data/osm | cut -f1) in $(ls site/data/osm | wc -l) files"; } | tee docs/sweden/sizes.txt
+            echo "cells: $(du -sh site/data/osm | cut -f1) in $(ls site/data/osm | wc -l) files";
+            echo "trail index (D-087): $(du -sh site/data/trails | cut -f1) in $(ls site/data/trails | wc -l) files"; } | tee docs/sweden/sizes.txt
+          python3 -c "import json; d=json.load(open('site/data/trails/index.json'))['trails']; print(len(d), 'long trails;', [(e['name'], e['kind'], e['km']) for e in d[:8]])" | tee -a docs/sweden/sizes.txt
       - name: Routing tiles (Sweden)
         run: |
           BASE=$(echo "$OSM_ARGS" | grep -o -- '--osm-base [^ ]*' | cut -d' ' -f2)
