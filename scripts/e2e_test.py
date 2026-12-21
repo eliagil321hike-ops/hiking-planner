@@ -776,10 +776,10 @@ def main():
         # the fixture campsite (35.40, 33.006) a little right of the centre, clear of the panels
         page.evaluate(f"() => {M}.jumpTo({{ center: [35.397, 33.004], zoom: 14, pitch: 0, bearing: 0 }})")
         wait_js(page, f"() => !{M}.isMoving() && {M}.queryRenderedFeatures({{ layers: ['poi-camp'] }}).some((f) => {{ const p = {M}.project(f.geometry.coordinates); return p.x > 100 && p.y > 150 && p.x < innerWidth - 100 && p.y < innerHeight - 150; }})", 60)
-        jsclick("#btn-points")
-        r["mkMenu"] = page.evaluate("() => [!document.getElementById('menu-points').hidden, document.getElementById('mk-show').checked, document.getElementById('btn-points').getAttribute('aria-expanded')]")
+        jsclick("#btn-library"); jsclick("#library [data-lib-tab=points]")   # D-090: points are a tab of the library
+        r["mkMenu"] = page.evaluate("() => [!document.getElementById('points-panel').hidden && document.getElementById('library').hidden, document.getElementById('mk-show').checked, document.getElementById('btn-library').getAttribute('aria-expanded')]")
         jsclick("#mk-mode")
-        r["mkModeOn"] = page.evaluate("() => [window.__topo3d.ctx.markers.mode(), !document.getElementById('mark-banner').hidden, document.getElementById('menu-points').hidden]")
+        r["mkModeOn"] = page.evaluate("() => [window.__topo3d.ctx.markers.mode(), !document.getElementById('mark-banner').hidden, document.getElementById('points-panel').hidden]")
         # tap an existing campsite → its name and symbol
         camp = page.evaluate(f"""() => {{ const c = {M}.getCanvas();
             for (const f of {M}.queryRenderedFeatures({{ layers: ['poi-camp'] }})) {{ const p = {M}.project(f.geometry.coordinates);
@@ -805,15 +805,15 @@ def main():
         jsclick("#mark-done")
         r["mkModeOff"] = page.evaluate("() => [window.__topo3d.ctx.markers.mode(), document.getElementById('mark-banner').hidden]")
         # the layer switch is remembered; points persist after a reload
-        jsclick("#btn-points"); page.evaluate("() => { const s = document.getElementById('mk-show'); s.checked = false; s.dispatchEvent(new Event('change')); }")
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('points')"); page.wait_for_timeout(400); page.evaluate("() => { const s = document.getElementById('mk-show'); s.checked = false; s.dispatchEvent(new Event('change')); }")
         r["mkHidden"] = page.evaluate(f"() => {M}.getLayoutProperty('mk-personal', 'visibility')")
         page.reload(wait_until="domcontentloaded", timeout=180_000)
         wait_js(page, "() => window.__topo3d && window.__topo3d.results.topo && window.__topo3d.map.loaded() && window.__topo3d.ctx.markers", 60)
         wait_js(page, "() => window.__topo3d.ctx.markers.points().length === 2", 60)
+        page.evaluate("() => window.__topo3d.ctx.menus.showLibTab('points')"); page.wait_for_timeout(400)
         r["mkAfterReload"] = page.evaluate(f"() => [window.__topo3d.ctx.markers.points().length, document.getElementById('mk-show').checked, {M}.getLayoutProperty('mk-personal', 'visibility')]")
-        jsclick("#btn-points"); page.evaluate("() => { const s = document.getElementById('mk-show'); s.checked = true; s.dispatchEvent(new Event('change')); }")
+        page.evaluate("() => { const s = document.getElementById('mk-show'); s.checked = true; s.dispatchEvent(new Event('change')); }")
         # "my points": list, search, rename, delete, GPX of all
-        jsclick("#mk-list")
         r["mkPanel"] = page.evaluate("() => [!document.getElementById('points-panel').hidden, document.querySelectorAll('#points-panel .mk-row').length]")
         page.fill("#points-panel .lib-search input", "מפגש"); page.wait_for_timeout(300)
         r["mkSearch"] = page.evaluate("() => [...document.querySelectorAll('#points-panel .mk-row b')].map((e) => e.textContent)")
@@ -1025,7 +1025,7 @@ def main():
     F = r["figures"]
     expect(all(x == "IBM Plex Sans Hebrew" for x in F["fonts"]) and F["icons"] == ["si si-up", "si si-down", "si si-max", "si si-min"] and F["pill"] == ["si si-up", "si si-down"],
            f"route figures: interface font, slope arrows for ascent/descent, peak and valley for max/min (D-057) {F}")
-    expect(r["mkMenu"] == [True, True, "true"], f"points button opens the layer menu, layer on by default (D-064) {r['mkMenu']}")
+    expect(r["mkMenu"] == [True, True, "true"], f"library → points tab opens, layer on by default (D-064, D-090) {r['mkMenu']}")
     expect(r["mkModeOn"] == ["personal", True, True], f"marking mode: red banner, menu closed (D-064) {r['mkModeOn']}")
     expect(r["mkPoi"]["title"] == "נקודה אישית חדשה" and r["mkPoi"]["icon"] == "tent" and r["mkPoi"]["name"] == "חניון לילה", f"tapping a map campsite takes its name and symbol (D-064) {r['mkPoi']}")
     S = r["mkPoiSaved"]

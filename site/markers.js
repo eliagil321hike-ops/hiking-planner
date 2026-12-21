@@ -10,6 +10,7 @@ import { MARK_ICONS, PERSONAL_RED, PIN, iconSquare, pinImageId, registerMarkerIm
 import { loadPrefs, savePrefs } from './prefs.js';
 import { pointsToGpx, gpxFileName, downloadText } from './gpx.js';
 import { LibraryError } from './library-store.js';
+import { libTabs } from './lib-tabs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FC = (features) => ({ type: 'FeatureCollection', features });
@@ -138,13 +139,37 @@ export function initMarkers(ctx) {
     const poi = poiAt(e);
     markFlow(mode, poi ?? { lon: e.lngLat.lng, lat: e.lngLat.lat, name: '', icon: 'general', ele: null, key: null });
   });
-  // Right-click (owner): inside route building a route mark, otherwise a personal point.
-  map.on('contextmenu', (e) => {
-    e.preventDefault?.();
+  // Right-click (owner), and a long press on a touch screen (D-090): inside route building a route mark,
+  // otherwise a personal point.
+  let lastPress = 0;
+  function markAt(e) {
     const scope = ctx.routeLib.isPlanning() || mode === 'route' ? 'route' : 'personal';
     const poi = poiAt(e);
     markFlow(scope, poi ?? { lon: e.lngLat.lng, lat: e.lngLat.lat, name: '', icon: 'general', ele: null, key: null });
+  }
+  map.on('contextmenu', (e) => {
+    e.preventDefault?.();
+    if (Date.now() - lastPress < 1500) return;          // the browser's own long-press event after ours
+    markAt(e);
   });
+  const LONG_MS = 550, SLOP_PX = 10;
+  let press = null;
+  const cancelPress = () => { if (press) clearTimeout(press.timer); press = null; };
+  map.on('touchstart', (e) => {
+    cancelPress();
+    if (e.originalEvent.touches.length !== 1) return;   // two fingers: pinch or tilt
+    const start = e.point;
+    press = { start, timer: setTimeout(() => {
+      press = null;
+      lastPress = Date.now();
+      navigator.vibrate?.(15);
+      markAt({ point: start, lngLat: map.unproject(start) });
+    }, LONG_MS) };
+  });
+  map.on('touchmove', (e) => { if (press && (e.originalEvent.touches.length !== 1 || press.start.dist(e.point) > SLOP_PX)) cancelPress(); });
+  map.on('touchend', cancelPress);
+  map.on('touchcancel', cancelPress);
+  map.on('movestart', (e) => { if (e.originalEvent) cancelPress(); });
 
   // ---------------------------------------------------------------- the marking dialog
   const icons = (sel) => `<fieldset class="mk-icons"><legend>${t('mk.icon')}</legend>${MARK_ICONS.map((k) => `<label class="mk-icon">
@@ -253,20 +278,19 @@ export function initMarkers(ctx) {
     renderPersonal();
     renderMenu();
   }
+  // the switch and the marking button are in the "נקודות" tab of the library (D-090; before: a toolbar menu)
   function renderMenu() {
     const sw = $('mk-show');
     if (!sw) return;
     sw.checked = showLayer;
-    $('mk-count').textContent = t('mk.count', { n: points.length });
     $('mk-mode').setAttribute('aria-pressed', String(mode === 'personal'));
   }
-  $('mk-show').addEventListener('change', (e) => setLayer(e.target.checked));
-  $('mk-mode').addEventListener('click', () => { ctx.menus?.closeAll(); setMode(mode === 'personal' ? null : 'personal'); });
-  $('mk-list').addEventListener('click', () => { ctx.menus?.closeAll(); openPanel(); });
+  panel.addEventListener('change', (e) => { if (e.target.id === 'mk-show') setLayer(e.target.checked); });
 
-  // ---------------------------------------------------------------- "my points" window
-  function openPanel() { panel.hidden = false; renderPanel(); }
-  function closePanel() { panel.hidden = true; }
+  // ---------------------------------------------------------------- the "נקודות" tab of the library
+  function openPanel() { if (ctx.menus?.showLibTab) ctx.menus.showLibTab('points'); else panel.hidden = false; renderPanel(); }
+  function closePanel() { if (ctx.menus?.closeAll) ctx.menus.closeAll(); else panel.hidden = true; }
+  new MutationObserver(() => { if (!panel.hidden) renderPanel(); }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   const date = (iso) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
   function renderPanel() {
     const q = view.text.trim().toLowerCase();
@@ -277,8 +301,15 @@ export function initMarkers(ctx) {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     const chip = (k, label, n) => `<button type="button" class="lib-chip" data-icon="${k}" aria-pressed="${view.icon === k}">${label} <span>${n}</span></button>`;
     panel.innerHTML = `
-      <header class="lib-head"><h2>${t('mk.myPoints')}</h2><span class="lib-count">${t('mk.count', { n: points.length })}</span>
+      <header class="lib-head">${libTabs(t, 'points', ctx.library?.count?.(), points.length)}
         <button type="button" class="lib-x" data-act="close" aria-label="${t('lib.close')}" title="${t('lib.close')}"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+      <div class="mk-controls">
+        <label class="mk-mi"><span class="mk-mi-ic">${iconSquare('general', 22)}</span>
+          <span class="mk-mi-txt"><span>${t('mk.show')}</span></span>
+          <input id="mk-show" type="checkbox" class="switch" role="switch" ${showLayer ? 'checked' : ''}></label>
+        <button id="mk-mode" type="button" class="mk-mi" data-act="mode" aria-pressed="${mode === 'personal'}"><span class="mk-mi-ic mk-target"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+          <span class="mk-mi-txt"><span>${t('mk.markOne')}</span><small>${t('mk.modeHint')}</small></span></button>
+      </div>
       <div class="lib-tools"><label class="lib-search"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
         <input type="search" value="${esc(view.text)}" placeholder="${t('mk.search')}" aria-label="${t('mk.search')}"></label></div>
       <div class="lib-folders">${chip('all', t('lib.all'), points.length)}${MARK_ICONS.filter((k) => counts[k]).map((k) => chip(k, iconSquare(k, 18), counts[k])).join('')}</div>
@@ -299,6 +330,7 @@ export function initMarkers(ctx) {
     const p = points.find((x) => x.id === b.closest('.mk-row')?.dataset.id);
     switch (b.dataset.act) {
       case 'close': closePanel(); break;
+      case 'mode': closePanel(); setMode(mode === 'personal' ? null : 'personal'); break;
       case 'gpx': downloadText(pointsToGpx(points), gpxFileName(t('mk.myPoints'))); break;
       case 'show':
         if (!p) break;

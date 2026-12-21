@@ -1252,3 +1252,13 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - New: site/cloud.js, cloud-config.js, cloud-codec.js, cloud-remote.js, sync.js, privacy.html, firebase/*,
   scripts/cloud_e2e.py. Touched: site/library.js (setStore), index.html (button + menu), menus.js, app.js, i18n.js,
   style.css.
+
+## D-090 Account button in the top right corner; personal points become a tab of the library, 2026-12-21
+- Owner (2026-12-21): "1א 2א" + long press. Account button at the top right (phone: first column of the top row,
+  search a little shorter; computer: before the logo). The "personal points" toolbar button and its menu are gone:
+  the library ("המסלולים שלי") has two tabs, מסלולים | נקודות (site/lib-tabs.js; menus.js remembers the tab and the
+  library button opens/closes whichever is showing). The points tab holds the map switch, "סמן נקודה" and the list.
+- A long press on the map (touch, 550 ms, no movement) marks a point like a right-click does: a personal point, or a
+  route mark while building a route. The browser's own long-press contextmenu right after it is ignored.
+- Also fixed: the close X of the library windows had no stroke (invisible).
+- Screenshots (no map tiles in the agent's session): docs/d090/.

@@ -505,6 +505,7 @@ body:not(.dock-panel) .route-tools { margin-bottom: calc(var(--top-h) - var(--ed
 .lib-count { font: 500 13px var(--font); color: var(--c-body); }
 .lib-x { margin-inline-start: auto; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--c-dark); cursor: pointer; display: grid; place-items: center; }
 .lib-x:hover { background: var(--c-light); }
+.lib-x .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }   /* the close X had no stroke (invisible) */
 .lib-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--c-page); color: var(--c-dark); font-size: 12.5px; border-inline-start: 3px solid var(--c-gold); }
 .lib-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .lib-search .ic { fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
@@ -872,17 +873,16 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 
   /* top bar: a grid, so the order on screen does not depend on the order in the page (RTL: column 1 is right) */
   .toolbar {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "search fab pts lib" "badge badge acc style";
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "acc search fab lib" "badge badge badge style";   /* D-090: account in the top right corner */
     align-items: center; gap: var(--ph-gap); inset-inline: var(--edge); height: auto;
   }
   .toolbar .brand, .toolbar .tb-spacer { display: none; }
   .toolbar .search { grid-area: search; order: 0; width: auto; min-width: 0; }
   #new-route { grid-area: fab; }
-  #btn-points { grid-area: pts; }
   #btn-library { grid-area: lib; }
   #btn-style { grid-area: style; }
-  #btn-account { grid-area: acc; }   /* A2: second row, beside map style */
+  #btn-account { grid-area: acc; }
   .plan-badge { grid-area: badge; justify-self: start; }
   .toolbar .panel-btn { width: var(--ph-btn-w); justify-content: center; padding: 0; gap: 4px; }
   .toolbar .fab { width: var(--ph-fab-w); flex-direction: column; justify-content: center; gap: 1px; }
@@ -1018,3 +1018,13 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 .acc-status.acc-offline { color: #9a5a12; }
 .acc-menu .btn { width: 100%; margin-top: 6px; }
 .acc-menu .btn.danger { color: #b3261e; }
+
+/* D-090 (owner 2026-12-21): the account button sits in the top right corner (RTL start; phone: the grid above) */
+.toolbar #btn-account { order: -1; }
+/* the library's tabs: routes | points (lib-tabs.js) */
+.lib-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--c-light); }
+.lib-tab { border: 0; border-radius: 8px; padding: 6px 14px; background: transparent; color: var(--c-dark); font: 600 15px var(--font); cursor: pointer; }
+.lib-tab span { font: 500 12px var(--font); color: var(--c-body); }
+.lib-tab[aria-selected="true"] { background: var(--c-white); box-shadow: 0 1px 4px rgba(32, 52, 73, 0.18); font-weight: 700; cursor: default; }
+.lib-tab:focus-visible { outline: 3px solid #39ff14; outline-offset: 1px; }
+.mk-controls { display: grid; gap: 2px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--c-light); }
