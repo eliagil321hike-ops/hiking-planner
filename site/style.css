@@ -998,7 +998,8 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 .off-prog i { display: block; height: 100%; background: var(--c-turq); transition: width .3s; }
 
 /* A2 (D-089): account button and menu */
-.acc-btn { padding: 0; display: grid; place-items: center; }
+.acc-btn { padding: 0; display: grid; place-items: center; min-width: 38px; }
+.toolbar .acc-btn > .acc-avatar { display: inline-grid; }   /* the toolbar hides button labels (spans); the initial is not one */
 .acc-btn .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
 .acc-btn.acc-on { padding: 0; overflow: hidden; }
 .acc-avatar { border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; flex: none; }
