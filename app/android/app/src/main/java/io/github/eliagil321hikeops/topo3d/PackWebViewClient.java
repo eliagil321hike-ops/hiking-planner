@@ -41,7 +41,7 @@ final class PackWebViewClient extends BridgeWebViewClient {
             String url = request.getUrl().toString();
             if (url.startsWith("https://") && !"localhost".equals(request.getUrl().getHost())) {
                 Object[] t = store.tile(url);
-                if (t != null) return respond((byte[]) t[0], (String) t[1], 200);
+                if (t != null) return respond((byte[]) t[0], (String) t[1], (Integer) t[2]);
                 if (!store.online()) {
                     Object[] c = store.cached(url);
                     if (c != null) return respond((byte[]) c[0], (String) c[1], 200);

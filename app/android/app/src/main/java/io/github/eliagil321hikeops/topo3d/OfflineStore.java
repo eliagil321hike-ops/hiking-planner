@@ -75,7 +75,7 @@ final class OfflineStore {
 
     void count(String k) { synchronized (stats) { Integer v = stats.get(k); stats.put(k, v == null ? 1 : v + 1); } }
 
-    /** A map tile from an installed pack: {bytes or empty, mime}; null when no pack covers it. */
+    /** A map tile from an installed pack: {bytes or empty, mime, HTTP status}; null when no pack covers it. */
     Object[] tile(String url) {
         Matcher m = BASE_TILE.matcher(url);
         boolean isBase = m.matches();
@@ -86,11 +86,16 @@ final class OfflineStore {
             if (!p.covers(z, x, y)) continue;
             try {
                 byte[] b = p.tile(z, x, y);
-                if (b != null) { count(isBase ? "base" : "dem"); return new Object[]{b, isBase ? "application/x-protobuf" : "image/webp"}; }
+                if (b != null) { count(isBase ? "base" : "dem"); return new Object[]{b, isBase ? "application/x-protobuf" : "image/webp", 200}; }
             } catch (IOException e) { Log.w(TAG, "tile read failed " + url, e); }
         }
-        // inside a pack but not stored = an empty vector tile (sea, nothing mapped); DEM: let the network answer
-        if (isBase) for (PMTiles p : base) if (p.covers(z, x, y)) { count("base-empty"); return new Object[]{new byte[0], "application/x-protobuf"}; }
+        // inside a pack but not stored = an empty vector tile (sea, nothing mapped)
+        if (isBase) for (PMTiles p : base) if (p.covers(z, x, y)) { count("base-empty"); return new Object[]{new byte[0], "application/x-protobuf", 200}; }
+        // DEM deeper than the pack (the elevation sampler asks z13 first): offline, "no tile at this zoom" (404), so
+        // the sampler falls back to the pack's z12 instead of failing; online the network may have it
+        if (!isBase && !online()) for (PMTiles p : dem) {
+            if (z > p.maxZoom && p.covers(p.maxZoom, x >> (z - p.maxZoom), y >> (z - p.maxZoom))) { count("dem-deeper"); return new Object[]{new byte[0], "image/webp", 404}; }
+        }
         return null;
     }
 

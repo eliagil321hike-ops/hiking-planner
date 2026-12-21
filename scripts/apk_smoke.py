@@ -218,12 +218,17 @@ def offline_check(p, out):
             const srcs = {}; for (const f of m.queryRenderedFeatures()) srcs[f.source] = (srcs[f.source] || 0) + 1;
             let route = null;
             try {
-              const c = m.getCenter(), a = [c.lng - 0.03, c.lat - 0.01], b = [c.lng + 0.03, c.lat + 0.01];
+              // High Coast: two points in Skuleskogen (forest paths); elsewhere around the centre
+              const c = m.getCenter(), hk = Math.abs(c.lng - 18.5) < 0.01 && Math.abs(c.lat - 63) < 0.01;
+              const a = hk ? [18.40, 63.10] : [c.lng - 0.03, c.lat - 0.01], b = hk ? [18.47, 63.12] : [c.lng + 0.03, c.lat + 0.01];
               const g = await ctx.router.route(a, b);
               route = { engine: ctx.router.last, points: (g.coordinates ?? g.geometry?.coordinates ?? []).length };
             } catch (e) { route = { error: String(e.message || e) }; }
             const ele = await Promise.resolve(ctx.sampler.elevationAt([m.getCenter().lng, m.getCenter().lat])).catch((e) => "error " + e.message);
-            return { online: l.online, served: l.served, renderedFeatures: feats, bySource: srcs, terrain: !!m.getTerrain(),
+            const kept = await Promise.all(['https://eliagil321hike-ops.github.io/hiking-planner/data/routing/index.json',
+              'https://eliagil321hike-ops.github.io/hiking-planner/data/trails/index.json'].map((u) => fetch(u).then((x) => x.status).catch((e) => String(e.message))));
+            const l2 = await Capacitor.Plugins.OfflinePacks.list();
+            return { online: l.online, keptIndexes: kept, servedAfter: l2.served, served: l.served, renderedFeatures: feats, bySource: srcs, terrain: !!m.getTerrain(),
                      zoom: m.getZoom(), center: m.getCenter(), route, elevation: ele ?? null,
                      libs: [typeof maplibregl, typeof mlcontour], status: document.getElementById('status').textContent };
           })()""")
