@@ -68,6 +68,7 @@
 <section id="points-panel" class="library mk-panel" hidden data-i18n-attr="aria-label:mk.myPoints" aria-label="הנקודות שלי"></section>
 <dialog id="mk-dialog" class="lib-dialog mk-dialog"></dialog>
 <div id="mark-banner" class="mark-banner" role="status" hidden><span id="mark-banner-text"></span><button id="mark-done" type="button" data-i18n="mk.done">סיום</button></div>
+<section id="offline-panel" class="library off-panel" hidden data-i18n-attr="aria-label:off.title" aria-label="מפות אופליין"></section>
 <section id="library" class="library" hidden data-i18n-attr="aria-label:lib.title" aria-label="המסלולים שלי"></section>
 <dialog id="lib-dialog" class="lib-dialog"></dialog>
 <div id="cat-chip" class="cat-chip" role="status" aria-live="polite" hidden><span></span><button type="button" data-i18n-attr="aria-label:search.catClear;title:search.catClear" aria-label="נקה">✕</button></div>
@@ -82,6 +83,8 @@
   <label class="slider"><span data-i18n="layers.exaggeration">הגבהה</span> <input id="exag" type="range" min="1" max="2" step="0.1" value="1.5" list="exag-marks">
     <datalist id="exag-marks"><option value="1"></option><option value="1.2"></option><option value="1.5"></option><option value="2"></option></datalist> <output id="exag-out">1.5</output></label>
   <p class="hint" data-i18n="layers.exagHint">1.0 = גובה אמיתי. אפשר להגביה כדי לראות הבדלי גובה קטנים.</p>
+  <!-- A3 (D-088): offline region packs, shown only inside the Android app (offline.js) -->
+  <button id="btn-offline" class="off-open" type="button" hidden aria-expanded="false" aria-controls="offline-panel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="off.title">מפות אופליין</span></button>
   <details class="advanced">
       <summary data-i18n="layers.advanced">מתקדם</summary>
       <div id="sat-opts">

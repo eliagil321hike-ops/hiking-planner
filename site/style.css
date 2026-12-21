@@ -970,3 +970,28 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
 /* D-077 (A1): "גרסה חדשה זמינה – רענן" – the site's own notice (.status.ok.toast) as one tappable button. */
 .app-update { display: block; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-align: center; }
 .app-update[hidden] { display: none; }
+
+/* A3 (D-088): offline maps screen (Android app only) */
+.off-open { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; height: 40px; padding: 0 12px; border: 1px solid var(--c-light);
+  border-radius: 10px; background: var(--c-page); color: var(--c-dark); font: 600 14px var(--font); cursor: pointer; }
+.off-open .ic { width: 20px; height: 20px; fill: none; stroke: var(--c-turq); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.off-net { font: 600 12px var(--font); padding: 2px 8px; border-radius: 10px; }
+.off-net.on { background: #e3f3f3; color: var(--c-turq); }
+.off-net.off { background: #fbeee0; color: #9a5a12; }
+.off-store { margin: 0 0 6px; font: 500 13px var(--font); color: var(--c-body); }
+.off-hint { margin: 0 0 8px; font-size: 12.5px; color: var(--c-sec); }
+.off-hint.small { font-size: 11px; margin-top: 10px; }
+.off-country { margin: 12px 0 6px; font: 600 13px var(--font); color: var(--c-sec); }
+.off-card { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; padding: 12px; margin-bottom: 8px;
+  border: 1px solid var(--c-light); border-radius: 12px; background: #fff; }
+.off-card h3 { margin: 0; font: 700 15px var(--font); color: var(--c-dark); }
+.off-meta { margin: 2px 0 0; font-size: 12.5px; color: var(--c-sec); }
+.off-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.off-chip { font-size: 11px; background: var(--c-light); color: var(--c-deep); border-radius: 10px; padding: 1px 7px; }
+.off-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.off-btn { border: 0; border-radius: 18px; padding: 7px 14px; font: 600 13px var(--font); background: var(--c-turq); color: #fff; cursor: pointer; }
+.off-btn.ghost { background: none; color: var(--c-sec); padding: 4px 6px; font-size: 12px; }
+.off-ok { color: var(--c-turq); font: 600 13px var(--font); }
+.off-err { margin: 6px 0 0; font-size: 12px; color: #b3261e; }
+.off-prog { grid-column: 1 / -1; height: 6px; background: var(--c-light); border-radius: 3px; overflow: hidden; }
+.off-prog i { display: block; height: 100%; background: var(--c-turq); transition: width .3s; }

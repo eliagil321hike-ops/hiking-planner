@@ -161,6 +161,7 @@ def main(apk, out):
         adb("shell", "input", "keyevent", "4")   # closes the share sheet
         time.sleep(2)
         res["gpxShare"]["appStillRunning"] = bool(adb("shell", "pidof", PKG, check=False).strip())
+        res["offline"] = offline_check(p, out)
     except Exception as e:  # keep what we have
         res["error"] = str(e)
         screenshot(out / "emulator.png")
@@ -174,6 +175,65 @@ def main(apk, out):
     res["consoleErrors"] = [l[-300:] for l in log.splitlines() if re.search(r"\b(E|ERROR)\b|Uncaught|error", l)][:40]
     (out / "emulator.json").write_text(json.dumps(res, ensure_ascii=False, indent=2))
     print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def offline_check(p, out):
+    """A3 (D-088): download the smallest pack, turn on airplane mode, reopen the app over that area and check that
+    the map, DEM and kept files are served from the phone. Writes <out>/emulator-offline*.png."""
+    r = {}
+    try:
+        r["opened"] = p.js("window.__topo3d.ctx.offline?.open?.().then(() => window.__topo3d.results.offline.catalog)")
+        packs = p.js("window.__topo3d.ctx.offline ? [...document.querySelectorAll('#offline-panel [data-pack]')].map((e) => e.dataset.pack) : null")
+        r["packsShown"] = packs
+        screenshot(out / "emulator-offline-list.png")
+        pick = p.js("""fetch('./offline/packs.json').then((x) => x.json()).then((c) => c.packs.slice().sort((a, b) => a.bytes - b.bytes)[0])""")
+        if not pick or not isinstance(pick, dict):
+            r["error"] = "no catalog"; return r
+        r["pack"] = {"id": pick["id"], "bytes": pick["bytes"], "bbox": pick["bbox"]}
+        t0 = time.time()
+        p.js(f"document.querySelector('#offline-panel [data-pack=\"{pick['id']}\"] [data-act=install]').click()")
+        time.sleep(8)
+        screenshot(out / "emulator-offline-progress.png")
+        r["installed"] = p.wait(f"(window.__topo3d.results.offline.installs || []).some((i) => i.id === '{pick['id']}')", 900)
+        r["install"] = p.js("window.__topo3d.results.offline.installs")
+        r["installSeconds"] = round(time.time() - t0)
+        r["listOnline"] = p.js("Capacitor.Plugins.OfflinePacks.list()")
+        screenshot(out / "emulator-offline-saved.png")
+        # airplane mode, then reopen the app over the pack (centre, zoom 12, tilted)
+        adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
+        adb("shell", "svc", "wifi", "disable", check=False); adb("shell", "svc", "data", "disable", check=False)
+        time.sleep(8)
+        w, s_, e, n = pick["bbox"]
+        lon, lat = (w + e) / 2, (s_ + n) / 2
+        p.js(f"localStorage.removeItem('topo3d.prefs'); location.replace(location.origin + '/#12/{lat:.4f}/{lon:.4f}/0/50'); location.reload(); true")
+        time.sleep(15)
+        p.connect()
+        r["mapLoadedOffline"] = p.wait("!!window.__topo3d?.map?.loaded?.()", 120)
+        p.wait("window.__topo3d.map.areTilesLoaded()", 60)
+        time.sleep(8)
+        r["afterOffline"] = p.js("""(async () => {
+            const m = window.__topo3d.map, ctx = window.__topo3d.ctx;
+            const l = await Capacitor.Plugins.OfflinePacks.list();
+            const feats = m.queryRenderedFeatures().length;
+            const srcs = {}; for (const f of m.queryRenderedFeatures()) srcs[f.source] = (srcs[f.source] || 0) + 1;
+            let route = null;
+            try {
+              const c = m.getCenter(), a = [c.lng - 0.03, c.lat - 0.01], b = [c.lng + 0.03, c.lat + 0.01];
+              const g = await ctx.router.route(a, b);
+              route = { engine: ctx.router.last, points: (g.coordinates ?? g.geometry?.coordinates ?? []).length };
+            } catch (e) { route = { error: String(e.message || e) }; }
+            const ele = await Promise.resolve(ctx.sampler.elevationAt([m.getCenter().lng, m.getCenter().lat])).catch((e) => "error " + e.message);
+            return { online: l.online, served: l.served, renderedFeatures: feats, bySource: srcs, terrain: !!m.getTerrain(),
+                     zoom: m.getZoom(), center: m.getCenter(), route, elevation: ele ?? null,
+                     libs: [typeof maplibregl, typeof mlcontour], status: document.getElementById('status').textContent };
+          })()""")
+        screenshot(out / "emulator-offline-map.png")
+    except Exception as ex:
+        r["error"] = str(ex)
+    finally:
+        adb("shell", "cmd", "connectivity", "airplane-mode", "disable", check=False)
+        adb("shell", "svc", "wifi", "enable", check=False); adb("shell", "svc", "data", "enable", check=False)
+    return r
 
 
 if __name__ == "__main__":

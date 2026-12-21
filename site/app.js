@@ -201,6 +201,8 @@ map.on('load', () => {
 import('./pwa.js').then((m) => m.initPwa(ctx)).catch((e) => log(`pwa: ${e.message}`));
 // D-078 (A1): inside the Android app only – back button, GPX to the share sheet
 if (globalThis.Capacitor?.isNativePlatform?.()) import('./native.js').then((m) => m.initNative(ctx)).catch((e) => log(`native: ${e.message}`));
+// A3 (D-088): offline region packs (Android app only; the button stays hidden on the website)
+if (globalThis.Capacitor?.isNativePlatform?.()) import('./offline.js').then((m) => { ctx.offline = m.initOffline(ctx); }).catch((e) => log(`offline: ${e.message}`));
 
 if (DEV) {
   const { initDevtools } = await import('./devtools.js');
