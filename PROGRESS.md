@@ -1,5 +1,15 @@
 # PROGRESS
 
+## A3 offline region packs for Sweden in the Android app (D-088, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
+- Owner chose: region packs, DEM as today (z12), files in GitHub Releases. Packs built by offline-packs.yml (run
+  50805425038) into release offline-sweden-1: Kungsleden+Sarek 544 MB, Jämtland 115 MB, Härjedalen 95 MB, High Coast
+  25 MB. Java PMTiles reader checked against the python reader on the High Coast files (61 base + 53 DEM tiles equal).
+- Unit tests 107/107 (3 new: kept-file list). Emulator (Android 14, release APK, runs 50809087605 + 50810842489): High Coast pack
+  installed in 8 s (150 kept files), then airplane mode + reload over the pack: map 10 base / 42 DEM tiles and 21
+  kept files served from the phone, 3D terrain on, contours and OSM trails drawn, local routing answered (Skuleskogen, 200 points), elevation 192 m from the pack (the sampler
+  falls back to z12). Signed APK: Android run 50810842489. Screenshots docs/a1/emulator-offline-*.png.
+- Next: owner's phone test (download Jämtland or Kungsleden on Wi-Fi, airplane mode, open the area), then a PR.
+
 ## A3 spike – offline packs for Sweden (2026-12-21, branch a1-app, nothing on the site)
 - Owner chose option A (offline Sweden: region packs with map, DEM, trails, routing). Spike only: sizes, no app code.
 - Workflow offline-check.yml (run 50800329689), results docs/offline/: base map = planetiler 0.11.2 OpenMapTiles schema
