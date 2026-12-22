@@ -1318,3 +1318,12 @@ Only the listed items changed. Route building, routing, day-split logic, library
 - android.yml: a manual run can choose the pack the emulator checks (`pack`).
 - An app version from before this change also lists Israel once the catalog is on the live site, but under the heading
   "Sweden" and without the Arabic glyphs.
+
+## D-096 The map lands on a route or a place at the right height, 2026-12-22
+- Found by the browser test of D-094, which failed now and then. MapLibre 5.24 sets `_elevationFreeze` in flyTo / easeTo
+  (so also fitBounds) and clears it only after a user's gesture. If the target's elevation is not loaded yet, the camera
+  stays at height 0 over high ground: an imported track opened about 3.5 times too large, partly off the screen.
+- site/topo3d.js clears the flag on `moveend`, so the next frame uses the ground's height. It is a private field: check it
+  when MapLibre is updated.
+- scripts/e2e_test.py: the GPX steps wait for the dialog, the resting map and the drawn line instead of fixed pauses. A
+  dialog that opened later than 0.6 s had also stopped a run on main (51025430305).

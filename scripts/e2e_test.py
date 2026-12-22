@@ -990,8 +990,11 @@ def main():
                             + trk(0, 251, "יום 1") + trk(250, 500, "יום 2") + "</gpx>", encoding="utf-8")
         jsclick("#new-route")
         r["gpxMenu"] = page.evaluate("() => [!document.getElementById('menu-new').hidden, document.getElementById('new-route').getAttribute('aria-expanded')]")
-        page.set_input_files("#gpx-file", str(gpx_path)); page.wait_for_timeout(600)
-        if page.evaluate("() => document.getElementById('gpx-dialog').open"): jsclick("#gpx-dialog button[value=ok]")
+        # Each step waits for its real state (2026-12-22: fixed pauses of 0.6 and 1.5 s failed on slower CI runners)
+        page.set_input_files("#gpx-file", str(gpx_path))
+        wait_js(page, "() => document.getElementById('gpx-dialog').open", 60)   # two tracks: always asks which
+        jsclick("#gpx-dialog button[value=ok]")
+        settle(page, f"() => !!{RS}.gpxImport || document.getElementById('lib-dialog').open", 60)
         if dialog_open(): jsclick("#lib-dialog button[value=discard]")
         wait_js(page, f"() => !!{RS}.gpxImport && !!window.__topo3d.ctx.routeLib.figures()", 120)
         r["gpxImport"] = page.evaluate(f"""() => {{ const f = window.__topo3d.ctx.routeLib.figures();
@@ -999,10 +1002,14 @@ def main():
                     window.__topo3d.ctx.routeLib.daySplits()?.lodgings?.map((l) => l.name), window.__topo3d.ctx.routeLib.linkedId()]; }}""")
         # D-094: in edit mode a drag on the imported line re-routes only about 1 km each side; the rest keeps the
         # file's shape, and only start, end and the dragged point show
-        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(true)"); page.wait_for_timeout(1500)
+        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(true)")
+        # the import zooms to the track for 0.9 s; a press can only grab the line once the map rests and the line is drawn
+        settle(page, """() => { const m = window.__topo3d.map, g = window.__topo3d.editor.geometry(), p = m.project(g[Math.floor(g.length / 2)]);
+            return !m.isMoving() && m.queryRenderedFeatures([[p.x - 5, p.y - 5], [p.x + 5, p.y + 5]], { layers: ['route-casing'] }).length > 0; }""", 60)
         gx, gy = page.evaluate("""() => { const m = window.__topo3d.map, g = window.__topo3d.editor.geometry(), p = m.project(g[Math.floor(g.length / 2)]),
             b = m.getCanvas().getBoundingClientRect(); return [p.x + b.left, p.y + b.top]; }""")
-        page.mouse.move(gx, gy); page.mouse.down(); page.mouse.move(gx + 25, gy + 25, steps=6); page.mouse.up(); page.wait_for_timeout(800)
+        page.mouse.move(gx, gy); page.mouse.down(); page.mouse.move(gx + 25, gy + 25, steps=6); page.mouse.up()
+        settle(page, "() => window.__topo3d.editor.state.vertices.length > 2", 20); page.wait_for_timeout(800)
         r["gpxDrag"] = page.evaluate("""async () => { const e = window.__topo3d.editor;
             return [e.state.vertices.length, e.segments().filter((g) => g.imported).length,
                     (await window.__topo3d.map.getSource('route-handles').getData()).features.length]; }""")
