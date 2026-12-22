@@ -39,6 +39,7 @@ export interface Segment {
   error?: string;
   geometry: LonLat[];       // [lon, lat] coordinates; provisional straight line while pending/error
   provisional: boolean;
+  imported?: boolean;       // the segment is a track read from a file (D-093): shown as is, no mid handle
 }
 
 export interface Command {
@@ -190,7 +191,7 @@ export function deleteWaypoint(id: string, current: EditorState): Command {
 
 // ------------------------------------------------------------------ editor (state + history + cache)
 
-export interface RouteResult { geometry?: LonLat[]; error?: string }
+export interface RouteResult { geometry?: LonLat[]; error?: string; imported?: boolean }   // imported: a track from a file (D-093)
 
 export class RouteEditor {
   state: EditorState;
@@ -257,7 +258,7 @@ export class RouteEditor {
       const key = segmentKey(a, b, mode, this.profile);
       if (mode === 'free') { out.push({ index: i, mode, key, status: 'ok', geometry: [a, b], provisional: false }); continue; }
       const hit = this.cache.get(key);
-      if (hit?.geometry) out.push({ index: i, mode, key, status: 'ok', geometry: withEnds(hit.geometry, a, b), provisional: false });
+      if (hit?.geometry) out.push({ index: i, mode, key, status: 'ok', geometry: withEnds(hit.geometry, a, b), provisional: false, ...(hit.imported ? { imported: true } : {}) });
       else out.push({ index: i, mode, key, status: hit?.error ? 'error' : 'pending', error: hit?.error, geometry: [a, b], provisional: true });
     }
     return out;
@@ -301,7 +302,7 @@ export class RouteEditor {
     const used: Record<string, RouteResult> = {};
     for (const s of this.segments()) {
       const hit = this.cache.get(s.key);
-      if (s.mode === 'snap' && hit?.geometry) used[s.key] = { geometry: hit.geometry };
+      if (s.mode === 'snap' && hit?.geometry) used[s.key] = { geometry: hit.geometry, ...(hit.imported ? { imported: true } : {}) };
     }
     return { version: 1, profile: this.profile, state: this.state, cache: used };
   }
@@ -313,7 +314,7 @@ export class RouteEditor {
       const m = key.match(/^([^>]+)>([^|]+)\|(\w+)\|(.+)$/);
       if (!m) continue;
       const rkey = `${m[2]}>${m[1]}|${m[3]}|${m[4]}`;
-      if (!this.cache.has(rkey)) this.cache.set(rkey, { geometry: [...val.geometry].reverse() });
+      if (!this.cache.has(rkey)) this.cache.set(rkey, { geometry: [...val.geometry].reverse(), ...(val.imported ? { imported: true } : {}) });
     }
   }
 }

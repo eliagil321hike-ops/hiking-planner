@@ -1040,3 +1040,9 @@ body.view-mode .days-profile, .view-profile { bottom: calc(var(--edge) + var(--v
   .toolbar #btn-library, .toolbar #btn-style { order: 1; }   /* owner: the + (new route) right of the library button */
 }
 @media (min-width: 601px) and (prefers-reduced-motion: reduce) { .maplibregl-ctrl-top-right { transition: none; } }
+
+/* D-092: GPX import – choosing a track of a file with several */
+.gpx-list { display: grid; gap: 4px; margin: 8px 0 12px; max-height: 50vh; overflow: auto; }
+.gpx-opt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.gpx-opt:hover { background: var(--c-light); }
+.gpx-opt small { color: var(--c-body); font: 500 12px var(--font); }

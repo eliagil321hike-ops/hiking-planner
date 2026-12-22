@@ -225,7 +225,7 @@ export class RouteEditor {
             }
             const hit = this.cache.get(key);
             if (hit?.geometry)
-                out.push({ index: i, mode, key, status: 'ok', geometry: withEnds(hit.geometry, a, b), provisional: false });
+                out.push({ index: i, mode, key, status: 'ok', geometry: withEnds(hit.geometry, a, b), provisional: false, ...(hit.imported ? { imported: true } : {}) });
             else
                 out.push({ index: i, mode, key, status: hit?.error ? 'error' : 'pending', error: hit?.error, geometry: [a, b], provisional: true });
         }
@@ -274,7 +274,7 @@ export class RouteEditor {
         for (const s of this.segments()) {
             const hit = this.cache.get(s.key);
             if (s.mode === 'snap' && hit?.geometry)
-                used[s.key] = { geometry: hit.geometry };
+                used[s.key] = { geometry: hit.geometry, ...(hit.imported ? { imported: true } : {}) };
         }
         return { version: 1, profile: this.profile, state: this.state, cache: used };
     }
@@ -288,7 +288,7 @@ export class RouteEditor {
                 continue;
             const rkey = `${m[2]}>${m[1]}|${m[3]}|${m[4]}`;
             if (!this.cache.has(rkey))
-                this.cache.set(rkey, { geometry: [...val.geometry].reverse() });
+                this.cache.set(rkey, { geometry: [...val.geometry].reverse(), ...(val.imported ? { imported: true } : {}) });
         }
     }
 }

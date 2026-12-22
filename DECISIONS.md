@@ -1271,3 +1271,33 @@ Only the listed items changed. Route building, routing, day-split logic, library
   in the column's band and sets --nav-lift; the column slides up above them (0.2 s, none with reduced motion).
   While building a route it sits above the route tool column. The phone layout is unchanged.
 - Screenshots: docs/d090/desktop-idle-nav.png, desktop-building-nav.png.
+
+## D-092 GPX import from the "+" button, 2026-12-21
+- Owner (2026-12-21): "1א 2א". The "+" opens a small menu: "מסלול חדש" (draw, as before) / "ייבוא GPX".
+- The file's track keeps its exact shape: thinned with Douglas–Peucker (5 m; a long track up to 40 m so it has at
+  most 150 edit points) and joined with straight (free) segments, no trail snapping. It opens as a new, unsaved
+  route: stats, profile, editing, day split and "save" as usual. Tracks and routes (trk / rte) are read; a file with
+  several asks which one, or all one after another (our own day-by-day export joins back into one line).
+- Waypoints within 300 m of the line become route marks (symbol from <type>/<sym> when it is one of ours, otherwise
+  "general"); "lodging" waypoints (our export) become the day split again.
+- In the Android app the file chooser has no type filter (Android greys out .gpx otherwise).
+- New: site/gpx-import.js (pure; tests/gpx-import.test.mjs, 5 tests). Touched: index.html (menu + file input +
+  dialog), route.js, menus.js, i18n.js, style.css, scripts/e2e_test.py (+ menu clicks, import check).
+
+## D-093 An imported GPX shows as a clean line: only a start and an end point, 2026-12-21
+- Owner (2026-12-21, phone screenshots of a 446 km import covered by edit circles): "no points at all, only a start
+  and an end" (like Komoot). Replaces the thinning of D-092: an imported track is two vertices (start, end) and one
+  segment whose geometry is the file's line exactly, stored in the editor cache like a routed segment and marked
+  `imported` (kept by toDraft, so through save, sync and reload; reversed with the route). No mid handle on it, and
+  its two ends cannot be dragged (that would re-route the whole track); the route can still be extended, split into
+  days, reversed and saved. Very long files are reduced to within 1 m above 5000 points.
+- packages/editor + site/vendor/editor: RouteResult/Segment `imported` flag (editor tests 18/18).
+
+## D-094 Drag the route line anywhere to add a point; no mid-segment handles, 2026-12-21
+- Owner (2026-12-21): "drag any place on the route I long-press, also where there are no points; dragging adds a
+  point". Choices 1א 2א 3א: only in edit mode (the pencil); the small handles in the middle of segments are removed;
+  on an imported track only the dragged point shows.
+- Mouse: press on the line and drag. Touch: a point drags at once; the line after a 450 ms long press (a long press
+  away from the route still marks a point, D-090; markers.js asks `routeLib.grabsPress`). A quick swipe pans.
+- On an imported track (D-093) only about 1 km on each side of the grab is re-routed (`cutImported`); the head and
+  tail keep the file's exact shape as imported segments, and the two cut joints stay hidden. One command: one undo.

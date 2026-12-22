@@ -150,6 +150,7 @@ export function initMarkers(ctx) {
   map.on('contextmenu', (e) => {
     e.preventDefault?.();
     if (Date.now() - lastPress < 1500) return;          // the browser's own long-press event after ours
+    if (Date.now() - (ctx.routeLib.linePressAt?.() ?? 0) < 1500) return;   // D-094: that press dragged the route
     markAt(e);
   });
   const LONG_MS = 550, SLOP_PX = 10;
@@ -158,6 +159,7 @@ export function initMarkers(ctx) {
   map.on('touchstart', (e) => {
     cancelPress();
     if (e.originalEvent.touches.length !== 1) return;   // two fingers: pinch or tilt
+    if (ctx.routeLib.grabsPress?.(e.point)) return;     // D-094: a long press on the route line drags it
     const start = e.point;
     press = { start, timer: setTimeout(() => {
       press = null;

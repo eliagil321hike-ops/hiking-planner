@@ -14,6 +14,7 @@ Run from the repo root:  python3 scripts/e2e_test.py      (needs Python Playwrig
 import http.server
 import io
 import json
+import math
 import socketserver
 import sys
 import threading
@@ -498,7 +499,7 @@ def main():
         # Panel buttons are pressed from inside the page (same handlers): with software WebGL the renderer can be
         # too busy to acknowledge synthetic mouse input in time. Map gestures below stay real mouse input.
         btn = lambda sel: page.evaluate(f"() => document.querySelector('{sel}').click()")
-        btn("#new-route")          # D-049: "מסלול חדש" starts drawing and opens the route dock
+        btn("#new-route"); btn("#new-route-draw")   # D-049 (D-092: the + opens a menu): "מסלול חדש" starts drawing and opens the route dock
         for x, y in [(800, 300), (900, 380), (1000, 330)]:
             page.mouse.click(x, y)
             page.wait_for_timeout(300)
@@ -584,6 +585,17 @@ def main():
         page.wait_for_timeout(400)
         after = page.evaluate(f"() => [{ed}.state.vertices[1].lon, {ed}.state.vertices[1].lat]")
         r["dragMoved"] = before != after and nverts() == 3
+        # D-094: no handles in the middle of segments; dragging the line itself inserts a point there (one command)
+        def line_mid(seg):
+            return page.evaluate(f"""() => {{ const g = {ed}.segments().find((s) => s.index === {seg}).geometry, c = g[Math.floor(g.length / 2)];
+                const m = window.__topo3d.map, p = m.project(g.length === 2 ? [(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2] : c), b = m.getCanvas().getBoundingClientRect();
+                return [p.x + b.left, p.y + b.top]; }}""")
+        page.wait_for_timeout(600)
+        lx, ly = line_mid(1)
+        page.mouse.move(lx, ly); page.mouse.down(); page.mouse.move(lx + 20, ly + 30, steps=6); page.mouse.up(); page.wait_for_timeout(400)
+        r["lineDrag"] = [nverts(), page.evaluate("async () => (await window.__topo3d.map.getSource('route-handles').getData()).features.filter((f) => f.properties.kind !== 'vertex').length")]
+        page.keyboard.press("Control+z"); page.wait_for_timeout(300)
+        r["lineDragUndo"] = nverts()
         # Select vertex 2 by clicking it, then Delete
         x2, y2 = screen_of(2)
         page.mouse.click(x2, y2); page.wait_for_timeout(200)
@@ -615,7 +627,7 @@ def main():
         r["draftNotice"] = page.evaluate("() => window.__topo3d.results.draftRestored === true")
         # "New route" with an unsaved route: the unsaved-route warning (D-056) → "continue without saving" →
         # cleared in one step, drawing mode on
-        page.evaluate("() => document.getElementById('new-route').click()"); page.wait_for_timeout(500)
+        page.evaluate("() => { document.getElementById('new-route').click(); document.getElementById('new-route-draw').click(); }"); page.wait_for_timeout(500)
         r["unsavedWarning"] = page.evaluate("() => document.getElementById('lib-dialog').open && !!document.querySelector('#lib-dialog button[value=discard]')")
         page.evaluate("() => document.querySelector('#lib-dialog button[value=discard]')?.click()"); page.wait_for_timeout(500)
         r["newRoute"] = page.evaluate(f"() => [{ed}.state.vertices.length, !document.getElementById('plan-badge').hidden]")
@@ -671,7 +683,7 @@ def main():
         def jsclick(sel): page.evaluate(f"() => document.querySelector({sel!r}).click()"); page.wait_for_timeout(400)
         def dialog_open(): return page.evaluate("() => document.getElementById('lib-dialog').open")
         def fresh_route(pts):
-            jsclick("#new-route")
+            jsclick("#new-route"); jsclick("#new-route-draw")
             if dialog_open(): jsclick("#lib-dialog button[value=discard]")
             for x, y in pts: page.mouse.click(x, y); page.wait_for_timeout(300)
             wait_js(page, f"() => {ed}.geometry().length >= 2 && document.getElementById('stats').textContent.includes('עלייה')", 120)
@@ -704,7 +716,7 @@ def main():
         page.wait_for_timeout(1500)
         r["libAfterReload"] = page.evaluate(f"() => {L}.listRoutes().then((x) => [x.length, window.__topo3d.results.savedState])")
         # a saved route is not drawn by itself: start a new route (no warning: nothing unsaved), map route is empty
-        jsclick("#new-route"); r["libNoWarnWhenSaved"] = not dialog_open()
+        jsclick("#new-route"); jsclick("#new-route-draw"); r["libNoWarnWhenSaved"] = not dialog_open()
         r["libNotAuto"] = page.evaluate("() => window.__topo3d.map.getSource('route')._data.features.length") if False else page.evaluate(f"() => {ed}.geometry().length")
         jsclick("#plan")
         # open it from the library (D-066: the card's main button is now "צפייה")
@@ -769,7 +781,7 @@ def main():
             page.evaluate("() => document.querySelector('#mk-dialog button[value=save]').click()"); page.wait_for_timeout(700)
             return info
         # start from a clean map: no open route, so the route panel is closed (it would cover the points)
-        jsclick("#new-route")
+        jsclick("#new-route"); jsclick("#new-route-draw")
         if dialog_open(): jsclick("#lib-dialog button[value=discard]")
         if page.evaluate("() => window.__topo3d.ctx.routeLib.isPlanning()"): jsclick("#plan")
         wait_js(page, "() => document.getElementById('route-dock').hidden", 60)
@@ -968,6 +980,34 @@ def main():
         r["dsRemoved"] = page.evaluate(f"() => [{RS}.daysOpen, window.__topo3d.ctx.routeLib.daySplits(), window.__topo3d.ctx.routeLib.isDirty(), {M}.getLayoutProperty('route-line', 'visibility')]")
         r["d70Removed"] = page.evaluate(f"() => [{M}.getLayoutProperty('days-line', 'visibility'), document.querySelectorAll('.lodge').length, {RS}.daysAlways]")
 
+        # D-092: "+" → "ייבוא GPX": a 2-day file of our own export comes back with its shape, mark and day split
+        gpx_path = CACHE / "e2e-import.gpx"
+        pts = [(35.39 + i * 0.00004, 33.0 + 0.0015 * math.sin(i / 30)) for i in range(500)]
+        trk = lambda a, b, n: f"<trk><name>{n}</name><trkseg>" + "".join(f'<trkpt lat="{la}" lon="{lo}"/>' for lo, la in pts[a:b]) + "</trkseg></trk>"
+        gpx_path.write_text('<?xml version="1.0"?><gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>ייבוא בדיקה</name></metadata>'
+                            f'<wpt lat="{pts[100][1]}" lon="{pts[100][0]}"><name>מעיין</name><type>spring</type></wpt>'
+                            f'<wpt lat="{pts[250][1]}" lon="{pts[250][0]}"><name>לינה</name><type>lodging</type></wpt>'
+                            + trk(0, 251, "יום 1") + trk(250, 500, "יום 2") + "</gpx>", encoding="utf-8")
+        jsclick("#new-route")
+        r["gpxMenu"] = page.evaluate("() => [!document.getElementById('menu-new').hidden, document.getElementById('new-route').getAttribute('aria-expanded')]")
+        page.set_input_files("#gpx-file", str(gpx_path)); page.wait_for_timeout(600)
+        if page.evaluate("() => document.getElementById('gpx-dialog').open"): jsclick("#gpx-dialog button[value=ok]")
+        if dialog_open(): jsclick("#lib-dialog button[value=discard]")
+        wait_js(page, f"() => !!{RS}.gpxImport && !!window.__topo3d.ctx.routeLib.figures()", 120)
+        r["gpxImport"] = page.evaluate(f"""() => {{ const f = window.__topo3d.ctx.routeLib.figures();
+            return [{RS}.gpxImport, Math.round(f.distance), window.__topo3d.ctx.routeLib.routeMarks().map((w) => [w.name, w.icon]),
+                    window.__topo3d.ctx.routeLib.daySplits()?.lodgings?.map((l) => l.name), window.__topo3d.ctx.routeLib.linkedId()]; }}""")
+        # D-094: in edit mode a drag on the imported line re-routes only about 1 km each side; the rest keeps the
+        # file's shape, and only start, end and the dragged point show
+        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(true)"); page.wait_for_timeout(1500)
+        gx, gy = page.evaluate("""() => { const m = window.__topo3d.map, g = window.__topo3d.editor.geometry(), p = m.project(g[Math.floor(g.length / 2)]),
+            b = m.getCanvas().getBoundingClientRect(); return [p.x + b.left, p.y + b.top]; }""")
+        page.mouse.move(gx, gy); page.mouse.down(); page.mouse.move(gx + 25, gy + 25, steps=6); page.mouse.up(); page.wait_for_timeout(800)
+        r["gpxDrag"] = page.evaluate("""async () => { const e = window.__topo3d.editor;
+            return [e.state.vertices.length, e.segments().filter((g) => g.imported).length,
+                    (await window.__topo3d.map.getSource('route-handles').getData()).features.length]; }""")
+        page.evaluate("() => window.__topo3d.ctx.routeLib.setPlanning(false)")
+
         # Developer mode: test panel visible and the devtools module loaded
         page.goto(f"http://127.0.0.1:{port}/?demz=12&dev=1#12/33.0/35.4167/0/0", wait_until="domcontentloaded", timeout=60_000)
         wait_js(page, "() => window.__topo3d && window.__topo3d.results.topo && window.__topo3d.map.loaded()", 60)
@@ -996,6 +1036,11 @@ def main():
 
     # The RTL text plugin is an external script not available offline; the test serves an empty file for it.
     real_errors = [e for e in errors if "RTL Text Plugin" not in e]
+    GI = r.get("gpxImport") or [None] * 5
+    expect(r.get("gpxMenu") == [True, "true"], f"the + opens the new-route menu (D-092) {r.get('gpxMenu')}")
+    expect(GI[0] and GI[0]["points"] == 500 and GI[0]["vertices"] == 2 and 2500 < GI[1] < 2800 and GI[2] == [["מעיין", "spring"]] and GI[3] == ["לינה"] and GI[4] is None,
+           f"GPX import: day tracks joined, thinned, mark + day split kept, unsaved (D-092) {GI}")
+    expect(r.get("gpxDrag") == [5, 2, 3], f"dragging an imported line re-routes about 1 km each side; start, end, dragged point shown (D-094) {r.get('gpxDrag')}")
     expect(not real_errors and r["fatal"] is None, f"boots without page errors {real_errors} {r['fatal']}")
     expect(set(r["topo"]["hidden"]) == {"road_path_pedestrian", "mountain_peak", "waterway_stream", "poi_r1"}, f"base trail/peak/waterway/poi layers hidden by schema (not road_major) {r['topo']['hidden']}")
     expect(r["topo"]["renamed"] == 2, "Hebrew-first names on name labels only (water_name, place_label; not the ref shield)")
@@ -1187,6 +1232,7 @@ def main():
     expect(r["reversedLast"], "reverse puts the first point last")
     expect((r["afterLoop"], r["afterLoop2"], r["afterCtrlZ"]) == (4, 4, 3), f"close loop once, no duplicate, Ctrl+Z {r['afterLoop']},{r['afterLoop2']},{r['afterCtrlZ']}")
     expect(r["dragMoved"], "dragging a point moves it (one command, no new point)")
+    expect(r.get("lineDrag") == [4, 0] and r.get("lineDragUndo") == 3, f"dragging the line inserts a point; no mid handles; undo (D-094) {r.get('lineDrag')} {r.get('lineDragUndo')}")
     expect(r["afterDelete"] == 2, f"click + Delete removes the selected point ({r['afterDelete']})")
     D = r["routeMarkDialog"]
     expect(D["title"] == "נקודה במסלול" and D["icons"] == 12 and D["checked"] == "general" and D["pending"] == 1,
