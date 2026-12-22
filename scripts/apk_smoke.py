@@ -7,6 +7,7 @@ Usage: python3 scripts/apk_smoke.py <apk> <out_dir>
 """
 import glob
 import json
+import os
 import re
 import subprocess
 import sys
@@ -180,8 +181,15 @@ def main(apk, out):
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
+# Offline check, per pack: map centre, two route points on forest or desert paths, a point for elevation and icons.
+SPOTS = {
+    "hogakusten": {"route": [[18.40, 63.10], [18.47, 63.12]], "ele": [18.40, 63.10], "icons": [18.45, 63.11]},   # Skuleskogen
+    "israel": {"centre": [35.40, 32.96], "route": [[35.395, 32.955], [35.41, 32.975]], "ele": [35.411, 32.998], "icons": [35.40, 32.96]},   # Mount Meron
+}
+
+
 def offline_check(p, out):
-    """A3 (D-088): download the smallest pack, turn on airplane mode, reopen the app over that area and check that
+    """A3 (D-088): download a pack (OFFLINE_PACK, else the smallest), turn on airplane mode, reopen the app over that area and check that
     the map, DEM and kept files are served from the phone. Writes <out>/emulator-offline*.png."""
     r = {}
     try:
@@ -199,7 +207,7 @@ def offline_check(p, out):
         packs = p.js("window.__topo3d.ctx.offline ? [...document.querySelectorAll('#offline-panel [data-pack]')].map((e) => e.dataset.pack) : null")
         r["packsShown"] = packs
         screenshot(out / "emulator-offline-list.png")
-        pick = p.js("""fetch('./offline/packs.json').then((x) => x.json()).then((c) => c.packs.slice().sort((a, b) => a.bytes - b.bytes)[0])""")
+        pick = p.js("""fetch('./offline/packs.json').then((x) => x.json()).then((c) => c.packs.find((x) => x.id === '%s') ?? c.packs.slice().sort((a, b) => a.bytes - b.bytes)[0])""" % os.environ.get("OFFLINE_PACK", ""))
         if not pick or not isinstance(pick, dict):
             r["error"] = "no catalog"; return r
         r["pack"] = {"id": pick["id"], "bytes": pick["bytes"], "bbox": pick["bbox"]}
@@ -220,7 +228,10 @@ def offline_check(p, out):
         adb("shell", "svc", "wifi", "disable", check=False); adb("shell", "svc", "data", "disable", check=False)
         time.sleep(8)
         w, s_, e, n = pick["bbox"]
-        lon, lat = (w + e) / 2, (s_ + n) / 2
+        spot = SPOTS.get(pick["id"], {})
+        lon, lat = spot.get("centre", [(w + e) / 2, (s_ + n) / 2])
+        route = spot.get("route", [[lon - 0.03, lat - 0.01], [lon + 0.03, lat + 0.01]])
+        ele, icons = spot.get("ele", [lon, lat]), spot.get("icons", [lon, lat])
         p.js(f"localStorage.removeItem('topo3d.prefs'); location.replace(location.origin + '/#12/{lat:.4f}/{lon:.4f}/0/50'); location.reload(); true")
         time.sleep(15)
         p.connect()
@@ -234,26 +245,23 @@ def offline_check(p, out):
             const srcs = {}; for (const f of m.queryRenderedFeatures()) srcs[f.source] = (srcs[f.source] || 0) + 1;
             let route = null;
             try {
-              // High Coast: two points in Skuleskogen (forest paths); elsewhere around the centre
-              const c = m.getCenter(), hk = Math.abs(c.lng - 18.5) < 0.01 && Math.abs(c.lat - 63) < 0.01;
-              const a = hk ? [18.40, 63.10] : [c.lng - 0.03, c.lat - 0.01], b = hk ? [18.47, 63.12] : [c.lng + 0.03, c.lat + 0.01];
-              const g = await ctx.router.route(a, b);
+              const g = await ctx.router.route(...__ROUTE__);
               const pts = Array.isArray(g) ? g : (g.coordinates ?? g.geometry?.coordinates ?? []);
               route = { engine: ctx.router.last, points: pts.length, first: pts[0] ?? null, last: pts[pts.length - 1] ?? null };
             } catch (e) { route = { error: String(e.message || e) }; }
-            const ele = await Promise.resolve(ctx.sampler.elevationAt([18.40, 63.10])).catch((e) => "error " + e.message);
+            const ele = await Promise.resolve(ctx.sampler.elevationAt(__ELE__)).catch((e) => "error " + e.message);
             const kept = await Promise.all(['https://eliagil321hike-ops.github.io/hiking-planner/data/routing/index.json',
               'https://eliagil321hike-ops.github.io/hiking-planner/data/trails/index.json'].map((u) => fetch(u).then((x) => x.status).catch((e) => String(e.message))));
             const l2 = await Capacitor.Plugins.OfflinePacks.list();
             return { online: l.online, keptIndexes: kept, servedAfter: l2.served, served: l.served, renderedFeatures: feats, bySource: srcs, terrain: !!m.getTerrain(),
                      zoom: m.getZoom(), center: m.getCenter(), route, elevation: ele ?? null,
                      libs: [typeof maplibregl, typeof mlcontour], status: document.getElementById('status').textContent };
-          })()""")
+          })()""".replace("__ROUTE__", json.dumps(route)).replace("__ELE__", json.dumps(ele)))
         screenshot(out / "emulator-offline-map.png")
-        # icons offline: zoom 15 over Skuleskogen (huts, shelters, parking, viewpoints); missing sprite images counted
+        # icons offline: zoom 15 near the spot (huts, shelters, parking, viewpoints); missing sprite images counted
         p.js("""(() => { const m = window.__topo3d.map; window.__missing = [];
             m.on('styleimagemissing', (e) => window.__missing.push(e.id));
-            m.jumpTo({ center: [18.45, 63.11], zoom: 13, pitch: 0, bearing: 0 }); return true; })()""")
+            m.jumpTo({ center: __ICONS__, zoom: 13, pitch: 0, bearing: 0 }); return true; })()""".replace("__ICONS__", json.dumps(icons)))
         time.sleep(6)
         p.wait("window.__topo3d.map.areTilesLoaded()", 60)
         # go to a real place with icons: the first base-map POI (shelter, hut, parking, viewpoint…) or app POI in view

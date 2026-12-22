@@ -1,7 +1,8 @@
 // A3 (D-088): the single files an offline pack keeps (site/offline.js packUrls / fontStacks).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packUrls, fontStacks, GLYPH_RANGES } from '../site/offline.js';
+import { readFileSync } from 'node:fs';
+import { packUrls, fontStacks, byCountry, GLYPH_RANGES } from '../site/offline.js';
 
 const style = {
   sources: { openmaptiles: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, dem: { type: 'raster-dem', tiles: ['https://x/{z}'] } },
@@ -41,4 +42,14 @@ test('OSM cells, routing tiles and trails: only those around the pack', () => {
   assert.ok(u.includes('https://s/data/routing/t/185_675.bin?v=v%201'));                // 18.5° E 67.5° N (inside + margin)
   assert.ok(!u.some((x) => /t\/(170_660|351_330|100_675)\.bin/.test(x)));
   assert.ok(u.includes('https://s/data/trails/kl.json') && !u.includes('https://s/data/trails/int.json'));
+});
+
+test('packs by country: groups in catalog order, and every country has a heading in both languages', () => {
+  const g = byCountry([{ id: 'a', country: 'israel' }, { id: 'b', country: 'sweden' }, { id: 'c', country: 'sweden' }]);
+  assert.deepEqual(g.map(([c, ps]) => [c, ps.map((p) => p.id)]), [['israel', ['a']], ['sweden', ['b', 'c']]]);
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const i18n = read('../site/i18n.js');
+  for (const c of Object.keys(JSON.parse(read('../scripts/offline_packs/packs.json')).countries)) {
+    assert.equal(i18n.split(`'off.country.${c}':`).length - 1, 2, c);
+  }
 });

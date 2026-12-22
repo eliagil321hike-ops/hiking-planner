@@ -1,15 +1,18 @@
-# A3 (D-088): builds the offline region packs (scripts/offline_packs/packs.json) and publishes them as assets of a
-# GitHub release in this repository (free, up to 2 GB a file; the Android app downloads them natively, D-088).
+# A3 (D-088, D-095): builds one country's offline packs (scripts/offline_packs/packs.json; Run workflow → country)
+# and publishes them as assets of a GitHub release in this repository (free, up to 2 GB a file; the Android app downloads them natively, D-088).
 #  - base map: planetiler (OpenMapTiles schema = OpenFreeMap's, so the site's style draws it unchanged), z0-14,
-#    from the country's OSM extract (OSM France mirror first: Geofabrik refused the runners on 2026-12-21)
+#    from the country's OSM extracts (Geofabrik, or OSM France's mirror: Geofabrik refuses the runners at times)
 #  - DEM: Mapterhorn planet.pmtiles (the site's DEM; terrarium webp, z0-12), cut per pack with `pmtiles extract`
 # Then site/offline/packs.json (sizes, sha256, URLs) is committed to the branch. Nothing is deployed by this workflow.
 name: Offline packs
 on:
   workflow_dispatch:
-  push:
-    branches: ["a1-app"]
-    paths: [".github/workflows/offline-packs.yml", "scripts/offline_packs/**"]
+    inputs:
+      country:
+        description: Country to build (a key in scripts/offline_packs/packs.json)
+        type: choice
+        options: [israel, sweden]
+        required: true
 concurrency:
   group: offline-packs
   cancel-in-progress: false
@@ -17,6 +20,8 @@ jobs:
   packs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      COUNTRY: ${{ inputs.country }}
     permissions:
       contents: write
     steps:
@@ -39,23 +44,32 @@ jobs:
       - name: Base map for the country (planetiler)
         run: |
           set -o pipefail
-          C=$(jq -r .country scripts/offline_packs/packs.json)
-          cd "$RUNNER_TEMP"
-          for U in https://download.openstreetmap.fr/extracts/europe/$C-latest.osm.pbf https://download.geofabrik.de/europe/$C-latest.osm.pbf; do
-            curl -fsSL --retry 5 --retry-delay 30 --retry-connrefused --retry-all-errors -m 1800 -o country.osm.pbf "$U" && { echo "source: $U"; break; }
+          PACKS="$GITHUB_WORKSPACE/scripts/offline_packs/packs.json"
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          cd "$RUNNER_TEMP" && mkdir -p osm
+          get() { curl -fsSL -m 1800 -o "$1" "$2" "${@:3}" && echo "source: $2"; }
+          N=0
+          for P in $(jq -r --arg c "$COUNTRY" '.countries[$c].osm[]' "$PACKS"); do
+            N=$((N + 1)); F="osm/$N.osm.pbf"; G="https://download.geofabrik.de/$P-latest.osm.pbf"
+            FR="https://download.openstreetmap.fr/extracts/${P//-/_}-latest.osm.pbf"   # OSM France writes _ for -
+            get "$F" "$G" || get "$F" "$FR" || get "$F" "$G" --retry 5 --retry-delay 30 --retry-all-errors
           done
-          ls -l country.osm.pbf
           # bounds = union of the packs (+0.3°), so only the tiles the packs need are built
-          B=$(jq -r '[.packs[].bbox] | [ (map(.[0])|min)-0.3, (map(.[1])|min)-0.3, (map(.[2])|max)+0.3, (map(.[3])|max)+0.3 ] | map(tostring) | join(",")' "$GITHUB_WORKSPACE/scripts/offline_packs/packs.json")
+          B=$(jq -r --arg c "$COUNTRY" '[.countries[$c].packs[].bbox] | [ (map(.[0])|min)-0.3, (map(.[1])|min)-0.3, (map(.[2])|max)+0.3, (map(.[3])|max)+0.3 ] | map(tostring) | join(",")' "$PACKS")
           echo "bounds $B"
+          for f in osm/*.osm.pbf; do osmium extract --bbox="$B" --strategy=smart "$f" -o "${f%.osm.pbf}-cut.osm.pbf"; rm "$f"; done
+          # neighbours share border objects: merge keeps every version of an object, time-filter only the newest
+          osmium merge osm/*-cut.osm.pbf -o merged.osm.pbf
+          osmium time-filter merged.osm.pbf -o country.osm.pbf
+          ls -l osm country.osm.pbf
           java -Xmx12g -jar planetiler.jar --osm-path=country.osm.pbf --download --output=country.pmtiles --maxzoom=14 \
-            --bounds="$B" --languages=he,en,sv,no,fi,de 2>&1 | tail -15
+            --bounds="$B" --languages=he,en,ar,sv,no,fi,de 2>&1 | tail -15
           ls -l country.pmtiles
       - name: Cut the packs (base from the country file, DEM from Mapterhorn)
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/packs"
-          for row in $(jq -r '.packs[] | "\(.id)=\(.bbox|map(tostring)|join(","))"' scripts/offline_packs/packs.json); do
+          for row in $(jq -r --arg c "$COUNTRY" '.countries[$c].packs[] | "\(.id)=\(.bbox|map(tostring)|join(","))"' scripts/offline_packs/packs.json); do
             ID=${row%%=*}; BB=${row#*=}
             pmtiles extract "$RUNNER_TEMP/country.pmtiles" "$RUNNER_TEMP/packs/$ID-base.pmtiles" --bbox="$BB" --maxzoom=14 2>&1 | tail -1
             for i in 1 2 3; do
@@ -65,14 +79,14 @@ jobs:
             pmtiles verify "$RUNNER_TEMP/packs/$ID-base.pmtiles"; pmtiles verify "$RUNNER_TEMP/packs/$ID-dem.pmtiles"
           done
           ls -l "$RUNNER_TEMP/packs"
-          python3 scripts/offline_packs/catalog.py scripts/offline_packs/packs.json "$RUNNER_TEMP/packs" site/offline/packs.json "$GITHUB_REPOSITORY"
+          python3 scripts/offline_packs/catalog.py scripts/offline_packs/packs.json "$COUNTRY" "$RUNNER_TEMP/packs" site/offline/packs.json "$GITHUB_REPOSITORY"
       - name: Publish as release assets (replacing files of the same name)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          REL=$(jq -r .release scripts/offline_packs/packs.json)
+          REL=$(jq -r --arg c "$COUNTRY" '.countries[$c].release' scripts/offline_packs/packs.json)
           gh release view "$REL" >/dev/null 2>&1 || gh release create "$REL" --target "$GITHUB_SHA" --title "Offline map packs ($REL)" \
-            --notes "Offline region packs for the Topo3D app (A3, D-088). Base map © OpenMapTiles © OpenStreetMap contributors (ODbL). Elevation © Mapterhorn (see mapterhorn.com/attribution; Sweden: Lantmäteriet, CC0). Built by .github/workflows/offline-packs.yml."
+            --notes "Offline map packs for the Topo3D app (A3, D-088). Base map © OpenMapTiles © OpenStreetMap contributors (ODbL). Elevation © Mapterhorn (sources: mapterhorn.com/attribution). Built by .github/workflows/offline-packs.yml."
           gh release upload "$REL" "$RUNNER_TEMP"/packs/*.pmtiles --clobber
           gh release view "$REL" --json assets --jq '.assets[] | "\(.name) \(.size)"'
       - name: Keep the catalog on the branch
@@ -83,4 +97,4 @@ jobs:
           git stash
           git pull --rebase origin ${GITHUB_REF_NAME}
           git checkout stash@{0} -- site/offline/packs.json
-          git commit -m "Offline packs catalog (run ${{ github.run_number }})" && git push origin HEAD:${GITHUB_REF_NAME}
+          git commit -m "Offline packs catalog: $COUNTRY (run ${{ github.run_number }})" && git push origin HEAD:${GITHUB_REF_NAME}
