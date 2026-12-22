@@ -1,5 +1,14 @@
 # PROGRESS
 
+## Offline map of Israel (D-095, 2026-12-22, branch claude/project-thread-2p5fs8 – not on main until the owner merges the PR)
+- Pack "israel" built by offline-packs.yml (run 51028005221) into release offline-israel-1: base 126 MB + DEM 108 MB.
+  Files checked against the catalog's sha256; tiles sampled at 12 places (Hermon, Meron, Jerusalem, Dead Sea, Mitzpe
+  Ramon, Eilat, Petra, Irbid, Taba and others): names, roads and heights as expected, also across the borders.
+- Emulator (Android 14, release APK, run 51030690070): installed in 32 s (422 kept files, none failed), then airplane mode over
+  Mount Meron: map, 3D, contours, trails and icons drawn, local routing answered (145 points), elevation 1182 m.
+- Unit tests 120/120.
+- Next: owner merges; the APK built from main has the Israel heading.
+
 ## A2 accounts and sync between devices (D-089, 2026-12-21, branch a1-app – not on main until the owner approves a PR)
 - Owner set up the Firebase project topo3d-hiking (Spark): Google sign-in, consent screen in production with the
   site's domain and privacy page, Firestore me-west1 with the rules and meta/userCount. Web app registered; config in
