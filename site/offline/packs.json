@@ -1,8 +1,42 @@
 {
  "format": 1,
- "release": "offline-sweden-1",
- "built": "2026-12-21",
+ "built": "2026-12-22",
  "packs": [
+  {
+   "id": "israel",
+   "name": {
+    "he": "ישראל",
+    "en": "Israel"
+   },
+   "sub": {
+    "he": "כל הארץ, מהחרמון עד אילת",
+    "en": "The whole country, Mount Hermon to Eilat"
+   },
+   "bbox": [
+    34.2,
+    29.45,
+    35.95,
+    33.45
+   ],
+   "country": "israel",
+   "files": [
+    {
+     "kind": "base",
+     "name": "israel-base.pmtiles",
+     "bytes": 125751876,
+     "sha256": "855f337a67b180754adc89286ddf243c01b896b0be323497c4c21ca36932ec00",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-israel-1/israel-base.pmtiles"
+    },
+    {
+     "kind": "dem",
+     "name": "israel-dem.pmtiles",
+     "bytes": 108486668,
+     "sha256": "347a62facdf3fa7cb478c735cf37bd712b29c198b63459b48f314f5f2b7d3286",
+     "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-israel-1/israel-dem.pmtiles"
+    }
+   ],
+   "bytes": 234238544
+  },
   {
    "id": "kungsleden",
    "name": {

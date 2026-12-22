@@ -8,6 +8,10 @@
 name: Android app
 on:
   workflow_dispatch:
+    inputs:
+      pack:
+        description: Offline pack the emulator downloads and opens in airplane mode (empty = the smallest)
+        default: ""
   push:
     branches: ["wip/a1", "a1-app"]
     paths: ["app/**", "site/**", "scripts/app_web.sh", "scripts/apk_smoke.py", ".github/workflows/android.yml"]
@@ -137,6 +141,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: pip install --quiet websocket-client
       - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OFFLINE_PACK: ${{ inputs.pack }}
         with:
           api-level: 34
           target: google_apis

@@ -1301,3 +1301,29 @@ Only the listed items changed. Route building, routing, day-split logic, library
   away from the route still marks a point, D-090; markers.js asks `routeLib.grabsPress`). A quick swipe pans.
 - On an imported track (D-093) only about 1 km on each side of the grab is re-routed (`cutImported`); the head and
   tail keep the file's exact shape as imported segments, and the two cut joints stay hidden. One command: one undo.
+
+## D-095 Offline map of Israel; packs by country, 2026-12-22
+- Owner (2026-12-22): an offline map of Israel that the user can download in the app. One pack for the whole country
+  (34.2–35.95° E, 29.45–33.45° N, the box of the OSM extract), 234 MB: base map 126 MB (z0–14), DEM 108 MB (z0–12;
+  Mapterhorn's Israel source is a 10 m ASTER GDEM). Small enough that a split by region is not needed.
+- The app draws everything inside a pack's box from the pack, also online, so the base map also holds the neighbours'
+  part of the box (Geofabrik extracts of Jordan, Lebanon, Syria and Egypt, cut and merged with osmium). With Israel's
+  extract alone those areas would turn blank after the download.
+- scripts/offline_packs/packs.json lists countries, each with its release and OSM extracts. offline-packs.yml builds
+  one chosen country per run (manual only; the push trigger on a1-app is gone) and catalog.py keeps the other
+  countries' entries. Swedish packs and their files are unchanged.
+- "Offline maps" screen: a heading per country (`off.country.<key>`), Israel first.
+- Glyph ranges kept for offline: Arabic and its presentation forms added, for places without a Hebrew name. MapLibre
+  drops all labels of a tile when one glyph range is missing. A pack saved before this gets them when downloaded again.
+- android.yml: a manual run can choose the pack the emulator checks (`pack`).
+- An app version from before this change also lists Israel once the catalog is on the live site, but under the heading
+  "Sweden" and without the Arabic glyphs.
+
+## D-096 The map lands on a route or a place at the right height, 2026-12-22
+- Found by the browser test of D-094, which failed now and then. MapLibre 5.24 sets `_elevationFreeze` in flyTo / easeTo
+  (so also fitBounds) and clears it only after a user's gesture. If the target's elevation is not loaded yet, the camera
+  stays at height 0 over high ground: an imported track opened about 3.5 times too large, partly off the screen.
+- site/topo3d.js clears the flag on `moveend`, so the next frame uses the ground's height. It is a private field: check it
+  when MapLibre is updated.
+- scripts/e2e_test.py: the GPX steps wait for the dialog, the resting map and the drawn line instead of fixed pauses. A
+  dialog that opened later than 0.6 s had also stopped a run on main (51025430305).

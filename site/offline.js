@@ -5,9 +5,10 @@
 // Catalog: offline/packs.json (built by .github/workflows/offline-packs.yml; the live site's copy when newer).
 
 const LIVE = 'https://eliagil321hike-ops.github.io/hiking-planner/';
-// Glyph ranges kept for offline labels: Latin + Latin Extended (Swedish, Sami), Greek/Cyrillic-free, Hebrew,
-// punctuation. Others (e.g. CJK) are not needed for Scandinavia or Israel.
-export const GLYPH_RANGES = ['0-255', '256-511', '512-767', '1280-1535', '8192-8447'];
+// Glyph ranges kept for offline labels: Latin + Latin Extended (Swedish, Sami), Hebrew, Arabic (places in and around
+// Israel without a Hebrew name; the RTL plugin shapes them into the presentation forms 64256+ and 65024+),
+// punctuation. A range missing offline takes all labels of its map tile with it. Others (e.g. CJK) are not needed.
+export const GLYPH_RANGES = ['0-255', '256-511', '512-767', '1280-1535', '1536-1791', '8192-8447', '64256-64511', '65024-65279'];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const inBox = ([w, s, e, n], lon, lat, m = 0) => lon >= w - m && lon <= e + m && lat >= s - m && lat <= n + m;
@@ -69,6 +70,13 @@ export function packUrls({ bbox, styleUrl, style, osm, routing, trails }) {
     for (const tr of trails.index.trails ?? []) if (tr.bbox && boxesMeet(tr.bbox, bbox)) urls.add(`${trails.base}${tr.id}.json`);
   }
   return [...urls];
+}
+
+/** The catalog's packs by country, in catalog order: [[country, packs], …] (pure; unit-tested). */
+export function byCountry(packs) {
+  const m = new Map();
+  for (const p of packs) { if (!m.has(p.country)) m.set(p.country, []); m.get(p.country).push(p); }
+  return [...m];
 }
 
 // sizes are isolated left-to-right (U+2066 … U+2069), so "544 MB" keeps its order inside Hebrew text
@@ -183,8 +191,7 @@ export function initOffline(ctx) {
         <button type="button" class="lib-x" data-act="close" aria-label="${t('lib.close')}" title="${t('lib.close')}">✕</button></header>
       <p class="off-store">${t('off.storage', { used: fmtBytes(used), free: fmtBytes(state.free) })}</p>
       <p class="off-hint">${t('off.hint')}</p>
-      <h4 class="off-country">${t('off.sweden')}</h4>
-      ${catalog.packs.map(card).join('') || `<p class="off-hint">${t('off.noCatalog')}</p>`}
+      ${byCountry(catalog.packs).map(([c, ps]) => `<h4 class="off-country">${esc(t(`off.country.${c}`))}</h4>${ps.map(card).join('')}`).join('') || `<p class="off-hint">${t('off.noCatalog')}</p>`}
       <p class="off-hint small">${t('off.credits')}</p>`;
   }
 

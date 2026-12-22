@@ -134,6 +134,14 @@ export function applyTopo3d(map, overlay, { contourTiles, demMaxzoom }) {
 
   // 7. 3D terrain
   map.setTerrain({ source: 'dem-terrain', exaggeration: overlay.terrain.exaggeration });
+  // D-096: MapLibre 5.24 locks the camera's ground height during fitBounds / flyTo / easeTo and releases it only after a
+  // user's gesture. When the elevation at the target loads late, the height stays 0 and mountains show far too large
+  // (a fitted route partly off the screen). Release it when the movement ends; the next frame takes the real height.
+  map.on('moveend', () => {
+    if (!map.terrain || !map._elevationFreeze || map.isMoving()) return;
+    map._elevationFreeze = false;
+    map.triggerRepaint();
+  });
   return report;
 }
 

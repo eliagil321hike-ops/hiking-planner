@@ -123,9 +123,12 @@ free Sentinel-2 (EOX) imagery is shown.
 - In the app: **סגנון מפה → מפות אופליין**. Each region pack holds the base map (z0–14), elevation for 3D and
   contours (z0–12), and the trails, huts and routing data around it. Download on Wi-Fi; the download can be stopped
   and continues where it stopped. After that the area works in airplane mode (satellite and place search do not).
-- Packs are built by the **Offline packs** workflow (`scripts/offline_packs/packs.json` lists the regions) and stored
-  as assets of the GitHub release `offline-sweden-1`; the workflow writes the catalog `site/offline/packs.json`.
-  To add a region: add a line to packs.json and run the workflow (Actions → Offline packs → Run workflow).
+- Packs: Israel (one pack for the whole country) and four regions of Sweden. They are built by the **Offline packs**
+  workflow, one country per run (Actions → Offline packs → Run workflow → country), from the list in
+  `scripts/offline_packs/packs.json`, and stored as assets of the country's GitHub release (`offline-israel-1`,
+  `offline-sweden-1`). The workflow updates that country in the catalog `site/offline/packs.json`.
+  To add a region: add a line to packs.json and run the workflow. A new country also needs its heading in
+  `site/i18n.js` (`off.country.<key>`) and its key in the workflow's `country` options.
 - The files live in the app's private storage; deleting a pack in the screen frees the space. Uninstalling the app
   deletes them too.
 
