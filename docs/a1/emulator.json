@@ -1,5 +1,5 @@
 {
-  "apk": "topo3d-release-cfdfc96-v66.apk",
+  "apk": "topo3d-release-ce988d3-v68.apk",
   "android": "14",
   "webview": "113.0.5672.136",
   "running": true,
@@ -70,26 +70,26 @@
       "568"
     ],
     "activities": [
-      "* Task{c7dcf04 #8 type=standard A=10192:io.github.eliagil321hikeops.topo3d U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
-      "topResumedActivity=ActivityRecord{906ff17 u0 io.github.eliagil321hikeops.topo3d/.MainActivity t8}",
-      "* Hist  #0: ActivityRecord{906ff17 u0 io.github.eliagil321hikeops.topo3d/.MainActivity t8}",
+      "* Task{dfaf8f3 #8 type=standard A=10192:io.github.eliagil321hikeops.topo3d U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+      "topResumedActivity=ActivityRecord{49def62 u0 io.github.eliagil321hikeops.topo3d/.MainActivity t8}",
+      "* Hist  #0: ActivityRecord{49def62 u0 io.github.eliagil321hikeops.topo3d/.MainActivity t8}",
       "packageName=io.github.eliagil321hikeops.topo3d processName=io.github.eliagil321hikeops.topo3d",
-      "app=ProcessRecord{afadcd2 3231:io.github.eliagil321hikeops.topo3d/u0a192}",
+      "app=ProcessRecord{3871670 3439:io.github.eliagil321hikeops.topo3d/u0a192}",
       "Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.eliagil321hikeops.topo3d/.MainActivity }",
-      "rootOfTask=true task=Task{c7dcf04 #8 type=standard A=10192:io.github.eliagil321hikeops.topo3d}",
+      "rootOfTask=true task=Task{dfaf8f3 #8 type=standard A=10192:io.github.eliagil321hikeops.topo3d}",
       "taskAffinity=10192:io.github.eliagil321hikeops.topo3d"
     ],
     "am": [
-      "294 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.eliagil321hikeops.topo3d/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0",
-      "12-21 22:29:34.736   523   552 I ActivityManager: Start proc 3231:io.github.eliagil321hikeops.topo3d/u0a192 for next-top-activity {io.github.eliagil321hikeops.topo3d/io.github.eliagil321hikeops.topo3d.MainActivity}",
-      "17   523   552 I ActivityManager: Start proc 3425:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.eliagil321hikeops.topo3d/org.chromium.content.app.SandboxedProcessService0:0}",
-      "12-21 22:29:37.865   523   540 I ActivityTaskManager: Displayed io.github.eliagil321hikeops.topo3d/.MainActivity for user 0: +2s965ms"
+      "813 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.eliagil321hikeops.topo3d/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0",
+      "12-22 10:15:30.013   518   548 I ActivityManager: Start proc 3439:io.github.eliagil321hikeops.topo3d/u0a192 for next-top-activity {io.github.eliagil321hikeops.topo3d/io.github.eliagil321hikeops.topo3d.MainActivity}",
+      "32   518   548 I ActivityManager: Start proc 3556:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.eliagil321hikeops.topo3d/org.chromium.content.app.SandboxedProcessService0:0}",
+      "12-22 10:15:31.982   518   535 I ActivityTaskManager: Displayed io.github.eliagil321hikeops.topo3d/.MainActivity for user 0: +2s485ms"
     ]
   },
   "gpxShare": {
     "chooserShown": true,
     "resumed": [
-      "topResumedActivity=ActivityRecord{8f5e1 u0 com.android.intentresolver/.ChooserActivity t8}"
+      "topResumedActivity=ActivityRecord{3e2a804 u0 com.android.intentresolver/.ChooserActivity t8}"
     ],
     "fileInAppCache": false,
     "appStillRunning": true
@@ -101,84 +101,85 @@
   },
   "offline": {
     "opened": {
-      "built": "2026-12-21",
-      "packs": 4
+      "built": "2026-12-22",
+      "packs": 5
     },
     "packsShown": [
+      "israel",
       "kungsleden",
       "jamtland",
       "harjedalen",
       "hogakusten"
     ],
     "pack": {
-      "id": "hogakusten",
-      "bytes": 24929891,
+      "id": "israel",
+      "bytes": 234238544,
       "bbox": [
-        17.9,
-        62.7,
-        19.1,
-        63.3
+        34.2,
+        29.45,
+        35.95,
+        33.45
       ]
     },
     "installed": true,
     "install": [
       {
-        "id": "hogakusten",
+        "id": "israel",
         "ok": true,
-        "urls": 150,
-        "s": 4
+        "urls": 422,
+        "s": 31
       }
     ],
-    "installSeconds": 8,
+    "installSeconds": 32,
     "listOnline": {
       "packs": [
         {
-          "id": "hogakusten",
-          "bytes": 24930687,
+          "id": "israel",
+          "bytes": 234239366,
           "complete": true,
           "running": false,
           "pack": {
-            "id": "hogakusten",
+            "id": "israel",
             "name": {
-              "he": "החוף הגבוה",
-              "en": "High Coast"
+              "he": "ישראל",
+              "en": "Israel"
             },
             "sub": {
-              "he": "הוגה קוסטן",
-              "en": "Höga kusten"
+              "he": "כל הארץ, מהחרמון עד אילת",
+              "en": "The whole country, Mount Hermon to Eilat"
             },
             "bbox": [
-              17.9,
-              62.7,
-              19.1,
-              63.3
+              34.2,
+              29.45,
+              35.95,
+              33.45
             ],
-            "country": "sweden",
+            "country": "israel",
             "files": [
               {
                 "kind": "base",
-                "name": "hogakusten-base.pmtiles",
-                "bytes": 9875913,
-                "sha256": "8d98a6545848ea4061e1e302d2224f66a8c43b6a149a595aa9c8f907f54f12a2",
-                "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/hogakusten-base.pmtiles"
+                "name": "israel-base.pmtiles",
+                "bytes": 125751876,
+                "sha256": "855f337a67b180754adc89286ddf243c01b896b0be323497c4c21ca36932ec00",
+                "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-israel-1/israel-base.pmtiles"
               },
               {
                 "kind": "dem",
-                "name": "hogakusten-dem.pmtiles",
-                "bytes": 15053978,
-                "sha256": "ef3a2f6e01842de86fc6c888580f65b096183a47905331dd54f32ae7d866a17d",
-                "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-sweden-1/hogakusten-dem.pmtiles"
+                "name": "israel-dem.pmtiles",
+                "bytes": 108486668,
+                "sha256": "347a62facdf3fa7cb478c735cf37bd712b29c198b63459b48f314f5f2b7d3286",
+                "url": "https://github.com/eliagil321hike-ops/hiking-planner/releases/download/offline-israel-1/israel-dem.pmtiles"
               }
             ],
-            "bytes": 24929891,
-            "installed": 1797892249511,
-            "keptFiles": 150,
+            "bytes": 234238544,
+            "installed": 1797934623865,
+            "keptFiles": 422,
             "keptFailed": 0
           }
         }
       ],
-      "keptBytes": 3887449,
-      "free": 5119561728,
+      "keptBytes": 25453419,
+      "free": 4862500864,
       "total": 6228115456,
       "online": true,
       "served": {}
@@ -192,40 +193,41 @@
       ],
       "servedAfter": {
         "dem-deeper": 1,
-        "file": 21,
-        "dem": 42,
-        "base": 10
+        "file": 22,
+        "dem": 38,
+        "base": 14
       },
       "served": {
-        "file": 12,
-        "dem": 41,
-        "base": 10
+        "file": 15,
+        "dem": 37,
+        "base": 14
       },
-      "renderedFeatures": 82,
+      "renderedFeatures": 524,
       "bySource": {
-        "openmaptiles": 61,
-        "osm-trails": 12,
-        "contours": 9
+        "poi-camp": 3,
+        "openmaptiles": 360,
+        "osm-trails": 106,
+        "contours": 55
       },
       "terrain": true,
       "zoom": 12,
       "center": {
-        "lng": 18.5,
-        "lat": 63
+        "lng": 35.4,
+        "lat": 32.96
       },
       "route": {
         "engine": "local",
-        "points": 200,
+        "points": 145,
         "first": [
-          18.406336,
-          63.097733
+          35.39504405440442,
+          32.955295521944954
         ],
         "last": [
-          18.472869270628607,
-          63.11798324274159
+          35.407364,
+          32.976578
         ]
       },
-      "elevation": 191.9888869362677,
+      "elevation": 1182.183481998858,
       "libs": [
         "object",
         "object"
@@ -235,98 +237,101 @@
     "iconTarget": {
       "layer": "poi-other",
       "props": {
-        "kind": "shelter",
-        "name": "Skrattabborrtjärn",
-        "pk": "18.46119,63.113414"
+        "kind": "viewpoint",
+        "name": "מצפה בית ג'אן",
+        "pk": "35.389739,32.953095"
       },
       "at": [
-        18.461188673973083,
-        63.11341499016194
+        35.38974165916443,
+        32.95309356266209
       ],
-      "symbolsAtZ13": 2
+      "symbolsAtZ13": 13
     },
     "icons": {
       "zoom": 15,
       "symbols": {
         "poi-other (icon)": 1,
-        "topo-contour-labels (text)": 1,
-        "water_name_point_label (text)": 1
+        "topo-waterway-label (text)": 1,
+        "topo-contour-labels (text)": 7
       },
       "missingImages": [],
       "osmPois": null
     },
     "servedAtZ15": {
       "dem-deeper": 1,
-      "file": 21,
-      "dem": 56,
+      "file": 22,
+      "dem": 39,
       "base": 18
     }
   },
   "crash": [
-    "12-21 22:29:36.905   523   552 W ActivityManager: Slow operation: 133ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:36.917   523   552 W ActivityManager: Slow operation: 146ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:36.917   523   552 W ActivityManager: Slow operation: 146ms so far, now at startProcess: building log message",
-    "12-21 22:29:36.917   523   552 W ActivityManager: Slow operation: 146ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:36.917   523   552 W ActivityManager: Slow operation: 146ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:38.899   523   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:38.900   523   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:38.900   523   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message",
-    "12-21 22:29:38.900   523   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:38.900   523   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:39.996   523   552 W ActivityManager: Slow operation: 57ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:39.999   523   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:39.999   523   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: building log message",
-    "12-21 22:29:39.999   523   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:39.999   523   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:40.472   523  1093 W ActivityManager: Slow operation: 72ms so far, now at attachApplicationLocked: immediately after bindApplication",
-    "12-21 22:29:40.472   523  1093 W ActivityManager: Slow operation: 72ms so far, now at attachApplicationLocked: after updateLruProcessLocked",
-    "12-21 22:29:42.194   523   552 W ActivityManager: Slow operation: 86ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:42.289   523   552 W ActivityManager: Slow operation: 194ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:42.291   523   552 W ActivityManager: Slow operation: 196ms so far, now at startProcess: building log message",
-    "12-21 22:29:42.291   523   552 W ActivityManager: Slow operation: 196ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:42.295   523   552 W ActivityManager: Slow operation: 199ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:42.462   523  1680 W ActivityManager: Slow operation: 62ms so far, now at finishAttachApplicationInner: after dispatching broadcasts",
-    "12-21 22:29:43.144   523   552 W ActivityManager: Slow operation: 208ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:43.144   523   552 W ActivityManager: Slow operation: 208ms so far, now at startProcess: building log message",
-    "12-21 22:29:43.144   523   552 W ActivityManager: Slow operation: 208ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:43.144   523   552 W ActivityManager: Slow operation: 208ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat android.os.Binder.execTransactInternal(Binder.java:1339)",
-    "12-21 22:29:45.019   523   903 E ActivityManager: \tat android.os.Binder.execTransact(Binder.java:1275)",
-    "12-21 22:29:48.193   523   552 W ActivityManager: Slow operation: 61ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:48.221   523   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:48.221   523   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: building log message",
-    "12-21 22:29:48.221   523   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:48.221   523   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:48.221   523   552 W ActivityManager: Slow operation: 74ms so far, now at startProcess: asking zygote to start proc",
-    "12-21 22:29:48.284   523   552 W ActivityManager: Slow operation: 138ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:48.400   523   552 W ActivityManager: Slow operation: 253ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:48.400   523   552 W ActivityManager: Slow operation: 253ms so far, now at startProcess: building log message",
-    "12-21 22:29:48.400   523   552 W ActivityManager: Slow operation: 253ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:48.400   523   552 W ActivityManager: Slow operation: 253ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:48.400   523   552 W ActivityManager: Slow operation: 238ms so far, now at startProcess: asking zygote to start proc",
-    "12-21 22:29:48.414   523   552 W ActivityManager: Slow operation: 251ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:48.424   523   552 W ActivityManager: Slow operation: 261ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:48.427   523   552 W ActivityManager: Slow operation: 265ms so far, now at startProcess: building log message",
-    "12-21 22:29:48.427   523   552 W ActivityManager: Slow operation: 265ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:48.427   523   552 W ActivityManager: Slow operation: 265ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:48.427   523   552 W ActivityManager: Slow operation: 214ms so far, now at startProcess: asking zygote to start proc",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 241ms so far, now at startProcess: returned from zygote!",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 241ms so far, now at startProcess: done updating battery stats",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 242ms so far, now at startProcess: building log message",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 242ms so far, now at startProcess: starting to update pids map",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 242ms so far, now at startProcess: done updating pids map",
-    "12-21 22:29:48.455   523   552 W ActivityManager: Slow operation: 225ms so far, now at startProcess: asking zygote to start proc",
-    "12-21 22:29:48.610   523   552 W ActivityManager: Slow operation: 380ms so far, now at startProcess: returned from zygote!"
+    "12-22 10:15:29.592   518   538 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done creating new process record",
+    "12-22 10:15:29.592   518   538 W ActivityManager: Slow operation: 71ms so far, now at startProcess: stepping in to startProcess",
+    "12-22 10:15:29.593   518   538 W ActivityManager: Slow operation: 71ms so far, now at startProcess: done starting proc!",
+    "12-22 10:15:29.707   518   548 W ActivityManager: Slow operation: 192ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:29.800   518   548 W ActivityManager: Slow operation: 285ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:29.800   518   548 W ActivityManager: Slow operation: 286ms so far, now at startProcess: building log message",
+    "12-22 10:15:29.800   518   548 W ActivityManager: Slow operation: 286ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:29.828   518   548 W ActivityManager: Slow operation: 314ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:29.828   518   548 W ActivityManager: Slow operation: 236ms so far, now at startProcess: asking zygote to start proc",
+    "12-22 10:15:29.970   518   548 W ActivityManager: Slow operation: 378ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:30.013   518   548 W ActivityManager: Slow operation: 421ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:30.013   518   548 W ActivityManager: Slow operation: 421ms so far, now at startProcess: building log message",
+    "12-22 10:15:30.013   518   548 W ActivityManager: Slow operation: 421ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:30.014   518   548 W ActivityManager: Slow operation: 422ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:30.399   518   917 W ActivityManager: Slow operation: 103ms so far, now at finishAttachApplicationInner: after dispatching broadcasts",
+    "12-22 10:15:31.232   518   548 W ActivityManager: Slow operation: 379ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:31.232   518   548 W ActivityManager: Slow operation: 380ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:31.232   518   548 W ActivityManager: Slow operation: 380ms so far, now at startProcess: building log message",
+    "12-22 10:15:31.232   518   548 W ActivityManager: Slow operation: 380ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:31.233   518   548 W ActivityManager: Slow operation: 380ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat android.os.Binder.execTransactInternal(Binder.java:1339)",
+    "12-22 10:15:33.904   518  2582 E ActivityManager: \tat android.os.Binder.execTransact(Binder.java:1275)",
+    "12-22 10:15:35.232   518   548 W ActivityManager: Slow operation: 154ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:35.232   518   548 W ActivityManager: Slow operation: 154ms so far, now at startProcess: building log message",
+    "12-22 10:15:35.232   518   548 W ActivityManager: Slow operation: 154ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:35.233   518   548 W ActivityManager: Slow operation: 154ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:35.429   518  2893 W ActivityManager: Slow operation: 141ms so far, now at attachApplicationLocked: immediately before bindApplication",
+    "12-22 10:15:35.440   518  2893 W ActivityManager: Slow operation: 151ms so far, now at attachApplicationLocked: immediately after bindApplication",
+    "12-22 10:15:35.440   518  2893 W ActivityManager: Slow operation: 151ms so far, now at attachApplicationLocked: after updateLruProcessLocked",
+    "12-22 10:15:40.390   518   548 W ActivityManager: Slow operation: 69ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:40.417   518   548 W ActivityManager: Slow operation: 96ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:40.418   518   548 W ActivityManager: Slow operation: 96ms so far, now at startProcess: building log message",
+    "12-22 10:15:40.418   518   548 W ActivityManager: Slow operation: 96ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:40.418   518   548 W ActivityManager: Slow operation: 96ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:40.418   518   548 W ActivityManager: Slow operation: 94ms so far, now at startProcess: asking zygote to start proc",
+    "12-22 10:15:40.524   518   548 W ActivityManager: Slow operation: 200ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:40.526   518   548 W ActivityManager: Slow operation: 203ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:40.527   518   548 W ActivityManager: Slow operation: 203ms so far, now at startProcess: building log message",
+    "12-22 10:15:40.527   518   548 W ActivityManager: Slow operation: 203ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:40.527   518   548 W ActivityManager: Slow operation: 204ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:40.527   518   548 W ActivityManager: Slow operation: 183ms so far, now at startProcess: asking zygote to start proc",
+    "12-22 10:15:40.580   518   548 W ActivityManager: Slow operation: 235ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:40.581   518   548 W ActivityManager: Slow operation: 236ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:40.581   518   548 W ActivityManager: Slow operation: 236ms so far, now at startProcess: building log message",
+    "12-22 10:15:40.581   518   548 W ActivityManager: Slow operation: 236ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:40.581   518   548 W ActivityManager: Slow operation: 236ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:40.581   518   548 W ActivityManager: Slow operation: 183ms so far, now at startProcess: asking zygote to start proc",
+    "12-22 10:15:40.627   518   548 W ActivityManager: Slow operation: 230ms so far, now at startProcess: returned from zygote!",
+    "12-22 10:15:40.628   518   548 W ActivityManager: Slow operation: 230ms so far, now at startProcess: done updating battery stats",
+    "12-22 10:15:40.628   518   548 W ActivityManager: Slow operation: 230ms so far, now at startProcess: building log message",
+    "12-22 10:15:40.628   518   548 W ActivityManager: Slow operation: 230ms so far, now at startProcess: starting to update pids map",
+    "12-22 10:15:40.628   518   548 W ActivityManager: Slow operation: 230ms so far, now at startProcess: done updating pids map",
+    "12-22 10:15:40.628   518   548 W ActivityManager: Slow operation: 198ms so far, now at startProcess: asking zygote to start proc",
+    "12-22 10:15:40.807   518   548 W ActivityManager: Slow operation: 377ms so far, now at startProcess: returned from zygote!"
   ],
   "appProcesses": [
-    "3231",
-    "3231"
+    "3439",
+    "3439"
   ],
-  "consoleErrors": []
+  "consoleErrors": [
+    "12-22 10:15:31.077  3439  3561 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.",
+    "12-22 10:15:31.077  3439  3579 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index."
+  ]
 }
