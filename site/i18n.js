@@ -384,7 +384,7 @@ const STRINGS = {
     'off.noSpace': 'אין מספיק מקום בטלפון ({size})',
     'off.confirmDelete': 'למחוק את "{name}" מהטלפון?',
     'off.noCatalog': 'רשימת החבילות לא נטענה. נסה שוב כשיש רשת.',
-    'off.credits': 'מפה © OpenMapTiles © תורמי OpenStreetMap · גבהים © Mapterhorn (בשוודיה: Lantmäteriet)',
+    'off.credits': 'מפה © OpenMapTiles © תורמי OpenStreetMap · גבהים © Mapterhorn (ישראל: ASTER GDEM, METI/NASA; שוודיה: Lantmäteriet)',
     'safety': 'מסלולים, גבהים וזמני הליכה הם הערכות ועלולים להיות שגויים. בדוק תמיד את השטח, מזג האוויר והמים לפני ובמהלך הטיול.',
   },
   // English (W12): every text added or changed from the 2026-12-13 design update (items 4, 17, 18, D) on. The site
@@ -456,7 +456,7 @@ const STRINGS = {
     'off.noSpace': 'Not enough space on the phone ({size})',
     'off.confirmDelete': 'Delete "{name}" from the phone?',
     'off.noCatalog': 'The pack list did not load. Try again with network.',
-    'off.credits': 'Map © OpenMapTiles © OpenStreetMap contributors · Elevation © Mapterhorn (Sweden: Lantmäteriet)',
+    'off.credits': 'Map © OpenMapTiles © OpenStreetMap contributors · Elevation © Mapterhorn (Israel: ASTER GDEM, METI/NASA; Sweden: Lantmäteriet)',
   },
 };
 
